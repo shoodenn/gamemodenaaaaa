@@ -88,6 +88,35 @@ html{color-scheme:dark}
 @media(max-width:360px){.cell .piece{width:93%;height:93%;font-size:clamp(10px,4.3cqi,17px)}.hand-piece .piece{width:25px;height:34px;font-size:14px}.lesson-card{padding:10px}.movement-card{padding:8px}}
 
 .piece.tokin{color:#b51d21}.piece.tokin .piece-label{font-size:1.4em;margin-top:8%}
+
+.mode-screen .page-head{max-width:850px}
+.mode-wrap{width:min(calc(100% - 28px),820px);margin:0 auto;padding:8px 0 28px}
+.local-match{width:100%;text-align:left;display:flex;align-items:center;justify-content:flex-start;gap:18px;background:#e4bd75;color:#291f12;padding:20px;border:1px solid #f6d699}
+.local-match:hover{background:#f1ce89}
+.local-match strong,.mode-card strong{display:block;font-size:20px;line-height:1.4}
+.local-match small,.mode-card small{display:block;font-size:14px;font-weight:400;line-height:1.6}
+.mode-icon{font-family:serif;flex-shrink:0;font-size:27px;color:#60451e}
+.ai-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;margin-bottom:12px}
+.ai-heading h3{font-size:21px;margin:0}
+.ai-heading label{display:flex;align-items:center;gap:7px;font-size:14px}
+.ai-heading select{max-width:180px;font:inherit;color:#f4ead4;background:#253e35;border:1px solid #839784;border-radius:6px;padding:8px}
+.mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.mode-card{flex-direction:column;align-items:flex-start;justify-content:flex-start;text-align:left;gap:7px;min-width:0;padding:17px;min-height:151px}
+.mode-level{font-size:15px;color:#e7c37c;letter-spacing:1px}
+.mode-card small{color:#dedfcb}
+.mode-start{display:block;margin-top:auto;padding-top:8px;color:#f7db98;font-size:14px}
+.mode-card.future{opacity:1;border-color:#68746b99;background:#20382f99;cursor:default;min-height:115px}
+.mode-card.future strong,.mode-card.future small,.mode-card.future .mode-level{color:#9eac9f}
+.mode-card.future:active{transform:none}
+.ai-info{background:#2b473a;border:1px solid #b1b98c66;border-radius:6px;padding:9px 12px;margin-bottom:8px;display:flex;gap:4px;flex-direction:column}
+.ai-info[hidden],#retryAI[hidden]{display:none!important}
+.ai-info strong{font-size:15px;color:#f4deae}
+.ai-info small{font-size:12px;color:#e0e6d2;line-height:1.5}
+.cell.ai-locked{cursor:default}
+@media(max-width:400px){.mode-card{padding:13px}.mode-card strong{font-size:17px}.mode-card small{font-size:13px}.local-match{padding:15px}.ai-heading select{max-width:150px;font-size:13px}}
+@media(min-width:900px){.mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mode-card:nth-child(-n+2){min-height:173px}.mode-card.future{min-height:145px}.ai-info{margin-bottom:15px}}
+
+.side-choice{margin:0 0 14px;padding:12px;background:#203b31;border:1px solid #6e826c;border-radius:8px}.side-choice-label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#ede5d2}.side-choice-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.side-choice-buttons button{display:flex;flex-direction:column;gap:4px;min-height:65px;padding:10px 8px;font-size:17px;border:1px solid #84917e;background:#223b30}.side-choice-buttons small{font-size:12px;font-weight:normal}.side-choice-buttons button.chosen{background:#e4bd75;color:#292014;border-color:#f6d699;box-shadow:0 0 0 1px #e4bd75}.side-choice-buttons button.chosen:hover{background:#f1ce89}
 </style></head>
 <body>
 <main>
@@ -105,11 +134,26 @@ html{color-scheme:dark}
   </div>
  </div>
 </section>
+<section id="modes" class="screen mode-screen" hidden>
+ <header class="page-head"><button class="small" id="modeBack">タイトルに戻る</button><h2>対局モード</h2></header>
+ <div class="mode-wrap">
+  <button class="local-match" id="localMatch"><span class="mode-icon">☗ ☖</span><span><strong>二人対局</strong><small>1台のスマホやパソコンで交互に指す</small></span></button>
+  <div class="ai-heading"><h3>AI対局</h3></div>
+  <div class="side-choice" role="group" aria-label="AI対局の手番"><span class="side-choice-label">あなたの手番を選択</span><div class="side-choice-buttons"><button type="button" id="chooseSente" aria-pressed="true" class="chosen"><strong>☗ 先手</strong><small>あなたから</small></button><button type="button" id="chooseGote" aria-pressed="false"><strong>☖ 後手</strong><small>AIから</small></button></div></div>
+  <div class="mode-grid">
+   <button class="mode-card" id="entryMatch"><span class="mode-level">★</span><strong>入門向けAI</strong><small>5手先まで読み、最も弱いと評価した手を選ぶ</small><span class="mode-start">対局する</span></button>
+   <button class="mode-card" id="beginnerMatch"><span class="mode-level">★★</span><strong>初級者向けAI</strong><small>3手先まで読み、最弱を避けて少し弱めの手を選ぶ</small><span class="mode-start">対局する</span></button>
+   <button class="mode-card" id="intermediateMatch"><span class="mode-level">★★★</span><strong>中級者向けAI</strong><small>3手先まで読み、最も強いと評価した手を選ぶ</small><span class="mode-start">対局する</span></button>
+   <button class="mode-card future" disabled><span class="mode-level">★★★★</span><strong>上級者向けAI</strong><small>今後のアップデートに期待</small></button>
+   <button class="mode-card future" disabled><span class="mode-level">★★★★★</span><strong>最強AI</strong><small>今後のアップデートに期待</small></button>
+  </div>
+ </div>
+</section>
 <section id="help" class="screen" hidden>
  <header class="page-head"><button class="small back">タイトルに戻る</button><h2>遊び方</h2></header>
  <article class="help-content">
  <h3>将棋のルール</h3>
- <p>二人で交互に駒を動かし、相手の王将・玉将を追い詰めるゲームです。先手（下側）から始めます。</p>
+ <p>二人対局では二人で、AI対局ではAIと交互に駒を動かし、相手の王将・玉将を追い詰めるゲームです。先手（下側）から始めます。</p>
  <ol><li>自分の駒をタップして、移動できるマスを選びます。</li><li>相手の駒があるマスへ移動すると、その駒が持ち駒になります。成駒を取ると元の駒に戻ります。</li><li>持ち駒をタップして空いているマスに打てます。</li><li>相手側の3段に入る・出る・その中を動くとき、一部の駒は「成る」ことができます。金と王・玉は成れません。</li><li>王手をかけられたら必ず王手を解消します。逃れる手がない「詰み」になると負けです。</li></ol>
  <h3>図でわかる対局の流れ</h3>
  <div class="lesson-grid" id="lessons"></div>
@@ -127,12 +171,13 @@ html{color-scheme:dark}
  <div class="game-wrap">
   <div class="status" aria-live="polite"><strong id="turn">先手の番</strong><span id="moveCount">0手</span></div>
   <div class="game-table">
-  <div class="hand-zone" id="hand1"><div class="hand-label"><span>☖ 後手</span><small>持ち駒</small></div><div class="hand-pieces" id="pieces1"></div></div>
+  <div class="hand-zone" id="hand1"><div class="hand-label"><span id="side1Label">☖ 後手</span><small>持ち駒</small></div><div class="hand-pieces" id="pieces1"></div></div>
   <div class="board-frame"><div class="files" id="files"></div><div class="board" id="board" role="group" aria-label="将棋盤"></div><div class="ranks" id="ranks"></div></div>
-  <div class="hand-zone" id="hand0"><div class="hand-label"><span>☗ 先手</span><small>持ち駒</small></div><div class="hand-pieces" id="pieces0"></div></div>
+  <div class="hand-zone" id="hand0"><div class="hand-label"><span id="side0Label">☗ 先手</span><small>持ち駒</small></div><div class="hand-pieces" id="pieces0"></div></div>
   </div>
   <aside class="game-panel">
   <h3 class="desktop-only">対局操作</h3>
+  <div id="aiInfo" class="ai-info" hidden><strong id="aiName"></strong><small id="aiProgress" aria-live="polite"></small><button id="retryAI" class="small" hidden>AIの思考を再試行</button></div>
   <p class="hint" id="hint" aria-live="polite">先手の駒を選んでください。</p>
   <div class="game-actions"><button id="undo">待った</button><button id="resign">投了</button></div>
   <div class="desktop-only play-guide"><h4>指し方</h4><p>自分の駒を選び、緑色で示されたマスを選択します。</p><p>持ち駒は駒台から選んで空いているマスに打てます。</p><button id="showHelpInGame">遊び方を見る</button></div>
@@ -141,7 +186,7 @@ html{color-scheme:dark}
 </section>
 </main>
 <dialog id="modal"><form method="dialog"><h3 id="modalTitle"></h3><p id="modalText"></p><div class="modal-options" id="options"></div></form></dialog>
-<script>
+<script id="shogi-engine">
 const Shogi = (() => {
  const types=['R','B','G','S','N','L','P'], promotable=['R','B','S','N','L','P'];
  const inside=(r,c)=>r>=0&&r<9&&c>=0&&c<9;
@@ -215,7 +260,127 @@ const Shogi = (() => {
 })();
 if(typeof module!=='undefined')module.exports=Shogi;
 
-</script><script>
+</script>
+<script id="shogi-ai">
+const ShogiAI=(()=>{
+ const values={P:100,L:310,N:330,S:470,G:530,B:850,R:1000,K:0};
+ const promotedValues={P:530,L:530,N:530,S:540,B:1150,R:1300};
+ const MATE=1000000;
+ const config={entry:{depth:5,beam:2,maxRoot:40},beginner:{depth:3,beam:5,maxRoot:56},intermediate:{depth:3,beam:5,maxRoot:56}};
+ function all(s){
+  const moves=[];
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(s.board[r][c]?.s===s.turn)moves.push(...Shogi.legal(s,{r,c}));
+  for(const t of Shogi.types)if(s.hands[s.turn][t]>0)moves.push(...Shogi.legal(s,{drop:t}));
+  return moves;
+ }
+ function evaluate(s,side){
+  let score=0;const kings=[null,null];
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++){const p=s.board[r][c];if(p?.t==='K')kings[p.s]=[r,c];}
+  for(let r=0;r<9;r++)for(let c=0;c<9;c++){
+   const p=s.board[r][c];if(!p)continue;
+   const sign=p.s===side?1:-1,advance=p.s===0?8-r:r,centre=4-Math.abs(4-c);
+   let v=p.prom?(promotedValues[p.t]||values[p.t]):values[p.t];
+   if(p.t==='K'){
+    const k=kings[p.s];let guard=0;
+    for(let y=Math.max(0,r-1);y<=Math.min(8,r+1);y++)for(let x=Math.max(0,c-1);x<=Math.min(8,c+1);x++){const n=s.board[y][x];if(n&&n.s===p.s&&n.t!=='K')guard+=['G','S'].includes(n.t)?22:7;}
+    v=guard-advance*14+(Math.abs(c-4)>1?8:0);
+   }else{
+    v+=centre*(['R','B'].includes(p.t)?2:3);
+    if(['P','S','N','L'].includes(p.t)&&!p.prom)v+=advance*6;
+    if(p.prom)v+=advance*2;
+    if(['R','B'].includes(p.t))v+=Shogi.destinations(s.board,r,c).length*4;
+    const enemy=kings[1-p.s];if(enemy&&p.t!=='P'){const distance=Math.max(Math.abs(r-enemy[0]),Math.abs(c-enemy[1]));v+=Math.max(0,4-distance)*8;}
+   }
+   score+=sign*v;
+  }
+  for(const player of [0,1])for(const t of Shogi.types)score+=(player===side?1:-1)*(s.hands[player][t]||0)*values[t]*1.07;
+  return Math.round(score);
+ }
+ function ranked(s,side){
+  const isMax=s.turn===side, moves=all(s);
+  const options=moves.map(m=>{const position=Shogi.apply(s,m);let score=evaluate(position,side);return {move:m,position,score};});
+  options.sort((a,b)=>isMax?b.score-a.score:a.score-b.score);
+  return options;
+ }
+ function rootSample(options,cfg,level){
+  if(options.length<=cfg.maxRoot)return options;
+  if(level==='beginner')return Array.from({length:cfg.maxRoot},(_,i)=>options[Math.floor(i*(options.length-1)/(cfg.maxRoot-1))]);
+  // Keep several positions from across the ordered list, concentrating on the
+  // weak candidates for entry and the strong candidates for the other level.
+  const focus=Math.floor(cfg.maxRoot*.8),tail=cfg.maxRoot-focus;
+  if(level==='entry'){const rest=options.slice(0,-focus);return [...options.slice(-focus),...Array.from({length:tail},(_,i)=>rest[Math.floor(i*(rest.length-1)/Math.max(1,tail-1))])];}
+  const rest=options.slice(focus);return [...options.slice(0,focus),...Array.from({length:tail},(_,i)=>rest[Math.floor(i*(rest.length-1)/Math.max(1,tail-1))])];
+ }
+ async function choose(s,level,opts={}){
+  const cfg=config[level];if(!cfg)throw new Error('Unknown difficulty');
+  const side=s.turn,roots=rootSample(ranked(s,side),cfg,level),results=[];
+  let nodes=0,leaves=0;
+  const wait=opts.yieldControl||(()=>Promise.resolve());
+  function search(position,depth,alpha,beta,ply){
+   nodes++;
+   if(depth===0){
+    leaves++;
+    if(Shogi.check(position,position.turn)&&!Shogi.hasMove(position))return position.turn===side?-MATE+ply:MATE-ply;
+    return evaluate(position,side);
+   }
+   const candidates=ranked(position,side),max=position.turn===side;
+   if(!candidates.length){leaves++;return max?-MATE+ply:MATE-ply;}
+   // At the final ply look at every legal move. At earlier plies retain
+   // the most promising alternatives for each player (bounded beam minimax).
+   const selected=depth===1?candidates:candidates.slice(0,cfg.beam);
+   let best=max?-Infinity:Infinity;
+   for(const item of selected){
+    let val=search(item.position,depth-1,alpha,beta,ply+1);
+    if(max){best=Math.max(best,val);alpha=Math.max(alpha,best);}
+    else{best=Math.min(best,val);beta=Math.min(beta,best);}
+    if(beta<=alpha)break;
+   }
+   return best;
+  }
+  for(let i=0;i<roots.length;i++){
+   if(opts.cancelled?.())return null;
+   const opt=roots[i],score=search(opt.position,cfg.depth-1,-Infinity,Infinity,1);
+   results.push({move:opt.move,score});
+   opts.progress?.({done:i+1,total:roots.length,nodes,leaves,depth:cfg.depth});
+   await wait();
+  }
+  if(!results.length)return null;
+  results.sort((a,b)=>b.score-a.score);
+  let picked;
+  if(level==='entry'){
+   const weakest=results.at(-1).score,tied=results.filter(r=>r.score===weakest);
+   picked=tied[Math.floor((opts.random||Math.random)()*tied.length)];
+  }else if(level==='beginner'){
+   // Avoid a forced loss within the horizon when at least one escape exists.
+   // Otherwise select from the middle-to-lower ranked options, not the worst.
+   const survivable=results.filter(r=>r.score>-MATE+cfg.depth);
+   const pool=survivable.length?survivable:results;
+   const n=pool.length;
+   if(n<=2)picked=pool[0];
+   else{
+    const lo=Math.min(n-2,Math.floor((n-1)*.50)),hi=Math.min(n-2,Math.floor((n-1)*.73));
+    let eligible=pool.slice(lo,Math.max(lo,hi)+1);
+    // If all selected lines throw away a very valuable piece compared with
+    // the best score, move upward toward the nearest less disastrous option.
+    if(Math.abs(pool[0].score)<MATE/2){
+     const reasonable=eligible.filter(r=>r.score>=pool[0].score-900);
+     if(reasonable.length)eligible=reasonable;
+     else {const better=pool.slice(0,lo+1).filter(r=>r.score>=pool[0].score-900);eligible=[better.at(-1)||pool[0]];}
+    }
+    picked=eligible[Math.floor((opts.random||Math.random)()*eligible.length)];
+   }
+  }else{
+   // Intermediate always picks the maximum search score; randomize only ties.
+   const strongest=results[0].score,tied=results.filter(r=>r.score===strongest);
+   picked=tied[Math.floor((opts.random||Math.random)()*tied.length)];
+  }
+  return {move:picked.move,score:picked.score,depth:cfg.depth,nodes,leaves,candidates:results.length,rank:results.indexOf(picked)+1,bestScore:results[0].score,worstScore:results.at(-1).score};
+ }
+ return {choose,all,evaluate,config};
+})();
+
+</script>
+<script id="shogi-ui">
 const $=id=>document.getElementById(id);
 const names={K:'玉将',R:'飛車',B:'角行',G:'金将',S:'銀将',N:'桂馬',L:'香車',P:'歩兵'};
 const promoted={R:'龍王',B:'龍馬',S:'成銀',N:'成桂',L:'成香',P:'と金'};
@@ -223,27 +388,77 @@ const sideName=s=>s===0?'先手':'後手';
 function name(p){return p.prom?promoted[p.t]:p.t==='K'&&p.s===1?'王将':names[p.t];}
 function piece(p){const el=document.createElement('span');el.className='piece'+(p.s===1?' gote':'')+(p.prom?' promoted':'')+(p.prom&&p.t==='P'?' tokin':'');const txt=document.createElement('span');txt.className='piece-label';for(const ch of (p.prom&&p.t==='P'?'と':name(p))){const char=document.createElement('span');char.className='piece-char';char.textContent=ch;txt.append(char);}el.append(txt);return el;}
 let state=Shogi.start(),selected=null,choices=[],history=[],record=[],last=null,finished='',hint='';
-function show(screen){for(const id of ['title','help','game'])$(id).hidden=id!==screen;window.scrollTo(0,0);}
-function reset(){state=Shogi.start();selected=null;choices=[];history=[];record=[{key:Shogi.key(state),mover:null,check:false}];last=null;finished='';hint='';render();}
-function dialog(title,desc,opts){$('modalTitle').textContent=title;$('modalText').textContent=desc;const box=$('options');box.replaceChildren();for(const item of opts){const b=document.createElement('button');b.type='button';b.textContent=item.text;if(item.primary)b.className='primary';b.onclick=()=>{$('modal').close();item.action?.();};box.append(b);}$('modal').showModal();}
+let mode='local',humanSide=0,preferredSide=0,finishReason='',activeScreen='title',thinking=false,aiWorker=null,aiURL=null,aiTimer=null,aiEpoch=0,aiSummary='',aiFailed=false;
+const aiNames={entry:'入門向けAI',beginner:'初級者向けAI',intermediate:'中級者向けAI'};
+const aiTurn=()=>mode!=='local'&&state.turn!==humanSide&&!finished;
+function stopAI(){
+ aiEpoch++;thinking=false;
+ if(aiTimer!==null){clearTimeout(aiTimer);aiTimer=null;}
+ if(aiWorker){aiWorker.terminate();aiWorker=null;}
+ if(aiURL){URL.revokeObjectURL(aiURL);aiURL=null;}
+}
+function updateAIInfo(){
+ $('aiInfo').hidden=mode==='local';$('retryAI').hidden=!aiFailed;
+ if(mode==='local')return;
+ $('aiName').textContent=aiNames[mode];
+ $('aiProgress').textContent=aiSummary||(aiTurn()?'AIの手番です。':'あなたの手番です。');
+}
+function startAI(){
+ if(activeScreen!=='game'||!aiTurn()||thinking||aiFailed)return;
+ const epoch=++aiEpoch,position=state,level=mode;thinking=true;
+ aiSummary=ShogiAI.config[level].depth+'手先までシミュレーション中…';render();
+ const active=()=>epoch===aiEpoch&&state===position&&activeScreen==='game'&&aiTurn();
+ const release=()=>{if(aiWorker){aiWorker.terminate();aiWorker=null;}if(aiURL){URL.revokeObjectURL(aiURL);aiURL=null;}};
+ const progress=p=>{if(!active())return;aiSummary=p.depth+'手先を読み中：'+p.done+'/'+p.total+'候補（'+p.nodes.toLocaleString()+'局面）';updateAIInfo();};
+ const done=result=>{
+  if(!active())return;release();thinking=false;
+  if(!result){aiFailed=true;aiSummary='AIの思考に失敗しました。再試行してください。';render();return;}
+  const m=result.move,legal=Shogi.legal(state,m.drop?{drop:m.drop}:{r:m.fr,c:m.fc}).find(x=>x.r===m.r&&x.c===m.c&&x.drop===m.drop&&!!x.prom===!!m.prom);
+  if(!legal){aiFailed=true;aiSummary='AIの手を確認できませんでした。再試行してください。';render();return;}
+  aiSummary=result.depth+'手先・'+result.candidates+'候補・'+result.nodes.toLocaleString()+'局面を比較';playMove(legal);
+ };
+ let fallbackStarted=false;
+ const fallback=()=>{
+  if(!active()||fallbackStarted)return;fallbackStarted=true;release();
+  ShogiAI.choose(position,level,{progress,cancelled:()=>!active(),yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))}).then(done).catch(()=>done(null));
+ };
+ aiTimer=setTimeout(()=>{
+  aiTimer=null;if(!active())return;
+  try{
+   const code=$('shogi-engine').textContent+'\n'+$('shogi-ai').textContent+'\nself.onmessage=async e=>{try{const result=await ShogiAI.choose(e.data.state,e.data.level,{progress:p=>self.postMessage({kind:"progress",value:p})});self.postMessage({kind:"done",value:result});}catch(err){self.postMessage({kind:"error"});}};';
+   aiURL=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));aiWorker=new Worker(aiURL);
+   aiWorker.onmessage=e=>{if(!active())return;if(e.data.kind==='progress')progress(e.data.value);else if(e.data.kind==='done')done(e.data.value);else fallback();};
+   aiWorker.onerror=e=>{e.preventDefault();fallback();};
+   aiWorker.postMessage({state:position,level});
+  }catch(e){fallback();}
+ },100);
+}
+function chooseSide(side){preferredSide=side;for(const [id,n] of [['chooseSente',0],['chooseGote',1]]){$(id).classList.toggle('chosen',side===n);$(id).setAttribute('aria-pressed',String(side===n));}}
+function beginMatch(which){mode=which;humanSide=which==='local'?0:preferredSide;reset();show('game');}
+function setWinner(winner,reason){finishReason=reason;finished=mode==='local'?sideName(winner)+'の勝ち（'+reason+'）':winner===humanSide?'あなたの勝ち':'AIの勝ち';}
+function showOutcome(){if(mode==='local'||!finishReason){dialog('対局終了',finished,[{text:'閉じる'},{text:'もう一局',primary:true,action:reset}]);return;}dialog(finished,'対局終了（'+finishReason+'）',[{text:'閉じる'},{text:'もう一局',primary:true,action:reset}]);}
+
+function show(screen){if(screen!=='game'&&thinking){stopAI();aiSummary='';}activeScreen=screen;for(const id of ['title','modes','help','game'])$(id).hidden=id!==screen;window.scrollTo(0,0);if(screen==='game'){render();startAI();}}
+function reset(){stopAI();aiSummary='';aiFailed=false;state=Shogi.start();selected=null;choices=[];history=[];record=[{key:Shogi.key(state),mover:null,check:false}];last=null;finished='';finishReason='';hint='';render();startAI();}
+function dialog(title,desc,opts){if($('modal').open)$('modal').close();$('modalTitle').textContent=title;$('modalText').textContent=desc;const box=$('options');box.replaceChildren();for(const item of opts){const b=document.createElement('button');b.type='button';b.textContent=item.text;if(item.primary)b.className='primary';b.onclick=()=>{$('modal').close();item.action?.();};box.append(b);}$('modal').showModal();}
 function clear(){selected=null;choices=[];hint='';}
-function select(sel){selected=sel;choices=Shogi.legal(state,sel);hint=choices.length?'移動先のマスを選んでください。':'この駒は今は動かせません。';if(sel.drop&&choices.length)hint='持ち駒を打つマスを選んでください。';render();}
+function select(sel){if(finished||aiTurn())return;selected=sel;choices=Shogi.legal(state,sel);hint=choices.length?'移動先のマスを選んでください。':'この駒は今は動かせません。';if(sel.drop&&choices.length)hint='持ち駒を打つマスを選んでください。';render();}
 function playMove(m){const side=state.turn;history.push({state,last,finished});state=Shogi.apply(state,m);last={r:m.r,c:m.c};clear();const checked=Shogi.check(state,state.turn);
  record.push({key:Shogi.key(state),mover:side,check:checked});
- if(!Shogi.hasMove(state)){finished=checked?sideName(side)+'の勝ち（詰み）':sideName(side)+'の勝ち（合法手なし）';}
+ if(!Shogi.hasMove(state)){setWinner(side,checked?'詰み':'合法手なし');}
  else {
   const current=record.at(-1).key,indices=record.map((x,i)=>x.key===current?i:-1).filter(i=>i>=0);
-  if(indices.length>=4){const moves=record.slice(indices.at(-4)+1);const perp=[0,1].find(s=>moves.some(x=>x.mover===s)&&moves.filter(x=>x.mover===s).every(x=>x.check));finished=perp!==undefined?sideName(1-perp)+'の勝ち（連続王手の千日手）':'引き分け（千日手）';}
+  if(indices.length>=4){const moves=record.slice(indices.at(-4)+1);const perp=[0,1].find(s=>moves.some(x=>x.mover===s)&&moves.filter(x=>x.mover===s).every(x=>x.check));if(perp!==undefined)setWinner(1-perp,'連続王手の千日手');else{finished='引き分け（千日手）';finishReason='';}}
  }
- render();if(finished)dialog('対局終了',finished,[{text:'閉じる'},{text:'もう一局',primary:true,action:reset}]);
+ render();if(finished)showOutcome();else startAI();
 }
-function onCell(r,c){if(finished)return;const matching=choices.filter(m=>m.r===r&&m.c===c);
+function onCell(r,c){if(finished||aiTurn())return;const matching=choices.filter(m=>m.r===r&&m.c===c);
  if(matching.length){if(matching.length===2){dialog('成りますか？','敵陣に関わる移動なので、駒を成ることができます。',[{text:'成らない',action:()=>playMove(matching.find(m=>!m.prom))},{text:'成る',primary:true,action:()=>playMove(matching.find(m=>m.prom))}]);}else playMove(matching[0]);return;}
  if(state.board[r][c]?.s===state.turn){if(selected?.r===r&&selected?.c===c){clear();render();}else select({r,c});}else{clear();render();}
 }
 function render(){
  const board=$('board');board.replaceChildren();const checked=Shogi.check(state,state.turn);
- for(let r=0;r<9;r++)for(let c=0;c<9;c++){const p=state.board[r][c],b=document.createElement('button');b.type='button';b.className='cell';
+ for(let r=0;r<9;r++)for(let c=0;c<9;c++){const p=state.board[r][c],b=document.createElement('button');b.type='button';b.className='cell';if(aiTurn()){b.classList.add('ai-locked');b.setAttribute('aria-disabled','true');}
   if(last?.r===r&&last?.c===c)b.classList.add('last');
   if(selected?.r===r&&selected?.c===c)b.classList.add('selected');
   if(choices.some(m=>m.r===r&&m.c===c))b.classList.add('target');
@@ -251,17 +466,20 @@ function render(){
   b.setAttribute('aria-label',(9-c)+'筋'+(r+1)+'段 '+(p?sideName(p.s)+name(p):'空き'));b.onclick=()=>onCell(r,c);board.append(b);
  }
  for(const s of [1,0]){const row=$('pieces'+s);row.replaceChildren();$('hand'+s).classList.toggle('active',s===state.turn&&!finished);
-  for(const t of Shogi.types){const n=state.hands[s][t]||0;if(!n)continue;const b=document.createElement('button');b.className='hand-piece';b.type='button';b.disabled=s!==state.turn||!!finished;b.append(piece({t,s}));if(n>1){const count=document.createElement('span');count.className='count';count.textContent='x'+n;b.append(count);}b.setAttribute('aria-label',names[t]+' '+n+'枚');if(s===state.turn&&selected?.drop===t)b.classList.add('selected');b.onclick=()=>{if(selected?.drop===t){clear();render();}else select({drop:t});};row.append(b);}
+  for(const t of Shogi.types){const n=state.hands[s][t]||0;if(!n)continue;const b=document.createElement('button');b.className='hand-piece';b.type='button';b.disabled=s!==state.turn||!!finished||aiTurn();b.append(piece({t,s}));if(n>1){const count=document.createElement('span');count.className='count';count.textContent='x'+n;b.append(count);}b.setAttribute('aria-label',names[t]+' '+n+'枚');if(s===state.turn&&selected?.drop===t)b.classList.add('selected');b.onclick=()=>{if(selected?.drop===t){clear();render();}else select({drop:t});};row.append(b);}
   if(!row.children.length){let span=document.createElement('span');span.className='empty';span.textContent='なし';row.append(span);}
  }
- $('turn').textContent=finished||sideName(state.turn)+'の番'+(checked?'・王手！':'');$('moveCount').textContent=history.length+'手';$('hint').textContent=finished?'対局は終了しました。':hint||(checked?'王手を解消してください。':sideName(state.turn)+'の駒を選んでください。');$('undo').disabled=!history.length;$('resign').disabled=!!finished;
+ for(const s of [0,1])$('side'+s+'Label').textContent=(s===0?'☗ ':'☖ ')+sideName(s)+(mode==='local'?'':s===humanSide?'・あなた':'・AI');
+ $('turn').textContent=finished||(aiTurn()?(thinking?'AIが思考中…':'AIの番'):sideName(state.turn)+'の番'+(mode==='local'?'':'・あなた')+(checked?'・王手！':''));
+ $('moveCount').textContent=history.length+'手';$('hint').textContent=finished?(mode!=='local'&&finishReason?'対局終了（'+finishReason+'）':'対局は終了しました。'):aiTurn()?(aiFailed?'AIの思考を再試行してください。':'AIの指し手を待ってください。'):hint||(checked?'王手を解消してください。':sideName(state.turn)+'の駒を選んでください。');
+ $('undo').disabled=mode==='local'?!history.length:!history.some(h=>h.state.turn===humanSide);$('resign').disabled=!!finished;updateAIInfo();
 }
-$('play').onclick=()=>{reset();show('game');};$('rules').onclick=()=>show('help');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('title'));
+$('chooseSente').onclick=()=>chooseSide(0);$('chooseGote').onclick=()=>chooseSide(1);chooseSide(0);$('play').onclick=()=>show('modes');$('modeBack').onclick=()=>show('title');$('localMatch').onclick=()=>beginMatch('local');$('entryMatch').onclick=()=>beginMatch('entry');$('beginnerMatch').onclick=()=>beginMatch('beginner');$('intermediateMatch').onclick=()=>beginMatch('intermediate');$('retryAI').onclick=()=>{aiFailed=false;startAI();};$('rules').onclick=()=>show('help');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('title'));
 $('showHelpInGame').onclick=()=>{show('help');document.querySelectorAll('.back').forEach(b=>{b.textContent='対局に戻る';b.onclick=()=>{show('game');document.querySelectorAll('.back').forEach(x=>{x.textContent='タイトルに戻る';x.onclick=()=>show('title');});};});};
 $('exit').onclick=()=>{if(history.length&&!finished)dialog('タイトルに戻りますか？','現在の対局は終了します。',[{text:'続ける'},{text:'戻る',primary:true,action:()=>show('title')}]);else show('title');};
 $('restart').onclick=()=>dialog('最初から始めますか？','今の対局をリセットします。',[{text:'キャンセル'},{text:'始める',primary:true,action:reset}]);
-$('undo').onclick=()=>{if(!history.length)return;const prev=history.pop();state=prev.state;last=prev.last;finished=prev.finished;record.pop();clear();render();};
-$('resign').onclick=()=>dialog(sideName(state.turn)+'が投了しますか？','投了すると相手の勝ちになります。',[{text:'続ける'},{text:'投了する',primary:true,action:()=>{finished=sideName(1-state.turn)+'の勝ち（投了）';clear();render();}}]);
+$('undo').onclick=()=>{if(!history.length||(mode!=='local'&&!history.some(h=>h.state.turn===humanSide)))return;stopAI();aiFailed=false;aiSummary='';do{const prev=history.pop();state=prev.state;last=prev.last;finished=prev.finished;finishReason='';record.pop();}while(mode!=='local'&&state.turn!==humanSide&&history.length);clear();render();startAI();};
+$('resign').onclick=()=>{const who=mode==='local'?state.turn:humanSide;dialog((mode==='local'?sideName(who):'あなた')+'が投了しますか？','投了すると相手の勝ちになります。',[{text:'続ける'},{text:'投了する',primary:true,action:()=>{stopAI();setWinner(1-who,'投了');clear();render();if(mode!=='local')showOutcome();}}]);};
 for(let i=9;i>=1;i--){let x=document.createElement('span');x.textContent=i;$('files').append(x);}
 for(const kanji of '一二三四五六七八九'){let x=document.createElement('span');x.textContent=kanji;$('ranks').append(x);}
 const movement=[
