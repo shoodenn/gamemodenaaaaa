@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>シュークリームゲーム</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#000;color:white;font-family:"Yu Gothic","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+body{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;overflow:hidden;overscroll-behavior:none}
+main{display:flex;flex-direction:column;align-items:center;gap:9px;width:100%;padding:8px}
+canvas{display:block;width:min(96vw,calc(100vh - 52px));width:min(96vw,calc(100dvh - 52px));aspect-ratio:1;background:#000;touch-action:none;outline:none}
+.toolbar{display:flex;gap:8px;align-items:center;justify-content:center;min-height:30px}
+button{font:inherit;color:#b9faff;border:1px solid #36535d;background:#10191d;border-radius:5px;cursor:pointer;padding:5px 12px;touch-action:none}
+button:focus-visible{outline:2px solid cyan;outline-offset:2px}
+button:active,button.held{background:#123e50;border-color:cyan}
+[hidden]{display:none!important}
+#mobilePause,#menuMargin{display:none}
+.touch{display:none}
+/* 小さいビューポートを起動時に一度計測し、回転時だけ更新する。
+   ブラウザのバーやアプリのメニューによる高さ変化では再レイアウトしない。 */
+#viewportProbe{position:fixed;top:0;left:0;width:100vw;height:100vh;height:100svh;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+html.mobile-page{height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none}
+body.mobile{position:fixed;top:0;left:0;width:var(--locked-width,100vw);height:var(--locked-height,100vh);min-height:0;align-items:flex-start;touch-action:none;overflow:hidden;overscroll-behavior:none}
+body.mobile main{height:100%;width:100%;max-width:620px;padding:var(--menu-top,120px) max(6px,var(--safe-right,0px)) var(--menu-bottom,64px) max(6px,var(--safe-left,0px));gap:6px;justify-content:flex-start}
+body.mobile canvas{width:min(100%,var(--game-size,300px));flex-shrink:0;border:1px solid #26373e}
+body.mobile .toolbar{flex-shrink:0;min-height:42px;width:100%;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;max-width:420px;align-items:center}
+body.mobile .toolbar button{min-height:40px;width:100%;padding:5px 3px;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.mobile #mobilePause,body.mobile #menuMargin{display:block;grid-column:1;grid-row:1;border-color:#00b8cf;background:#103044;color:#8ffaff;font-weight:bold}
+body.mobile #sound{grid-column:2;grid-row:1}
+body.mobile #fullscreen{grid-column:3;grid-row:1}
+body.mobile .toolbar button[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+body.mobile .touch{display:flex;width:100%;flex:1;min-height:0;flex-direction:column;user-select:none;-webkit-user-select:none;touch-action:none}
+#dragZone{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;border:1px solid #24434b;border-radius:12px;background:#071317;color:#9dd1d8;touch-action:none;text-align:center;padding:8px}
+#dragZone.active{border-color:cyan;background:#0b2028}
+#dragZone.inactive{opacity:.45}
+.drag-arrows{font-size:31px;line-height:1;color:#63cfe0;letter-spacing:5px}
+.drag-label{font-size:15px;font-weight:bold}
+.drag-note{font-size:12px;color:#92b5bc}
+/* 縦持ちでは画面下端までを操作面にする。下の余白は操作面の一部であり、
+   アプリのバーに隠れていない部分は全てドラッグに使用できる。 */
+/* 固定するのはゲームとボタンの基準サイズだけ。メニューが閉じて
+   実際の表示領域が伸びた分は全部、下側のタッチ領域に追加する。 */
+body.mobile:not(.mobile-landscape){height:max(var(--locked-height,100vh),var(--live-touch-height,100vh));height:max(var(--locked-height,100vh),var(--live-touch-height,100vh),100dvh)}
+body.mobile:not(.mobile-landscape) main{padding-left:0;padding-right:0;padding-bottom:0}
+body.mobile:not(.mobile-landscape) .touch{width:var(--locked-width,100vw);max-width:none;align-self:center}
+body.mobile:not(.mobile-landscape) .toolbar{width:calc(100% - max(6px,var(--safe-left,0px)) - max(6px,var(--safe-right,0px)))}
+body.mobile:not(.mobile-landscape) #dragZone{border-left:0;border-right:0;border-bottom:0;border-radius:8px 8px 0 0;padding:12px 8px 8px;justify-content:flex-start}
+body.mobile.mobile-landscape main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:42px 1fr;max-width:none;align-items:stretch;justify-items:center}
+body.mobile.mobile-landscape canvas{grid-row:1 / span 2;width:min(100%,var(--game-size,240px));align-self:center}
+body.mobile.mobile-landscape .touch{height:100%;width:100%}
+body.mobile.mobile-landscape .toolbar{width:100%}
+</style>
+</head>
+<body>
+<div id="viewportProbe" aria-hidden="true"></div>
+<main id="gameLayout">
+<canvas id="game" width="600" height="600" tabindex="0" aria-label="シュークリームゲーム。WASDで移動、Spaceで自動連射、Enterで決定・一時停止。"></canvas>
+<div class="toolbar">
+<button id="mobilePause" hidden>Ⅱ ポーズ</button>
+<button id="menuMargin" hidden aria-label="メニュー用の上余白を変更">上余白 120</button>
+<button id="sound" aria-pressed="true">🔊 音声 ON</button>
+<button id="fullscreen">全画面</button>
+</div>
+<div class="touch" aria-label="スマホのスライド操作">
+<div id="dragZone" class="inactive" aria-label="このエリアを上下左右にスライドして自機を動かします">
+<span class="drag-arrows" aria-hidden="true">↕ ↔</span>
+<span class="drag-label">ここを指でスライドして移動</span>
+<span class="drag-note">ゲーム画面上も操作可能・自動射撃 ON</span>
+</div>
+</div>
+</main>
+<script>
+'use strict';
+const canvas=document.getElementById('game'), ctx=canvas.getContext('2d');
+const W=300,H=300,STEP=16;
+const settings={
+  1:{size:7,speed:2.2,hp:1,color:'lime',shotMin:100,shotMax:180,points:10},
+  2:{size:11,speed:1.2,hp:7,color:'orange',shotMin:70,shotMax:110,points:30},
+  3:{size:19,speed:.6,hp:25,color:'magenta',shotMin:55,shotMax:90,points:100}
+};
+const keys=new Set(),padMove=new Set();
+const mobileMode=!!(window.matchMedia?.('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&window.innerWidth<=900));
+document.body.classList.toggle('mobile',mobileMode);
+document.documentElement.classList.toggle('mobile-page',mobileMode);
+const viewportProbe=document.getElementById('viewportProbe');
+let lockedLayout=null,rotationTimer=null,lastViewportTop=0;
+const marginChoices=[120,160,200,80];
+let menuTop=120;
+try{const n=Number(localStorage.getItem('shucream-menu-top'));if(marginChoices.includes(n))menuTop=n}catch{}
+function mobileGeometry(width,height,safe,orientation,margin){
+  const landscape=orientation==='landscape';
+  // メニューの高さはHTMLでは取得できないため、上・下に常時空白を確保する。
+  const top=Math.max(landscape?Math.round(margin*.5):margin,safe.top+(landscape?24:48));
+  const bottom=Math.max(landscape?36:64,safe.bottom+(landscape?12:28));
+  const usableHeight=Math.max(1,height-top-bottom);
+  const side=Math.max(6,safe.left)+Math.max(6,safe.right);
+  const availableWidth=Math.max(1,width-side);
+  // ゲーム画面の寸法は操作領域拡大前の計算式に完全に戻す。
+  // 下端までの余白を操作に使い、ゲーム画面上でもスライド操作できるようにする。
+  const canvasSize=Math.max(1,Math.floor(landscape?Math.min(usableHeight,(availableWidth-6)/2):Math.min(availableWidth,620-side,usableHeight-42-12-100)));
+  return {top,bottom,canvasSize,touchHeight:landscape?Math.max(0,usableHeight-48):Math.max(0,height-top-canvasSize-42-12)};
+}
+function applyMobileGeometry(){
+  if(!mobileMode||!lockedLayout)return;
+  const {width,height,safe,orientation}=lockedLayout;
+  const g=mobileGeometry(width,height,safe,orientation,menuTop);
+  const st=document.body.style;
+  st.setProperty('--menu-top',g.top+'px');st.setProperty('--menu-bottom',g.bottom+'px');st.setProperty('--game-size',g.canvasSize+'px');
+}
+
+function hardwareOrientation(){
+  // ブラウザのメニューで画面の縦横判定が変わるのを避けるため、端末の回転情報を優先。
+  const type=window.screen?.orientation?.type;
+  if(type)return type.startsWith('landscape')?'landscape':'portrait';
+  if(typeof window.orientation==='number')return Math.abs(window.orientation)%180===90?'landscape':'portrait';
+  const scr=window.screen;
+  return scr&&scr.width&&scr.height?(scr.width>scr.height?'landscape':'portrait'):null;
+}
+function updateLiveTouchArea(){
+  if(!mobileMode||!lockedLayout)return false;
+  const vv=window.visualViewport;
+  const viewportTop=Number(vv?.offsetTop)||0;
+  const visualBottom=viewportTop+(Number(vv?.height)||0);
+  // 上側の固定座標に触れず、表示可能な下端までタッチ面だけを引き延ばす。
+  const liveHeight=Math.ceil(Math.max(lockedLayout.height,window.innerHeight||0,document.documentElement.clientHeight||0,visualBottom));
+  document.body.style.setProperty('--live-touch-height',liveHeight+'px');
+  const topChanged=Math.abs(viewportTop-lastViewportTop)>.5;lastViewportTop=viewportTop;
+  return topChanged;
+}
+function lockMobileLayout(){
+  if(!mobileMode)return;
+  const r=viewportProbe.getBoundingClientRect(),root=document.documentElement;
+  const width=Math.max(1,Math.round(Math.min(r.width||Infinity,window.innerWidth||Infinity,root.clientWidth||Infinity)));
+  const height=Math.max(1,Math.round(Math.min(r.height||Infinity,window.innerHeight||Infinity,root.clientHeight||Infinity)));
+  const safe=window.getComputedStyle(viewportProbe);
+  const orientation=hardwareOrientation()||(width>height?'landscape':'portrait');
+  const pads={};
+  for(const edge of ['Top','Right','Bottom','Left'])pads[edge.toLowerCase()]=parseFloat(safe['padding'+edge])||0;
+  lockedLayout={width,height,orientation,safe:pads};
+  const st=document.body.style;
+  st.setProperty('--locked-width',width+'px');st.setProperty('--locked-height',height+'px');
+  for(const edge of ['Top','Right','Bottom','Left'])st.setProperty('--safe-'+edge.toLowerCase(),safe['padding'+edge]||'0px');
+  document.body.classList.toggle('mobile-landscape',orientation==='landscape');
+  applyMobileGeometry();updateLiveTouchArea();
+}
+function scheduleRotation(){
+  clearTimeout(rotationTimer);
+  rotationTimer=setTimeout(()=>{resetDrag();lockMobileLayout();resize()},250);
+}
+function onViewportResize(){
+  if(!mobileMode){resize();return}
+  // 高さだけが変わってもゲーム画面・ボタンの大きさと位置は維持し、下側だけを伸ばす。
+  // ビューポートの原点変更時だけ、座標ジャンプを防ぐためドラッグを解除。
+  if(updateLiveTouchArea())resetDrag();
+  const orientation=hardwareOrientation();
+  if(orientation&&lockedLayout&&orientation!==lockedLayout.orientation)scheduleRotation();
+  resize();
+}
+function focusGame(){if(!mobileMode)canvas.focus({preventScroll:true})}
+
+const dragZone=document.getElementById('dragZone'),mobilePause=document.getElementById('mobilePause'),marginButton=document.getElementById('menuMargin');
+let dragPointer=null,dragX=0,dragY=0,dragDX=0,dragDY=0;
+function resetDrag(){dragPointer=null;dragDX=dragDY=0;dragZone.classList.remove('active')}
+function updateMobileUI(){
+  mobilePause.hidden=!mobileMode||!['playing','paused'].includes(state);
+  marginButton.hidden=!mobileMode||!['title','help','gameover'].includes(state);
+  marginButton.textContent='上余白 '+menuTop;
+  mobilePause.textContent=state==='paused'?'▶ 再開':'Ⅱ ポーズ';
+  dragZone.classList.toggle('inactive',state!=='playing');
+}
+let previousPad=new Set(),padConnected=false, state='title',menu=0,helpPage=1;
+let player={x:150,y:247.5,w:10,h:7.5},score=0,frame=0,autoFire=false;
+let enemies=[],playerBullets=[],enemyBullets=[];
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const rand=(a,b)=>Math.floor(Math.random()*(b-a+1))+a;
+const direction=(x,y,tx,ty,speed)=>{const dx=tx-x,dy=ty-y,d=Math.hypot(dx,dy);return d?[dx/d*speed,dy/d*speed]:[0,speed]};
+const hit=(a,b)=>a.x-a.w<b.x+b.w&&a.x+a.w>b.x-b.w&&a.y-a.h<b.y+b.h&&a.y+a.h>b.y-b.h;
+const outside=a=>a.x+a.w<0||a.x-a.w>W||a.y+a.h<0||a.y-a.h>H;
+
+// 元のPythonファイルに含まれているBGM音符データと合成処理をそのまま移植。
+const BGM_NOTES=[[0,200,72,100],[288,132,72,100],[480,64,72,100],[576,132,72,100],[768,132,74,100],[960,132,74,100],[1536,200,75,100],[1824,200,75,100],[2112,132,77,100],[2304,132,77,100],[3072,536,79,100],[3840,64,77,100],[3936,64,76,100],[4032,64,72,100],[4128,364,67,100],[4608,64,65,100],[4704,64,64,100],[4800,96,60,100],[4896,364,55,100],[5376,200,60,100],[5664,200,67,100],[5952,132,72,100],[6144,536,79,100],[6912,64,77,100],[7008,64,76,100],[7104,64,72,100],[7200,364,67,100],[7680,64,65,100],[7776,64,64,100],[7872,64,60,100],[7968,364,55,100],[8448,200,60,100],[8736,200,64,100],[9024,132,76,100],[9216,536,79,100],[9984,64,77,100],[10080,64,76,100],[10176,64,72,100],[10272,200,65,100],[10560,64,62,100],[10656,64,64,100],[10752,256,65,100],[11008,256,64,100],[11264,256,65,100],[11520,256,67,100],[11776,256,65,100],[12032,256,67,100],[12288,64,68,100],[12384,64,70,100],[12480,64,72,100],[12576,64,74,100],[12672,64,75,100],[12768,64,74,100],[12864,64,72,100],[12960,64,70,100],[13056,64,68,100],[13152,64,70,100],[13248,64,68,100],[13344,64,67,100],[13440,64,65,100],[13536,64,67,100],[13632,64,65,100],[13728,64,63,100],[13824,192,62,100],[14112,192,65,100],[14400,192,70,100],[14688,192,75,100],[14976,256,80,100],[15360,536,79,100],[16128,64,77,100],[16224,64,76,100],[16320,64,72,100],[16416,132,67,100],[16608,64,67,100],[16704,132,72,100],[16896,64,74,100],[16992,132,75,100],[17184,364,75,100],[17664,64,75,100],[17760,132,77,100],[17952,364,77,100],[18432,64,77,100],[18528,132,79,100],[18720,132,79,100],[18912,64,77,100],[19008,728,79,100]];
+const BGM_RATE=44100,BGM_BPM=150,BGM_TPQ=384,BGM_VOLUME=.35;
+function tickToSample(tick){return Math.round(tick*60/BGM_BPM/BGM_TPQ*BGM_RATE)}
+let ac=null, bgmBuffer=null,bgmSource=null,bgmPosition=0,bgmStarted=0,effectSource=null,effectUntil=0,effectPriority=0,soundOn=true;
+const effectSettings={shot:[.045,1],hit:[.045,2],enemy:[.25,3],player:[.65,4]},effects={};
+function enableAudio(){
+  try{
+    if(!ac){
+      const AudioCtx=window.AudioContext||window.webkitAudioContext;if(!AudioCtx)return;
+      ac=new AudioCtx();
+      const end=Math.max(...BGM_NOTES.map(([s,g])=>s+g));bgmBuffer=ac.createBuffer(1,tickToSample(end),BGM_RATE);
+      const samples=bgmBuffer.getChannelData(0);
+      for(const [start,gate,pitch,vel] of BGM_NOTES){
+        const a=tickToSample(start),b=tickToSample(start+gate),n=b-a;
+        const hz=440*2**((pitch-69)/12),step=2*Math.PI*hz/BGM_RATE,amp=BGM_VOLUME*vel/127,fade=Math.min(Math.round(.002*BGM_RATE),Math.floor(n/2));
+        for(let j=0;j<n;j++){const env=fade?Math.min(1,j/fade,(n-1-j)/fade):1;samples[a+j]+=amp*env*Math.sin(step*j)}
+      }
+      let peak=0;for(const v of samples)peak=Math.max(peak,Math.abs(v));if(peak>1)for(let i=0;i<samples.length;i++)samples[i]/=peak;
+      for(const name of Object.keys(effectSettings))effects[name]=makeEffect(name);
+    }
+    if(ac.state==='suspended')ac.resume().then(()=>{if(state==='playing')playBGM()}).catch(()=>{});
+  }catch(e){console.warn('音声初期化:',e)}
+}
+function makeEffect(kind){
+  // 元ファイルの make_explosion / make_small_effect に対応する効果音。
+  const rate=22050,duration=effectSettings[kind][0],buffer=ac.createBuffer(1,Math.floor(rate*duration),rate),data=buffer.getChannelData(0);
+  let noise=0,smoothNoise=0,phase=0;
+  for(let i=0;i<data.length;i++){
+    const t=i/rate,p=t/duration;let volume=0,env=1;
+    if(kind==='enemy'||kind==='player'){
+      const pitch=kind==='enemy'?130:85;phase+=2*Math.PI*pitch*(1-.65*p)/rate;
+      noise=noise*.85+(Math.random()*2-1)*.15;
+      env=Math.min(t/.005,1)*Math.exp(-5*p);volume=Math.sin(phase)*.5+noise*.9;
+    }else if(kind==='shot'){
+      noise=Math.random()*2-1;smoothNoise=smoothNoise*.7+noise*.3;
+      phase+=2*Math.PI*(2200-1500*p)/rate;
+      volume=((noise-smoothNoise)*.5+Math.sin(phase)*.12)*.22;env=Math.min(t/.003,1)*(1-p)**1.8;
+    }else{
+      phase+=2*Math.PI*2800/rate;volume=Math.sin(phase)*.18;env=Math.min(t/.002,1,(duration-t)/.006);
+    }
+    data[i]=clamp(volume*env,-1,1)*24000/32768;
+  }return buffer;
+}
+function playBGM(){
+  if(!soundOn||!ac||ac.state!=='running'||!bgmBuffer||bgmSource||state!=='playing')return;
+  bgmSource=ac.createBufferSource();bgmSource.buffer=bgmBuffer;bgmSource.loop=true;bgmSource.connect(ac.destination);
+  bgmStarted=ac.currentTime;bgmSource.start(0,bgmPosition%bgmBuffer.duration);
+}
+function stopBGM(reset=false){
+  if(bgmSource){bgmPosition=(bgmPosition+ac.currentTime-bgmStarted)%bgmBuffer.duration;try{bgmSource.stop()}catch{}bgmSource.disconnect();bgmSource=null}
+  if(reset)bgmPosition=0;
+}
+function effect(kind){
+  if(!soundOn||!ac||ac.state!=='running'||!effects[kind])return;
+  const [duration,priority]=effectSettings[kind],now=ac.currentTime;
+  if(now<effectUntil&&priority<=effectPriority)return;
+  if(effectSource){try{effectSource.stop()}catch{}effectSource.disconnect()}
+  effectSource=ac.createBufferSource();effectSource.buffer=effects[kind];effectSource.connect(ac.destination);effectSource.start();
+  effectUntil=now+duration;effectPriority=priority;
+}
+function setSound(value){
+  soundOn=value;document.getElementById('sound').textContent=soundOn?'🔊 音声 ON':'🔇 音声 OFF';document.getElementById('sound').setAttribute('aria-pressed',String(soundOn));
+  if(value){enableAudio();playBGM()}else{stopBGM();if(effectSource){try{effectSource.stop()}catch{}effectSource.disconnect();effectSource=null}effectUntil=0}
+}
+
+// ゲームの状態と入力
+function title(){state='title';menu=0;stopBGM(true);enemies=[];playerBullets=[];enemyBullets=[];resetDrag();updateMobileUI()}
+function showHelp(page=1){state='help';helpPage=clamp(page,1,3);resetDrag();updateMobileUI()}
+function startGame(){
+  state='playing';score=frame=0;autoFire=mobileMode;resetDrag();updateMobileUI();player={x:150,y:247.5,w:10,h:7.5};enemies=[];playerBullets=[];enemyBullets=[];stopBGM(true);enableAudio();playBGM();
+}
+function pause(){if(state==='playing'){state='paused';resetDrag();updateMobileUI();stopBGM()}}
+function resume(){if(state==='paused'){state='playing';resetDrag();updateMobileUI();enableAudio();playBGM()}}
+function gameOver(){state='gameover';resetDrag();updateMobileUI();stopBGM(true);effect('player')}
+function action(key){
+  if(state==='title'){
+    if(['w','s','up','down'].includes(key)){menu=1-menu;return}
+    if(key==='enter'){if(menu===0)startGame();else showHelp();return}
+  }
+  if(state==='help'){
+    if(['d','right'].includes(key))showHelp(helpPage+1);
+    if(['a','left'].includes(key))showHelp(helpPage-1);
+    if(key==='escape'||key==='enter')title();return;
+  }
+  if(key==='enter'){
+    if(state==='playing')pause();else if(state==='paused')resume();else if(state==='gameover')title();
+  }
+  if(state==='playing'&&key==='space'&&!mobileMode)autoFire=!autoFire;
+}
+function singleFire(){if(state==='playing')playerShot();else if(['title','help','paused','gameover'].includes(state))action('enter')}
+const keyMap={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',' ':'space',Enter:'enter',Escape:'escape'};
+const allowed=new Set(['w','a','s','d','up','down','left','right','space','enter','escape']);
+function normalizeKey(e){return keyMap[e.key]||e.key.toLowerCase()}
+document.addEventListener('keydown',e=>{
+  if((e.target.tagName==='BUTTON'&&(e.key===' '||e.key==='Enter'))||e.altKey||e.ctrlKey||e.metaKey)return;
+  const k=normalizeKey(e);if(!allowed.has(k))return;e.preventDefault();enableAudio();if(keys.has(k))return;keys.add(k);action(k)
+});
+document.addEventListener('keyup',e=>keys.delete(normalizeKey(e)));
+window.addEventListener('blur',()=>{keys.clear();resetDrag();padMove.clear();if(state==='playing')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys.clear();resetDrag();if(state==='playing')pause()}});
+function pollGamepad(){
+  let pads=[];try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{}
+  const pad=pads.find(p=>/dualsense|wireless controller|playstation|sony/i.test(p.id))||pads[0];
+  padConnected=!!pad;const current=new Set();
+  if(pad){
+    const btn=i=>!!pad.buttons[i]?.pressed;
+    const mapping=pad.mapping==='standard'?[12,13,14,15,0,1,9]:[12,13,14,15,1,2,9];
+    ['up','down','left','right','fire','auto','start'].forEach((name,i)=>{if(btn(mapping[i]))current.add(name)});
+  }
+  const pressed=new Set([...current].filter(k=>!previousPad.has(k)));previousPad=current;padMove.clear();
+  for(const [d,k] of [['up','w'],['down','s'],['left','a'],['right','d']])if(current.has(d))padMove.add(k);
+  if(pressed.size)enableAudio();
+  if(state==='title'){
+    if(pressed.has('up'))action('w');else if(pressed.has('down'))action('s');
+    if(pressed.has('fire')||pressed.has('start'))action('enter')
+  }else if(state==='help'){
+    if(pressed.has('fire')||pressed.has('start'))action('escape');else if(pressed.has('right'))action('d');else if(pressed.has('left'))action('a')
+  }else if(state==='playing'){
+    if(pressed.has('start'))action('enter');else{if(pressed.has('fire'))playerShot();if(pressed.has('auto'))action('space')}
+  }else if(pressed.has('fire')||pressed.has('start'))action('enter')
+}
+canvas.addEventListener('pointerdown',e=>{
+  if(mobileMode&&state==='playing'){beginDrag(e,canvas);return}
+  enableAudio();focusGame();const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  if(state==='title'&&x>=35&&x<=265){if(y>=116&&y<=154)startGame();else if(y>=164&&y<=202)showHelp()}
+  else if(state==='help'&&y>=276&&y<=299){
+    if(x>=8&&x<=94&&helpPage>1)showHelp(helpPage-1);
+    else if(x>=107&&x<=193)title();
+    else if(x>=206&&x<=292&&helpPage<3)showHelp(helpPage+1);
+  }else if(state==='paused'&&x>=25&&x<=275&&y>=105&&y<=195)resume();
+  else if(state==='gameover'&&x>=15&&x<=285&&y>=100&&y<=200)title();
+});
+// 相対スライド：指を置いただけでは自機は飛ばず、移動した距離と方向だけ反映。
+function beginDrag(e,surface){
+  if(!mobileMode||state!=='playing'||dragPointer!==null)return;
+  e.preventDefault();e.stopPropagation?.();enableAudio();dragPointer=e.pointerId;dragX=e.clientX;dragY=e.clientY;
+  surface.setPointerCapture(e.pointerId);dragZone.classList.add('active');
+}
+function moveDrag(e){
+  if(state!=='playing'||dragPointer!==e.pointerId)return;
+  e.preventDefault();e.stopPropagation?.();
+  const r=canvas.getBoundingClientRect(),scale=W/Math.max(1,r.width);
+  dragDX+=(e.clientX-dragX)*scale;dragDY+=(e.clientY-dragY)*scale;
+  dragX=e.clientX;dragY=e.clientY;
+}
+function finishDrag(e){if(dragPointer===e.pointerId){dragPointer=null;dragZone.classList.remove('active')}}
+const gameLayout=document.getElementById('gameLayout');
+dragZone.addEventListener('pointerdown',e=>beginDrag(e,dragZone));
+gameLayout.addEventListener('pointerdown',e=>{
+  // ボタンとメニューのクリックはそのまま。ゲーム横の黒い余白も操作に使える。
+  if(e.target===gameLayout&&e.clientY>=canvas.getBoundingClientRect().top)beginDrag(e,gameLayout);
+});
+for(const surface of [dragZone,canvas,gameLayout]){
+  surface.addEventListener('pointermove',moveDrag);
+  surface.addEventListener('pointerup',finishDrag);
+  surface.addEventListener('pointercancel',e=>{if(dragPointer===e.pointerId)resetDrag()});
+  surface.addEventListener('lostpointercapture',finishDrag);
+}
+mobilePause.addEventListener('click',()=>{enableAudio();if(state==='playing')pause();else if(state==='paused')resume()});
+marginButton.addEventListener('click',()=>{
+  if(!mobileMode||!['title','help','gameover'].includes(state))return;
+  menuTop=marginChoices[(marginChoices.indexOf(menuTop)+1)%marginChoices.length];
+  try{localStorage.setItem('shucream-menu-top',String(menuTop))}catch{}
+  applyMobileGeometry();updateMobileUI();resize();
+});
+document.getElementById('sound').addEventListener('click',()=>{setSound(!soundOn);focusGame()});
+const fullscreen=document.getElementById('fullscreen');
+if(!document.documentElement.requestFullscreen){fullscreen.hidden=true}
+fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}focusGame()});
+document.addEventListener('fullscreenchange',()=>fullscreen.textContent=document.fullscreenElement?'全画面解除':'全画面');
+
+// 元の16ms単位のゲーム進行
+function spawnEnemy(level,position=null){
+  const s=settings[level],r=s.size;
+  enemies.push({x:position?position[0]:rand(r+3,W-r-3),y:position?position[1]:-r,w:r,h:r,level,hp:s.hp,speed:s.speed,shotTimer:rand(s.shotMin,s.shotMax),summonTimer:240})
+}
+function playerShot(){playerBullets.push({x:player.x,y:player.y-11.5,w:2,h:3.5});effect('shot')}
+function enemyShot(e){const [dx,dy]=direction(e.x,e.y,player.x,player.y,2.5);enemyBullets.push({x:e.x,y:e.y,w:3,h:3,dx,dy})}
+function update(){
+  frame++;
+  const held=k=>keys.has(k)||padMove.has(k);
+  player.x=clamp(player.x+dragDX+4*(Number(held('d'))-Number(held('a'))),player.w,W-player.w);
+  player.y=clamp(player.y+dragDY+4*(Number(held('s'))-Number(held('w'))),player.h,H-player.h);
+  dragDX=dragDY=0;
+  if(autoFire&&frame%5===0)playerShot();
+  for(const b of playerBullets)b.y-=8;
+  playerBullets=playerBullets.filter(b=>!outside(b));
+  if(frame===1||frame%80===0){const n=Math.random();spawnEnemy(n<.6?1:n<.9?2:3)}
+  for(const e of [...enemies]){
+    if(e.level===1)e.y+=e.speed;
+    else{const [dx,dy]=direction(e.x,e.y,player.x,player.y,e.speed);e.x+=dx;e.y+=dy}
+    if(e.y-e.h>H){enemies.splice(enemies.indexOf(e),1);continue}
+    if(hit(player,e)){gameOver();return}
+    if(--e.shotTimer<=0&&e.y>=0){enemyShot(e);const s=settings[e.level];e.shotTimer=rand(s.shotMin,s.shotMax)}
+    if(e.level===3&&--e.summonTimer<=0&&e.x>=0&&e.x<=W&&e.y>=0&&e.y<=H){spawnEnemy(2,[e.x,e.y]);e.summonTimer=240}
+  }
+  for(let i=0;i<playerBullets.length;i++){
+    const b=playerBullets[i],j=enemies.findIndex(e=>hit(b,e));if(j<0)continue;
+    playerBullets.splice(i--,1);const e=enemies[j];
+    if(--e.hp<=0){score+=settings[e.level].points;enemies.splice(j,1);effect('enemy')}else if(e.level!==1)effect('hit');
+  }
+  for(const b of enemyBullets){b.x+=b.dx;b.y+=b.dy;if(hit(player,b)){gameOver();return}}
+  enemyBullets=enemyBullets.filter(b=>!outside(b));
+}
+
+// Canvas描画：元の300×300座標を画面に合わせて拡大。
+function rect(x,y,w,h,fill,stroke=null,line=1){if(fill){ctx.fillStyle=fill;ctx.fillRect(x,y,w,h)}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.strokeRect(x,y,w,h)}}
+function circle(x,y,r,color){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=color;ctx.fill()}
+function poly(points,color){ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fillStyle=color;ctx.fill()}
+function text(s,x,y,size=10,color='white',bold=false,align='center',font='"Yu Gothic",Meiryo,sans-serif'){
+  ctx.fillStyle=color;ctx.font=(bold?'bold ':'')+size+'px '+font;ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillText(s,x,y);
+}
+function line(y){rect(12,y,276,1,'#444')}
+function drawTitle(){
+  text('シュークリームゲーム',150,65,21,'dodgerblue',true);
+  text('制作：しょーでん',150,93,14,'white',true);
+  ['ゲームスタート','遊び方'].forEach((s,i)=>{const y=135+i*48,sel=i===menu;rect(35,y-19,230,38,sel?'#12314a':'#080808',sel?'cyan':'#454545',sel?2:1);if(sel)poly([[49,y-6],[49,y+6],[57,y]],'cyan');text(s,150,y,17,sel?'cyan':'white',true)});
+  text(mobileMode?'メニューをタッチして選択':'W / S：選択　 Enter：決定',150,238,13);
+  text(mobileMode?'スマホでは自動射撃 ON':'PS5：十字キーで選択　×で決定',150,258,11,'cyan');
+  text(padConnected?'コントローラー：接続済み':'コントローラー：未接続',150,282,11,padConnected?'#7dffad':'#ffb55c',true);
+}
+function drawHelp(){
+  text('遊び方 '+helpPage+' / 3',150,19,19,'dodgerblue',true);
+  if(helpPage===1){
+    text('敵や弾をよけながら敵を倒そう！',150,43,13);
+    text('より高いスコアを取った人ほど強い！',150,61,11,'yellow',true);line(73);
+    text('キーボード操作',12,86,13,'cyan',true,'left');
+    ['W：上　A：左　S：下　D：右','Space：自動連射 ON / OFF','Enter：一時停止 / 再開'].forEach((s,i)=>text(s,15,103+i*16,11,'white',false,'left'));line(144);
+    text('出てくる敵（全3種類）',12,156,13,'cyan',true,'left');
+    ['速く下に直進し、自機を狙って撃つ','自機を追いかけ、弾を撃つ','追跡・射撃し、体からレベル2を出す'].forEach((s,i)=>{const lev=i+1,y=175+i*32,v=settings[lev];circle(22,y+6,[4,6,9][i],v.color);text('レベル'+lev+'　HP：'+v.hp+'　'+v.points+'点',38,y,11,v.color,true,'left');text(s,38,y+14,11,'white',false,'left')});
+    text('敵や赤い弾に当たるとゲームオーバー',150,269,11,'#ffb2b2');
+    
+  }else if(helpPage===2){
+    text('PS5 コントローラー',150,44,15,'cyan',true);text('DualSenseをUSBまたはBluetoothで接続',150,64,11);line(78);
+    [['十字キー','上下左右に移動・メニュー選択'],['× ボタン','メニュー決定 / 1発ずつ発射'],['○ ボタン','自動連射 ON / OFF'],['OPTIONS（スタート）','決定・一時停止・再開'],['十字キー 左 / 右','遊び方のページ切替'],['× / OPTIONS','遊び方・ゲームオーバーから戻る']].forEach(([a,b],i)=>{const y=92+i*25;text(a,14,y,11,'cyan',true,'left');text(b,282,y+9,10,'white',false,'right')});line(248);
+    text('ブラウザでコントローラーのボタンを押すと認識',150,261,10);
+    }else{
+    text('スマホでの操作',150,44,16,'cyan',true);
+    text('画面下側やゲーム画面をスライド！',150,67,12);
+    rect(88,80,124,101,'#080d11','#41636e');
+    rect(97,86,106,50,'black','#566b72');
+    poly([[150,100],[144,110],[156,110]],'cyan');
+    rect(147,92,3,5,'yellow');
+    rect(97,140,106,33,'#10242b','#36616e');
+    text('↕  ↔',150,156,18,'cyan',true);
+    text('↑ 自機は指と同じ方向に移動',150,193,11,'white');
+    text('自動射撃：ゲーム開始時から ON',150,214,12,'yellow',true);
+    text('ポーズ：画面下の「Ⅱ ポーズ」をタッチ',150,235,11);
+    text('再開：同じボタンまたはPAUSE画面をタッチ',150,251,10);
+    text('メニュー・ページ切替もタッチで操作',150,268,11,'cyan');
+  }
+  const nav=[{x:8,label:'← 前へ',enabled:helpPage>1},{x:107,label:'タイトル',enabled:true},{x:206,label:'次へ →',enabled:helpPage<3}];
+  nav.forEach(({x,label,enabled})=>{rect(x,276,86,22,enabled?'#12314a':'#111',enabled?'#48dceb':'#353535');text(label,x+43,287,11,enabled?'cyan':'#616161',true)});
+}
+function render(){
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);rect(0,0,W,H,'black');
+  if(state==='title'){drawTitle();return}
+  if(state==='help'){drawHelp();return}
+  poly([[player.x,player.y-7.5],[player.x-10,player.y+7.5],[player.x+10,player.y+7.5]],'cyan');
+  for(const b of playerBullets)rect(b.x-b.w,b.y-b.h,b.w*2,b.h*2,'yellow');
+  for(const e of enemies)circle(e.x,e.y,e.w,settings[e.level].color);
+  for(const b of enemyBullets)circle(b.x,b.y,b.w,'red');
+  text('SCORE: '+String(score).padStart(6,'0'),10,17,16,'white',false,'left','Consolas,monospace');
+  if(state==='paused'){rect(25,105,250,90,'#101010','gray');text('PAUSE',150,135,32,'white',true);text(mobileMode?'タッチして再開':'Enter / × / OPTIONS で再開',150,170,13)}
+  if(state==='gameover'){rect(15,100,270,100,'black');text('GAME OVER',150,125,32,'red',true);text('SCORE: '+score,150,157,18,'white',false,'center','Consolas,monospace');text(mobileMode?'タッチしてタイトルへ':'Enter / × でタイトルへ',150,180,13)}
+}
+function resize(){
+  const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,3);
+  const w=Math.max(1,Math.round(r.width*dpr)),h=Math.max(1,Math.round(r.height*dpr));
+  if(canvas.width!==w)canvas.width=w;
+  if(canvas.height!==h)canvas.height=h;
+  render();
+}
+window.addEventListener('resize',onViewportResize);
+if(mobileMode){
+  window.addEventListener('orientationchange',scheduleRotation);
+  window.screen?.orientation?.addEventListener?.('change',scheduleRotation);
+  window.visualViewport?.addEventListener('resize',onViewportResize);
+  window.visualViewport?.addEventListener('scroll',onViewportResize);
+  document.addEventListener('touchmove',e=>{if(e.cancelable)e.preventDefault()},{passive:false});
+}
+new ResizeObserver(resize).observe(canvas);
+let last=0,accumulator=0;
+function loop(now){if(!last)last=now;accumulator+=Math.min(now-last,100);last=now;pollGamepad();while(accumulator>=STEP){if(state==='playing')update();accumulator-=STEP}if(state==='playing')playBGM();render();requestAnimationFrame(loop)}
+lockMobileLayout();updateMobileUI();resize();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
