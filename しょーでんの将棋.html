@@ -143,7 +143,7 @@ html{color-scheme:dark}
   <div class="side-choice" role="group" aria-label="AI対局の手番"><span class="side-choice-label">あなたの手番を選択</span><div class="side-choice-buttons"><button type="button" id="chooseSente" aria-pressed="true" class="chosen"><strong>☗ 先手</strong><small>あなたから</small></button><button type="button" id="chooseGote" aria-pressed="false"><strong>☖ 後手</strong><small>AIから</small></button></div></div>
   <div class="mode-grid">
    <button class="mode-card" id="entryMatch"><span class="mode-level">★</span><strong>入門向けAI</strong><small>5手先まで読み、最も弱いと評価した手を選ぶ</small><span class="mode-start">対局する</span></button>
-   <button class="mode-card" id="beginnerMatch"><span class="mode-level">★★</span><strong>初級者向けAI</strong><small>3手先まで読み、最弱を避けて少し弱めの手を選ぶ</small><span class="mode-start">対局する</span></button>
+   <button class="mode-card" id="beginnerMatch"><span class="mode-level">★★</span><strong>初級者向けAI</strong><small>3手先まで読み、強すぎず弱すぎない中間付近の手を選ぶ</small><span class="mode-start">対局する</span></button>
    <button class="mode-card" id="intermediateMatch"><span class="mode-level">★★★</span><strong>中級者向けAI</strong><small>3手先まで読み、最も強いと評価した手を選ぶ</small><span class="mode-start">対局する</span></button>
    <button class="mode-card future" disabled><span class="mode-level">★★★★</span><strong>上級者向けAI</strong><small>今後のアップデートに期待</small></button>
    <button class="mode-card future" disabled><span class="mode-level">★★★★★</span><strong>最強AI</strong><small>今後のアップデートに期待</small></button>
@@ -353,20 +353,22 @@ const ShogiAI=(()=>{
    picked=tied[Math.floor((opts.random||Math.random)()*tied.length)];
   }else if(level==='beginner'){
    // Avoid a forced loss within the horizon when at least one escape exists.
-   // Otherwise select from the middle-to-lower ranked options, not the worst.
+   // Otherwise select from the central ranked options, slightly toward the stronger half.
    const survivable=results.filter(r=>r.score>-MATE+cfg.depth);
    const pool=survivable.length?survivable:results;
    const n=pool.length;
    if(n<=2)picked=pool[0];
    else{
-    const lo=Math.min(n-2,Math.floor((n-1)*.50)),hi=Math.min(n-2,Math.floor((n-1)*.73));
+    const lo=Math.min(n-2,Math.floor((n-1)*.35)),hi=Math.min(n-2,Math.floor((n-1)*.55));
     let eligible=pool.slice(lo,Math.max(lo,hi)+1);
-    // If all selected lines throw away a very valuable piece compared with
-    // the best score, move upward toward the nearest less disastrous option.
-    if(Math.abs(pool[0].score)<MATE/2){
-     const reasonable=eligible.filter(r=>r.score>=pool[0].score-900);
+    // Use the upper quartile as a guard against big blunders. An unusually
+    // strong best move alone should not force this level to play optimally.
+    const reference=pool[Math.floor((n-1)*.25)].score;
+    if(Math.abs(reference)<MATE/2){
+     const floor=reference-400;
+     const reasonable=eligible.filter(r=>r.score>=floor);
      if(reasonable.length)eligible=reasonable;
-     else {const better=pool.slice(0,lo+1).filter(r=>r.score>=pool[0].score-900);eligible=[better.at(-1)||pool[0]];}
+     else {const better=pool.slice(0,lo+1).filter(r=>r.score>=floor);eligible=[better.at(-1)||pool[0]];}
     }
     picked=eligible[Math.floor((opts.random||Math.random)()*eligible.length)];
    }
