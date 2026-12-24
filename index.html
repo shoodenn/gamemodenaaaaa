@@ -393,6 +393,7 @@ function text(s,x,y,size=10,color='white',bold=false,align='center',font='"Yu Go
 function line(y){rect(12,y,276,1,'#444')}
 function drawTitle(){
   text('シュークリームゲーム',150,65,21,'dodgerblue',true);
+  text('制作：しょーでん',150,93,14,'white',true);
   ['ゲームスタート','遊び方'].forEach((s,i)=>{const y=135+i*48,sel=i===menu;rect(35,y-19,230,38,sel?'#12314a':'#080808',sel?'cyan':'#454545',sel?2:1);if(sel)poly([[49,y-6],[49,y+6],[57,y]],'cyan');text(s,150,y,17,sel?'cyan':'white',true)});
   text(mobileMode?'メニューをタッチして選択':'W / S：選択　 Enter：決定',150,238,13);
   text(mobileMode?'スマホでは自動射撃 ON':'PS5：十字キーで選択　×で決定',150,258,11,'cyan');
