@@ -169,6 +169,9 @@ function updateMobileUI(){
   dragZone.classList.toggle('inactive',state!=='playing');
 }
 let previousPad=new Set(),padConnected=false, state='title',menu=0,helpPage=1;
+const TITLE_MENU=['ゲームスタート','遊び方','しょーでんのブラウザゲーム一覧に戻る'];
+const TITLE_BUTTON={x:22,w:256,firstY:128,spacing:41,halfHeight:17};
+const SHOODENN_GAMES_URL='https://shoodenn.github.io/gamemodenaaaaa/';
 let player={x:150,y:247.5,w:10,h:7.5},score=0,frame=0,autoFire=false;
 let enemies=[],playerBullets=[],enemyBullets=[];
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
@@ -252,10 +255,16 @@ function startGame(){
 function pause(){if(state==='playing'){state='paused';resetDrag();updateMobileUI();stopBGM()}}
 function resume(){if(state==='paused'){state='playing';resetDrag();updateMobileUI();enableAudio();playBGM()}}
 function gameOver(){state='gameover';resetDrag();updateMobileUI();stopBGM(true);effect('player')}
+function selectTitleMenu(index){
+  if(index===0)startGame();
+  else if(index===1)showHelp();
+  else if(index===2)window.location.assign(SHOODENN_GAMES_URL);
+}
 function action(key){
   if(state==='title'){
-    if(['w','s','up','down'].includes(key)){menu=1-menu;return}
-    if(key==='enter'){if(menu===0)startGame();else showHelp();return}
+    if(['w','up'].includes(key)){menu=(menu+TITLE_MENU.length-1)%TITLE_MENU.length;return}
+    if(['s','down'].includes(key)){menu=(menu+1)%TITLE_MENU.length;return}
+    if(key==='enter'){selectTitleMenu(menu);return}
   }
   if(state==='help'){
     if(['d','right'].includes(key))showHelp(helpPage+1);
@@ -302,7 +311,11 @@ function pollGamepad(){
 canvas.addEventListener('pointerdown',e=>{
   if(mobileMode&&state==='playing'){beginDrag(e,canvas);return}
   enableAudio();focusGame();const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
-  if(state==='title'&&x>=35&&x<=265){if(y>=116&&y<=154)startGame();else if(y>=164&&y<=202)showHelp()}
+  if(state==='title'&&x>=TITLE_BUTTON.x&&x<=TITLE_BUTTON.x+TITLE_BUTTON.w){
+    const {firstY,spacing,halfHeight}=TITLE_BUTTON;
+    const selected=TITLE_MENU.findIndex((_,i)=>Math.abs(y-(firstY+i*spacing))<=halfHeight);
+    if(selected!==-1){menu=selected;selectTitleMenu(selected)}
+  }
   else if(state==='help'&&y>=276&&y<=299){
     if(x>=8&&x<=94&&helpPage>1)showHelp(helpPage-1);
     else if(x>=107&&x<=193)title();
@@ -394,9 +407,14 @@ function line(y){rect(12,y,276,1,'#444')}
 function drawTitle(){
   text('シュークリームゲーム',150,65,21,'dodgerblue',true);
   text('制作：しょーでん',150,93,14,'white',true);
-  ['ゲームスタート','遊び方'].forEach((s,i)=>{const y=135+i*48,sel=i===menu;rect(35,y-19,230,38,sel?'#12314a':'#080808',sel?'cyan':'#454545',sel?2:1);if(sel)poly([[49,y-6],[49,y+6],[57,y]],'cyan');text(s,150,y,17,sel?'cyan':'white',true)});
-  text(mobileMode?'メニューをタッチして選択':'W / S：選択　 Enter：決定',150,238,13);
-  text(mobileMode?'スマホでは自動射撃 ON':'PS5：十字キーで選択　×で決定',150,258,11,'cyan');
+  TITLE_MENU.forEach((s,i)=>{
+    const {x,w,firstY,spacing,halfHeight}=TITLE_BUTTON,y=firstY+i*spacing,sel=i===menu;
+    rect(x,y-halfHeight,w,halfHeight*2,sel?'#12314a':'#080808',sel?'cyan':'#454545',sel?2:1);
+    if(sel)poly([[x+10,y-6],[x+10,y+6],[x+18,y]],'cyan');
+    text(s,i===2?155:150,y,i===2?12:17,sel?'cyan':'white',true);
+  });
+  text(mobileMode?'メニューをタッチして選択':'W / S：選択　 Enter：決定',150,244,13);
+  text(mobileMode?'スマホでは自動射撃 ON':'PS5：十字キーで選択　×で決定',150,262,11,'cyan');
   text(padConnected?'コントローラー：接続済み':'コントローラー：未接続',150,282,11,padConnected?'#7dffad':'#ffb55c',true);
 }
 function drawHelp(){
