@@ -199,6 +199,19 @@ html.ios-toolbar-mode .rail,html.ios-toolbar-mode .rail .tile,html.ios-toolbar-m
 html.ios-toolbar-mode .detail,html.ios-toolbar-mode .preview,html.ios-toolbar-mode .section-heading{
  touch-action:pan-y;
 }
+/* プレイ中もホームのDocumentと音声コンテキストを生かしたままにする。 */
+html.game-open,html.game-open body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+html.game-open body::after{display:none}
+html.game-open #viewport{visibility:hidden;pointer-events:none}
+.game-session[hidden]{display:none!important}
+.game-session{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#0b1328;overflow:hidden;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+.game-bar{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:42px;padding:5px 10px;border-bottom:1px solid #87a3c342;background:#111d32;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.game-bar button,.game-bar a{color:#eef6ff;border:1px solid #87a3c355;background:#263b56;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:650;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.game-bar strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+#game-frame-slot{flex:1;min-height:0;min-width:0;position:relative}
+#game-frame-slot iframe{display:block;width:100%;height:100%;border:0;background:#000}
+@media(max-width:420px){.game-bar{gap:6px;padding:5px 6px}.game-bar button,.game-bar a{padding:5px 7px;font-size:11px}.game-bar strong{font-size:12px}}
 </style>
 </head>
 <body>
@@ -264,12 +277,22 @@ html.ios-toolbar-mode .detail,html.ios-toolbar-mode .preview,html.ios-toolbar-mo
  </section>
 </div></div>
 <div class="notice" id="notice" role="status" hidden></div>
+<section class="game-session" id="game-session" aria-label="ゲームプレイ画面" hidden>
+ <header class="game-bar">
+  <button id="game-return" type="button" aria-label="ホームへ戻る">← ホーム</button>
+  <strong id="game-session-title"></strong>
+  <a id="game-direct" href="#">直接開く</a>
+ </header>
+ <div id="game-frame-slot"></div>
+</section>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const tiles=Array.from(document.querySelectorAll('.tile'));
 const rail=$('rail'),open=$('open'),fullscreen=$('fullscreen');
 const viewport=$('viewport'),shell=$('shell');
+const gameHost=$('game-session'),gameSlot=$('game-frame-slot'),gameReturn=$('game-return'),gameDirect=$('game-direct');
+let gameSession=null,gameFrame=null;
 let fitScale=1,fitQueued=false;
 // ブラウザのアドレスバー・ウィンドウサイズ・画面回転にも追従。
 // レイアウトの自然な実寸を測り、縦横どちらも収まるまで縮小する。
@@ -280,6 +303,8 @@ function fitViewport(){
  const fullHeight=Math.floor(vv&&(!vv.scale||Math.abs(vv.scale-1)<.01)?vv.height:(window.innerHeight||document.documentElement.clientHeight||1));
  if(fullWidth<1||fullHeight<1)return;
  viewport.style.width=fullWidth+'px';viewport.style.height=fullHeight+'px';
+ if(gameHost){gameHost.style.width=fullWidth+'px';gameHost.style.height=fullHeight+'px';}
+ if(gameSession!==null)return;
  // ノッチ、Dynamic Island、角丸、ホームインジケーターを避けるため、
  // ブラウザが返す四辺のセーフエリアを引いた領域だけで拡大縮小する。
  const computed=window.getComputedStyle?.(viewport);
@@ -477,16 +502,81 @@ function select(index,opts={}){
  if(opts.scroll!==false)revealSelected(!opts.instant);
  scheduleFit();
 }
+// 同じDocumentにゲームを表示するため、ホームに戻っても音声の許可とコンテキストが失われにくい。
+function resumeHomeAudio(){
+ if(gameSession!==null||document.hidden)return;
+ if(audioContext&&audioContext.state!=='running'){
+  try{audioContext.resume().catch(()=>{});}catch{}
+ }
+}
+function restoreHomeAudio(){
+ resumeHomeAudio();
+ // iOSの音声セッションが戻るタイミングに備えて再試行。操作音そのものは操作時にのみ再生。
+ setTimeout(resumeHomeAudio,80);setTimeout(resumeHomeAudio,280);
+}
+window.addEventListener('focus',restoreHomeAudio);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreHomeAudio();});
+function hideGame(){
+ if(gameSession===null)return;
+ const index=gameSession;
+ gameSession=null;
+ if(gameFrame){gameFrame.remove();gameFrame=null;}
+ gameHost.hidden=true;
+ viewport.inert=false;viewport.removeAttribute('aria-hidden');
+ document.documentElement.classList.toggle('game-open',false);
+ launching=false;zone='rail';
+ select(index,{focus:true,instant:true});
+ restoreHomeAudio();scheduleFit();
+}
+function showGame(index,push=true){
+ const tile=tiles[index];
+ if(!tile||tile.dataset.kind!=='game'||!gameHost||!gameSlot)return false;
+ try{
+  if(gameSession!==null)hideGame();
+  const frame=document.createElement('iframe');
+  frame.title=tile.querySelector('.tile-title').textContent;
+  frame.setAttribute('allow','gamepad; fullscreen; autoplay');
+  frame.setAttribute('allowfullscreen','');
+  frame.src=tile.href;
+  if(push)history.pushState({shoodenGame:index},'', '#shooden-game-'+index);
+  gameSession=index;gameFrame=frame;
+  $('game-session-title').textContent=frame.title;
+  gameDirect.href=tile.href;
+  gameHost.hidden=false;
+  viewport.setAttribute('aria-hidden','true');viewport.inert=true;
+  document.documentElement.classList.toggle('game-open',true);
+  gameSlot.appendChild(frame);
+  frame.addEventListener('load',()=>{if(gameFrame===frame)frame.focus({preventScroll:true});});
+  launching=false;fitViewport();
+  return true;
+ }catch{
+  if(gameSession!==null)hideGame();
+  return false;
+ }
+}
+function returnFromGame(){
+ if(gameSession===null)return;
+ hideGame();
+ if(history.state&&Number.isInteger(history.state.shoodenGame))history.back();
+}
+gameReturn?.addEventListener('click',returnFromGame);
+window.addEventListener('popstate',event=>{
+ const index=event.state?.shoodenGame;
+ if(Number.isInteger(index)&&tiles[index]?.dataset.kind==='game'){
+  if(gameSession!==index)showGame(index,false);
+ }else hideGame();
+ restoreHomeAudio();
+});
 function activate(){
- if(launching)return;
+ if(launching||gameSession!==null)return;
  launching=true;remember();effect('confirm');
- const destination=tiles[selected].href;
- // 決定音を鳴らし終えてから同じタブで開く。
- setTimeout(()=>{location.href=destination;},245);
+ const index=selected,destination=tiles[index].href;
+ // ゲームはホームと同じDocument内、SNSは従来通り直接開く。
+ setTimeout(()=>{if(tiles[index].dataset.kind==='game'&&showGame(index))return;location.href=destination;},245);
  setTimeout(()=>{launching=false;},1000);
 }
 function input(action,focus=true){
- if(launching)return;
+ if(launching||gameSession!==null)return;
  if(action==='confirm'){
   if(zone==='fullscreen'){effect('confirm');toggleFullscreen();}else activate();
   return;
@@ -514,6 +604,7 @@ open.addEventListener('blur',()=>{open.dataset.focused='false';});
 open.addEventListener('click',e=>{remember();if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();activate();}});
 const keymap={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right',enter:'confirm',escape:'back'};
 document.addEventListener('keydown',e=>{
+ if(gameSession!==null){if(e.key==='Escape'){e.preventDefault();returnFromGame();}return;}
  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select,[contenteditable=true]'))return;
  const action=keymap[e.key.toLowerCase()];if(!action)return;
  if((e.target===soundTest||e.target.closest('.touch-controls'))&&action==='confirm')return; // Enter on virtual buttons uses their native action
@@ -608,10 +699,10 @@ function poll(t){
    const axes=Array.from(p.axes,v=>v>.55?1:v<-.55?-1:0);
    current.set(p.index,{a,b,buttons,axes});
    // 全ボタンを監視（×/A、○/B、方向キー、肩ボタンなど）。スティックの新規入力も対応。
-   if(!old||(!document.hidden&&(buttons.some((v,i)=>v&&!old.buttons[i])||axes.some((v,i)=>v!==0&&v!==old.axes[i])))){
+   if(gameSession===null&&(!old||(!document.hidden&&(buttons.some((v,i)=>v&&!old.buttons[i])||axes.some((v,i)=>v!==0&&v!==old.axes[i]))))){
     setPhysicalMode(true);
    }
-   if(old&&!document.hidden){if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
+   if(gameSession===null&&old&&!document.hidden){if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
    const x=p.axes[0]||0,y=p.axes[1]||0;
    if(!direction){
     if(pressed(p,14))direction='left';else if(pressed(p,15))direction='right';
@@ -620,13 +711,15 @@ function poll(t){
    }
  }
  previous=current;
+ if(gameSession!==null){activeDirection=direction;nextRepeat=t+350;requestAnimationFrame(poll);return;}
  if(document.hidden)direction='';
  if(direction!==activeDirection){activeDirection=direction;nextRepeat=t+350;if(direction)input(direction);}
  else if(direction&&t>=nextRepeat){nextRepeat=t+125;input(direction);}
  requestAnimationFrame(poll);
 }
-window.addEventListener('pageshow',()=>{launching=false;let n=0;try{n=Number(sessionStorage.getItem('shooden-selected')||0);}catch{}zone='rail';select(Number.isFinite(n)?n:0,{instant:true});syncFullscreen();});
+window.addEventListener('pageshow',()=>{launching=false;let n=0;try{n=Number(sessionStorage.getItem('shooden-selected')||0);}catch{}zone='rail';select(Number.isFinite(n)?n:0,{instant:true});syncFullscreen();restoreHomeAudio();});
 select(0,{scroll:false});syncFullscreen();fitViewport();requestAnimationFrame(poll);
+try{if(Number.isInteger(history.state?.shoodenGame))showGame(history.state.shoodenGame,false);}catch{}
 // 既存のホーム画面Webアプリでは端末・iOSによってコントローラーが検出されないことがある。
 if(isAppleMobile()&&isStandalone()){
  setTimeout(()=>{if(!getConnectedPads().length&&!document.hidden)showFullscreenHelp();},2400);
