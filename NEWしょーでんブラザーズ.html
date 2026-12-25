@@ -136,7 +136,52 @@
 
 .creator-credit{font-size:clamp(13px,2.1vw,18px);font-weight:850;color:#9ef6e5;margin:4px 0 8px;letter-spacing:.045em}
 @media(orientation:landscape) and (max-height:450px){.creator-credit{font-size:12px;margin:2px 0 4px}}
-</style></head><body><main id="shell"><div id="hud"><span>STAGE <b class="stage" id="stage">01</b></span><span>SCORE <b id="score">000000</b></span><span>残機 <b id="lives">3</b></span><span id="remaining">ENEMY 00</span><button id="pause" aria-label="一時停止">Ⅱ</button></div><div id="gameArea"><canvas id="cv" width="1000" height="610"></canvas><div id="toast" class="hidden"></div><div id="overlay" class="overlay"><div class="panel" id="panel"></div></div></div><div id="touch"><div class="movement"><button class="ctrl" data-key="left" aria-label="左">◀</button><button class="ctrl" data-key="right" aria-label="右">▶</button></div><div class="actions"><button class="ctrl dash" data-key="dash" aria-label="ダッシュ切り替え" aria-pressed="false">ダッシュ<br>OFF</button><button class="ctrl jump" data-key="jump">ジャンプ</button></div></div></main><script>
+
+/* Fullscreen control: native fullscreen where supported, viewport-fit fallback otherwise. */
+#hud .fullscreen-control{font-size:12px;line-height:1.25;font-weight:800;padding:5px 7px;white-space:nowrap}
+#shell.fullscreen-fallback{width:100vw!important;height:100dvh!important;max-width:none!important;max-height:none!important;border:0}
+#shell:fullscreen{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0}
+#shell:-webkit-full-screen{width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;border:0}
+@media(max-width:420px){
+ #hud{font-size:10px;letter-spacing:0;gap:3px;padding:0 5px;white-space:nowrap}
+ #hud .fullscreen-control{font-size:10px;padding:5px 4px}
+ #hud #pause{padding:3px 6px;font-size:15px}
+}
+/* Landscape touch layout: keep the entire world view at full available height.
+   Controls occupy narrow side rails rather than a row below the game. */
+@media (orientation:landscape) and (any-pointer:coarse){
+ #shell{
+   --land-hud:34px;
+   --rail-base:clamp(56px,calc(50vw - 82dvh + 28px),118px);
+   --rail-left:max(var(--rail-base),calc(env(safe-area-inset-left,0px) + 56px));
+   --rail-right:max(var(--rail-base),calc(env(safe-area-inset-right,0px) + 56px));
+   width:100vw;height:100dvh;max-width:none;max-height:none;border:0
+ }
+ #hud{height:var(--land-hud);padding:0 max(7px,env(safe-area-inset-right,0px)) 0 max(7px,env(safe-area-inset-left,0px))}
+ #shell.playing #gameArea{margin-left:var(--rail-left);margin-right:var(--rail-right)}
+ #gameArea canvas{object-fit:contain;object-position:center}
+ #touch{
+   display:flex;position:absolute;inset:var(--land-hud) 0 0 0;
+   height:auto!important;min-height:0!important;max-height:none;
+   margin:0;padding:0;gap:0;border:0;background:transparent;
+   align-items:stretch;justify-content:space-between;pointer-events:none!important
+ }
+ #touch .movement,#touch .actions{
+   display:flex;flex-direction:column;justify-content:center;align-items:center;
+   gap:clamp(8px,3dvh,14px);height:100%;min-width:0;
+   padding-top:4px;padding-bottom:max(4px,env(safe-area-inset-bottom,0px));pointer-events:none
+ }
+ #touch .movement{width:var(--rail-left);padding-left:env(safe-area-inset-left,0px);padding-right:4px}
+ #touch .actions{width:var(--rail-right);padding-left:4px;padding-right:env(safe-area-inset-right,0px)}
+ #touch .movement .ctrl,#touch .actions .ctrl{
+   width:100%;max-width:88px;height:clamp(52px,25dvh,84px);max-height:42%;
+   margin:0;border-radius:13px;pointer-events:auto
+ }
+ #touch .movement .ctrl{font-size:30px}
+ #touch .actions .ctrl{font-size:clamp(10px,2vw,14px);white-space:normal}
+ #touch .dash{font-size:clamp(10px,2vw,13px)}
+}
+</style></head><body><main id="shell"><div id="hud"><span>STAGE <b class="stage" id="stage">01</b></span><span>SCORE <b id="score">000000</b></span><span>残機 <b id="lives">3</b></span><span id="remaining">ENEMY 00</span><button class="fullscreen-control" id="fullscreenEnter" type="button" aria-label="全画面表示">全画面</button><button class="fullscreen-control hidden" id="fullscreenExit" type="button" aria-label="全画面解除">全画面解除</button><button id="pause" aria-label="一時停止">Ⅱ</button></div><div id="gameArea"><canvas id="cv" width="1000" height="610"></canvas><div id="toast" class="hidden"></div><div id="overlay" class="overlay"><div class="panel" id="panel"></div></div></div><div id="touch"><div class="movement"><button class="ctrl" data-key="left" aria-label="左">◀</button><button class="ctrl" data-key="right" aria-label="右">▶</button></div><div class="actions"><button class="ctrl dash" data-key="dash" aria-label="ダッシュ切り替え" aria-pressed="false">ダッシュ<br>OFF</button><button class="ctrl jump" data-key="jump">ジャンプ</button></div></div></main><script>
 'use strict';
 const C=document.querySelector('#cv'),ctx=C.getContext('2d'),W=1000,H=610,WH=765;
 const $=s=>document.querySelector(s),rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -194,6 +239,41 @@ addEventListener('blur',()=>releaseTouchControls());
 if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseTouchControls()});
 
 $('#pause').onclick=togglePause;
+let fullscreenFallback=false;
+function nativeFullscreen(){return document.fullscreenElement||document.webkitFullscreenElement||null}
+function syncFullscreenButtons(){
+  const active=!!nativeFullscreen()||fullscreenFallback;
+  const enter=$('#fullscreenEnter'),exit=$('#fullscreenExit');
+  if(active){enter.classList.add('hidden');exit.classList.remove('hidden')}
+  else{enter.classList.remove('hidden');exit.classList.add('hidden')}
+  if(exit!==enter){exit.textContent=fullscreenFallback?'最大表示解除':'全画面解除';exit.title=fullscreenFallback?'このブラウザは完全な全画面表示に対応していません。':'全画面表示を終了'}
+}
+function enableFullscreenFallback(){
+  if(fullscreenFallback)return;
+  fullscreenFallback=true;$('#shell').classList.add('fullscreen-fallback');syncFullscreenButtons()
+}
+async function enterFullscreen(){
+  if(nativeFullscreen()||fullscreenFallback)return;
+  const shell=$('#shell'),request=shell.requestFullscreen||shell.webkitRequestFullscreen;
+  if(!request){enableFullscreenFallback();return}
+  try{await request.call(shell);if(!nativeFullscreen()&&!shell.webkitRequestFullscreen)enableFullscreenFallback();else syncFullscreenButtons()}
+  catch{enableFullscreenFallback()}
+}
+async function exitFullscreen(){
+  if(fullscreenFallback){fullscreenFallback=false;$('#shell').classList.remove('fullscreen-fallback')}
+  if(nativeFullscreen()){
+    const exit=document.exitFullscreen||document.webkitExitFullscreen;
+    if(exit)try{await exit.call(document)}catch{}
+  }
+  syncFullscreenButtons()
+}
+$('#fullscreenEnter').onclick=enterFullscreen;$('#fullscreenExit').onclick=exitFullscreen;
+if(document.addEventListener){
+  document.addEventListener('fullscreenchange',syncFullscreenButtons);
+  document.addEventListener('webkitfullscreenchange',syncFullscreenButtons);
+  document.addEventListener('fullscreenerror',()=>{if(!nativeFullscreen())enableFullscreenFallback()});
+}
+
 function controls(dt=0){
   let p;try{p=Array.from(navigator.getGamepads?.()||[]).find(Boolean)}catch{}
   if(p&&(state==='title'||state==='help'||state==='paused')){
@@ -242,7 +322,7 @@ function controls(dt=0){
 }
 const GAME_LIST_URL='https://shoodenn.github.io/gamemodenaaaaa/';
 function showMenuPanel(help=false){
-  $('#overlay').classList.remove('hidden');$('#touch').classList.add('hidden');releaseTouchControls();
+  $('#overlay').classList.remove('hidden');$('#touch').classList.add('hidden');$('#shell').classList.remove('playing');releaseTouchControls();
   if(help){$('#panel').classList.add('help-panel');$('#overlay').classList.add('help-mode');$('#hud').classList.add('hidden')}
   else{$('#panel').classList.remove('help-panel');$('#overlay').classList.remove('help-mode');$('#hud').classList.remove('hidden')}
 }
@@ -279,7 +359,7 @@ function howToPlay(){
  <tr><th>パソコン</th><td>移動：←・→／A・D<br>ジャンプ：Space／↑／W／Z<br>ダッシュ：Shiftを押しながら移動<br>一時停止・再開：Esc／P</td></tr>
  <tr><th>スマホ</th><td>左右ボタンで移動。ジャンプボタンを押して跳ぶ。ダッシュボタンはタップでON、もう一度タップでOFF。ONの間は左右移動すると自動でダッシュ。画面上部のⅡで一時停止。</td></tr>
  </tbody></table>
- <p>ジャンプは短押しで低く、長押しで高く跳べる。スマホは縦画面・横画面に対応。</p>
+ <p>ジャンプは短押しで低く、長押しで高く跳べる。スマホは縦画面・横画面に対応。横画面では左右の操作ボタンの間にゲーム画面が大きく表示される。画面上部の全画面ボタンで表示を拡大し、全画面解除で元に戻す（対応ブラウザのみ完全な全画面表示）。</p>
  <h2>基本ルール</h2>
  <ol><li>敵は上の土管から出現する。足場の下からジャンプしてつつき、敵を転ばせる。</li><li>転んだ敵に体当たりして倒す。普通の敵に触れるとミス。</li><li>倒すべき敵をすべて倒せばステージクリア。氷や炎などは倒さなくてもクリアできる。</li><li>敵は下の土管に入ったあと、再び上の土管から出てくる。プレイヤーや敵は画面の左右の端で反対側へ移動できる。</li></ol>
  <h2>倒すべき3種類の敵</h2>
@@ -298,7 +378,7 @@ function howToPlay(){
  </div><footer class="help-footer"><button class="menu-btn" id="menuBack">タイトルに戻る</button></footer>`;
  showMenuPanel(true);$('#menuBack').onclick=title
 }
-function start(){stage=1;score=0;lives=3;gameTime=0;releaseTouchControls(true);$('#hud').classList.remove('hidden');setup();$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden');state='play'}
+function start(){stage=1;score=0;lives=3;gameTime=0;releaseTouchControls(true);$('#hud').classList.remove('hidden');setup();$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden');$('#shell').classList.add('playing');state='play'}
 function showPauseMenu(confirm=false){
   state='paused';pauseConfirm=confirm;menuIndex=0;
   Object.keys(keys).forEach(k=>keys[k]=false);
@@ -318,7 +398,7 @@ function togglePause(){
   if(state==='play')showPauseMenu(false);
   else if(state==='paused'){
     if(pauseConfirm){showPauseMenu(false);return}
-    state='play';$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden')
+    state='play';$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden');$('#shell').classList.add('playing')
   }
 }
 function plat(x,y,w){return{x,y,w,h:20,ice:false,bump:0}}
