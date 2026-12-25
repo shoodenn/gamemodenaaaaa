@@ -279,9 +279,9 @@ function howToPlay(){
  <h2>ぼう・コイン</h2>
  <ul><li>上下のぼうを下からたたくと、地面にいる敵全体を1回つついた状態にする。空中の敵には無効。赤・緑の炎は位置に関係なくすべて消える。</li><li>それぞれのぼうは3回たたくと壊れ、次のステージで復活する。</li><li>コインは体当たりか足場の下からつついて獲得できる。移動するコインも敵との衝突で方向を変える。</li></ul>
  <h2>危険な敵と仕掛け</h2>
- <h3>氷</h3><p>氷は足場の中央に来ると50％の確率で足場を凍らせる。成功したときだけ消え、失敗すれば移動を続ける。すでに凍っている足場と最下段の床は凍らせない。凍った足場は滑るので注意。</p>
+ <h3>氷</h3><p>氷は足場の中央に来ると50％の確率で約1秒間停止し、そのあと足場を凍らせて消える。停止中に下からつつけば凍結を阻止できる。凍結抽選に失敗すれば移動を続ける。すでに凍っている足場と最下段の床は凍らせない。凍った足場は滑るので注意。</p>
  <h3>緑・赤の炎</h3><p>緑は同じ高さの層をギザギザに移動し、赤は別の高さにも移動する。どちらも足場の近くまで来たときに下からつつくと消せる。ぼうなら無条件で消せる。</p>
- <h3>つらら</h3><p>高難度では上段の凍った足場につららが発生して落下する。完成前のつららに触れると発生を阻止できる。完成したつららに触れるとミス。</p>
+ <h3>つらら</h3><p>高難度では上段の凍った足場につららが発生して落下する。完成前のつららに触れると発生を阻止できる。完成したつららに触れるとミス。落下するつららは足場をすり抜け、画面下まで落ちていく。</p>
  <h2>残機・復活</h2>
  <p>残機は3から開始。通常の敵、氷、炎、完成したつららに触れるとミスで残機が1減る。復活時の臨時足場に乗っている間は無敵。足場は徐々に縮み、ジャンプして降りると消える。残機0の状態でミスするとゲームオーバー。</p>
  <h2>ステージ・ボーナス・スコア</h2>
@@ -309,7 +309,7 @@ function nearX(a,b){return a.x+a.w>b.x&&a.x<b.x+b.w}
 // Coins behave like moving actors; static bonus coins are intentionally excluded.
 function resolveActorCollisions(){
   const actors=[...enemies.filter(e=>!e.entry),...coins.filter(c=>!c.static),...hazards.filter(h=>h.kind==='ice'&&!h.remove&&!h.pipeWait)];
-  const active=o=>!o.flipped;
+  const active=o=>!o.flipped&&!o.freezeTarget;
   function turn(o,away){
     if(!active(o))return;
     if(typeof o.dir==='number')o.dir=away;
@@ -359,7 +359,7 @@ function extinguishNearbyFire(p,at){
     }
   }
 }
-function strike(p,at){p.bump=.2;collectBumpedCoins(p,at);extinguishNearbyFire(p,at);for(let e of enemies)if(e.ground===p&&Math.abs(e.x+e.w/2-at)<94)bumpEnemy(e,at);for(let h of hazards){if(h.kind==='ice'&&h.ground===p&&Math.abs(h.x+12-at)<94){h.remove=true;pts(100);puff(h.x,h.y,'#72eaff')}}}
+function strike(p,at){p.bump=.2;collectBumpedCoins(p,at);extinguishNearbyFire(p,at);for(let e of enemies)if(e.ground===p&&Math.abs(e.x+e.w/2-at)<94)bumpEnemy(e,at);for(let h of hazards){if(!h.remove&&h.kind==='ice'&&h.ground===p&&Math.abs(h.x+12-at)<94){h.remove=true;pts(100);puff(h.x,h.y,'#72eaff')}}}
 function hitBar(b){if(b.hits<=0)return;b.hits--;b.bump=.25;collectBumpedCoins(b,b.x+b.w/2);for(const h of hazards)extinguishFire(h);for(let e of enemies)if(e.ground)bumpEnemy(e,e.x+e.w/2);for(let h of hazards)if(h.kind==='ice'&&h.ground)h.remove=true;puff(b.x+b.w/2,b.y,'#ffd66c',24);showToast('全体ショック！　残り '+b.hits+' 回',.8)}
 function solids(){return [...plats,...bars.filter(b=>b.hits>0),...(respawn?[respawn]:[])]}
 function physics(o,dt,isPlayer=false){let oy=o.y,oldBottom=oy+o.h;let g=o.ground;if(g&&(!nearX(o,g)||g.w<=0||(!plats.includes(g)&&!bars.includes(g)&&g!==respawn)))o.ground=null;if(!o.ground)o.vy+=1650*dt;else o.vy=0;o.x+=o.vx*dt;wrap(o);if(o.ground&&!nearX(o,o.ground))o.ground=null;o.y+=o.vy*dt;
@@ -371,11 +371,25 @@ function revive(){respawn={x:427,y:92,w:146,h:13,age:0,temporary:true};Object.as
 function advance(){if(transition>0)return;transition=1.65;showToast(bonus?(coins.length?'TIME UP！':'BONUS CLEAR！ 残機 +1'):'STAGE CLEAR！',1.65);if(bonus&&coins.length===0){lives++;pts(1500)}else if(!bonus)pts(500)}
 function addFire(red){let tier=red?(Math.random()<.5?0:3):clamp(standingTier,0,3);let top=[50,230,405,580][tier],dir=Math.random()<.5?1:-1;hazards.push({kind:red?'red':'green',x:dir>0?-30:W+20,y:top+65,base:top+65,w:26,h:26,dir,vx:dir*(red?126:145),vy:0,phase:rand(0,6),tier,age:0,shift:rand(1.5,4)})}
 function placeIceAtTop(h,side){
-  Object.assign(h,{kind:'ice',x:side?895:85,y:178,w:24,h:27,vx:side?-90:90,vy:0,ground:plats[side],age:0,centerPlatform:null,centerInside:false,pipeWait:0});
+  Object.assign(h,{kind:'ice',x:side?895:85,y:178,w:24,h:27,vx:side?-90:90,vy:0,ground:plats[side],age:0,centerPlatform:null,centerInside:false,pipeWait:0,freezeTarget:null,freezeTimer:0,freezeVX:0});
 }
 function addIce(){let h={};placeIceAtTop(h,Math.random()<.5?0:1);hazards.push(h)}
 function updateIce(h,dt){
   if(h.remove)return;
+  if(h.freezeTarget){
+    const p=h.freezeTarget;
+    // The stopped ice can be destroyed before the freeze completes.
+    if(h.ground!==p||p.ice||p===plats[5]||!plats.includes(p)){
+      h.freezeTarget=null;h.freezeTimer=0;h.vx=h.freezeVX||90;
+      return;
+    }
+    h.freezeTimer=Math.max(0,h.freezeTimer-dt);
+    if(h.freezeTimer<=0){
+      p.ice=true;h.remove=true;h.freezeTarget=null;
+      puff(h.x+h.w/2,h.y,'#8feeff',22);
+    }
+    return;
+  }
   if(h.pipeWait>0){
     h.pipeWait-=dt;if(h.pipeWait<=0)placeIceAtTop(h,h.returnSide);
     return;
@@ -400,7 +414,11 @@ function updateIce(h,dt){
   const crossed=oldGround===p&&((oldCX<mid&&cx>=mid)||(oldCX>mid&&cx<=mid));
   // One independent 50% roll per visit to the center, never once per frame.
   if(!h.centerInside&&(inside||crossed)&&!p.ice){
-    if(Math.random()<.5){p.ice=true;h.remove=true;puff(cx,h.y,'#8feeff',16)}
+    if(Math.random()<.5){
+      h.freezeTarget=p;h.freezeTimer=1;h.freezeVX=h.vx;
+      h.x=mid-h.w/2;h.y=p.y-h.h;h.vx=0;h.vy=0;
+      h.centerInside=true;return;
+    }
   }
   h.centerInside=inside;
 }
@@ -427,7 +445,7 @@ if(stage>=4&&(iceClock-=dt)<=0){addIce();iceClock=rand(12,19)/Math.min(2,1+stage
 if(stage>=3&&(fireClock-=dt)<=0){addFire(stage>=7&&Math.random()<.48);fireClock=rand(7,13)/Math.min(2.7,1+stage*.019)}
 if(stage>=16&&(icicleClock-=dt)<=0){let top=plats[Math.random()<.5?0:1];hazards.push({kind:'icicle',x:rand(top.x+25,top.x+top.w-40),y:top.y+top.h,w:19,h:12,age:0,vy:0,fall:false});icicleClock=rand(2,6)/Math.min(2,1+stage*.012)}
 for(let h of hazards){h.age+=dt;if(h.kind==='ice'){updateIce(h,dt);if(h.pipeWait>0)continue}
-else if(h.kind==='icicle'){if(!h.fall){h.h=Math.min(42,8+h.age*14);if(h.age>=2.5){h.fall=true;h.vy=25}if(!player.dead&&overlap(player,h)&&h.age<2.5){h.remove=true;pts(50);puff(h.x,h.y,'#8feeff')}}else{h.vy+=820*dt;h.y+=h.vy*dt;if(h.y>WH)h.remove=true;for(let p of plats)if(h.y+h.h>=p.y&&h.y+h.h-h.vy*dt<p.y&&nearX(h,p)){h.remove=true;puff(h.x,p.y,'#8feeff');break}}}
+else if(h.kind==='icicle'){if(!h.fall){h.h=Math.min(42,8+h.age*14);if(h.age>=2.5){h.fall=true;h.vy=25}if(!player.dead&&overlap(player,h)&&h.age<2.5){h.remove=true;pts(50);puff(h.x,h.y,'#8feeff')}}else{h.vy+=820*dt;h.y+=h.vy*dt;if(h.y>WH)h.remove=true;/* Falling icicles pass through every platform and pipe. */}}
 else{let oldY=h.y;h.x+=h.vx*dt;let zig=Math.asin(Math.sin(h.age*5+h.phase))*22;let newY=h.base+zig;if(h.kind==='red'){h.shift-=dt;if(h.shift<=0){let desired=h.tier===0?1:h.tier===3?-1:Math.random()<.5?1:-1;h.tier=clamp(h.tier+desired,0,3);h.shift=rand(2,4)}let target=[115,295,470,645][h.tier];let step=clamp(target-h.base,-65*dt,65*dt);let possible=h.base+step+zig;let blocked=solids().some(p=>nearX(h,p)&&Math.min(oldY,possible)+h.h>p.y&&Math.max(oldY,possible)<p.y+p.h);if(!blocked)h.base+=step;newY=h.base+zig}let block=solids().some(p=>nearX(h,p)&&newY+h.h>p.y&&newY<p.y+p.h);if(!block)h.y=newY;if(h.x>W+40||h.x<-45)h.remove=true}
 if(!h.remove&&!player.dead&&overlap(player,h)&&!(h.kind==='icicle'&&!h.fall))die()}
 hazards=hazards.filter(h=>!h.remove)}
@@ -488,7 +506,7 @@ else if(e.type===1){rr(-16,-13,32,27,5);ctx.fill();fillRect(-12,-17,24,6,e.damag
 else{ctx.beginPath();ctx.ellipse(0,0,15,14,0,0,Math.PI*2);ctx.fill();fillRect(-11,-19,6,10,col);fillRect(5,-19,6,10,col);fillRect(-10,9,20,3,'#b7ecf5')}
 if(e.flipped){ctx.strokeStyle='#172b39';ctx.lineWidth=2;for(let x of [-6,6]){ctx.beginPath();ctx.moveTo(x-3,-2);ctx.lineTo(x+3,4);ctx.moveTo(x+3,-2);ctx.lineTo(x-3,4);ctx.stroke()}}else{for(let x of [-5,6]){fillRect(x-3,-5,7,9,'#fff');fillRect(x,-3,3,5,'#0f293a')}}ctx.restore();if(e.flipped){textAt('✦',e.x+16,e.y-3,16,'#ffe89a');fillRect(e.x,e.y+36,32,3,'#253d50');fillRect(e.x,e.y+36,32*clamp(e.flipTime/Math.max(2.6,7.8-stage*.052),0,1),3,'#ffe186')}}
 function drawCoin(x,y){ctx.save();ctx.translate(x,y);let a=Math.max(.38,Math.abs(Math.cos(t*5+x)));ctx.scale(a,1);ctx.fillStyle='#aa6b25';ctx.beginPath();ctx.arc(0,0,12,0,Math.PI*2);ctx.fill();ctx.fillStyle='#ffdb62';ctx.beginPath();ctx.arc(0,-1,10,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#fff1aa';ctx.lineWidth=2;ctx.beginPath();ctx.arc(0,-1,7,0,Math.PI*2);ctx.stroke();fillRect(-2,-7,4,12,'#fff1ac');ctx.restore()}
-function drawHazard(h){ctx.save();ctx.translate(h.x,h.y);if(h.kind==='ice'){ctx.fillStyle='#81dbff';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(24,10);ctx.lineTo(20,24);ctx.lineTo(5,26);ctx.lineTo(0,10);ctx.closePath();ctx.fill();fillRect(7,7,5,8,'#f0ffff');fillRect(15,7,4,8,'#f0ffff')}
+function drawHazard(h){ctx.save();ctx.translate(h.x,h.y);if(h.kind==='ice'){if(h.freezeTarget){ctx.save();ctx.globalAlpha=.45+.25*Math.sin(h.freezeTimer*25);ctx.strokeStyle='#d4f9ff';ctx.lineWidth=2;ctx.beginPath();ctx.arc(12,13,17+(1-h.freezeTimer)*5,0,Math.PI*2);ctx.stroke();ctx.restore()}ctx.fillStyle='#81dbff';ctx.beginPath();ctx.moveTo(12,0);ctx.lineTo(24,10);ctx.lineTo(20,24);ctx.lineTo(5,26);ctx.lineTo(0,10);ctx.closePath();ctx.fill();fillRect(7,7,5,8,'#f0ffff');fillRect(15,7,4,8,'#f0ffff')}
 else if(h.kind==='icicle'){ctx.fillStyle=h.fall?'#c6f9ff':'#7fcfea';ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(h.w,0);ctx.lineTo(h.w*.48,h.h);ctx.closePath();ctx.fill();ctx.strokeStyle='#f5ffff';ctx.beginPath();ctx.moveTo(4,1);ctx.lineTo(h.w*.48,h.h-4);ctx.stroke()}
 else{let red=h.kind==='red';ctx.shadowColor=red?'#ff5847':'#54e99b';ctx.shadowBlur=16;ctx.fillStyle=red?'#ff6251':'#45e28f';ctx.beginPath();ctx.arc(13,13,12,0,7);ctx.fill();ctx.shadowBlur=0;ctx.fillStyle=red?'#fff1a4':'#d5fff1';ctx.beginPath();ctx.arc(14,13,6,0,7);ctx.fill();ctx.fillStyle='#233242';ctx.fillRect(10,10,2,4);ctx.fillRect(16,10,2,4);for(let i=0;i<3;i++){ctx.fillStyle=red?'#ff9762':'#80edb0';ctx.beginPath();ctx.arc(13-h.dir*(13+i*5),13+Math.sin(t*13+i)*5,4-i,0,7);ctx.fill()}}ctx.restore()}
 function render(){let g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#10283c');g.addColorStop(1,'#081322');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);ctx.save();ctx.translate(0,-camera);
