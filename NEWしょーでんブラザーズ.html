@@ -1,4 +1,5 @@
 <!doctype html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#091224"><title>NEWしょーでんブラザーズ</title>
+<meta name="author" content="しょーでん">
 <!-- Browser icon and social sharing metadata -->
 <link rel="icon" type="image/png" href="NEW%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png">
 <link rel="apple-touch-icon" href="NEW%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png">
@@ -132,20 +133,23 @@
   #touch .movement .ctrl{height:57px}
   #touch .actions .ctrl{height:55px}
 }
+
+.creator-credit{font-size:clamp(13px,2.1vw,18px);font-weight:850;color:#9ef6e5;margin:4px 0 8px;letter-spacing:.045em}
+@media(orientation:landscape) and (max-height:450px){.creator-credit{font-size:12px;margin:2px 0 4px}}
 </style></head><body><main id="shell"><div id="hud"><span>STAGE <b class="stage" id="stage">01</b></span><span>SCORE <b id="score">000000</b></span><span>残機 <b id="lives">3</b></span><span id="remaining">ENEMY 00</span><button id="pause" aria-label="一時停止">Ⅱ</button></div><div id="gameArea"><canvas id="cv" width="1000" height="610"></canvas><div id="toast" class="hidden"></div><div id="overlay" class="overlay"><div class="panel" id="panel"></div></div></div><div id="touch"><div class="movement"><button class="ctrl" data-key="left" aria-label="左">◀</button><button class="ctrl" data-key="right" aria-label="右">▶</button></div><div class="actions"><button class="ctrl dash" data-key="dash" aria-label="ダッシュ切り替え" aria-pressed="false">ダッシュ<br>OFF</button><button class="ctrl jump" data-key="jump">ジャンプ</button></div></div></main><script>
 'use strict';
 const C=document.querySelector('#cv'),ctx=C.getContext('2d'),W=1000,H=610,WH=765;
 const $=s=>document.querySelector(s),rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const keys={left:false,right:false,jump:false,dash:false};const touchKeys={left:false,right:false,jump:false};let touchDash=false;const touchPointers=new Map();let padPrev=false,padXActive=false,padXHeld=0,padXConsumed=false,jumpPrev=false,menuPrev=false,menuIndex=0,menuNavPrev=0,menuConfirmPrev=false,menuBackPrev=false,stage=1,score=0,lives=3,state='title',camera=0,t=0,gameTime=0,player,enemies=[],pending=[],hazards=[],coins=[],plats=[],bars=[],particles=[],respawn=null,bonusTime=10,stageTimer=0,spawnClock=0,coinClock=0,fireClock=0,iceClock=0,icicleClock=0,toastClock=0,standingTier=-1,standingTime=0,bonus=false,transition=0,high=0;
+const keys={left:false,right:false,jump:false,dash:false};const touchKeys={left:false,right:false,jump:false};let touchDash=false;const touchPointers=new Map();let padPrev=false,padXActive=false,padXHeld=0,padXConsumed=false,jumpPrev=false,menuPrev=false,menuIndex=0,pauseConfirm=false,menuNavPrev=0,menuConfirmPrev=false,menuBackPrev=false,stage=1,score=0,lives=3,state='title',camera=0,t=0,gameTime=0,player,enemies=[],pending=[],hazards=[],coins=[],plats=[],bars=[],particles=[],respawn=null,bonusTime=10,stageTimer=0,spawnClock=0,coinClock=0,fireClock=0,iceClock=0,icicleClock=0,toastClock=0,standingTier=-1,standingTime=0,bonus=false,transition=0,high=0;
 try{high=+localStorage.getItem('shoden-high')||0}catch{}
 const inputMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',KeyZ:'jump',ShiftLeft:'dash',ShiftRight:'dash'};
 addEventListener('keydown',e=>{
-  if(state==='title'){
+  if(state==='title'||state==='paused'){
     if(e.code==='ArrowUp'||e.code==='ArrowDown'){e.preventDefault();moveTitleMenu(e.code==='ArrowDown'?1:-1);return}
-    if((e.code==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();if(e.target?.dataset?.menu!==undefined)menuIndex=Number(e.target.dataset.menu);activateTitleMenu();return}
+    if((e.code==='Enter'||e.code==='Space')&&!e.repeat){e.preventDefault();if(e.target?.dataset?.menu!==undefined)menuIndex=Number(e.target.dataset.menu);if(state==='paused')activatePauseMenu();else activateTitleMenu();return}
   }
   if(state==='help'&&e.code==='Escape'){e.preventDefault();title();return}
-  if(inputMap[e.code]&&state!=='help'){e.preventDefault();keys[inputMap[e.code]]=true}
+  if(inputMap[e.code]&&state==='play'){e.preventDefault();keys[inputMap[e.code]]=true}
   if(e.code==='Enter'&&!e.repeat){if(state==='over'){e.preventDefault();title()}else if(state==='paused'){e.preventDefault();togglePause()}}
   if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat)togglePause();
 });
@@ -192,17 +196,22 @@ if(document.addEventListener)document.addEventListener('visibilitychange',()=>{i
 $('#pause').onclick=togglePause;
 function controls(dt=0){
   let p;try{p=Array.from(navigator.getGamepads?.()||[]).find(Boolean)}catch{}
-  if(p&&(state==='title'||state==='help')){
+  if(p&&(state==='title'||state==='help'||state==='paused')){
     const nav=p.axes[1]>.5||p.buttons[13]?.pressed?1:p.axes[1]<-.5||p.buttons[12]?.pressed?-1:0;
     const confirm=!!(p.buttons[0]?.pressed||p.buttons[1]?.pressed);
     const back=!!(p.buttons[2]?.pressed||p.buttons[9]?.pressed);
     if(state==='title'){
       if(nav&&nav!==menuNavPrev)moveTitleMenu(nav);
       if(confirm&&!menuConfirmPrev){activateTitleMenu();padXActive=!!p.buttons[0]?.pressed;padXConsumed=padXActive;jumpPrev=!!p.buttons[1]?.pressed;}
+    }else if(state==='paused'){
+      if(nav&&nav!==menuNavPrev)moveTitleMenu(nav);
+      if(back&&!menuBackPrev)togglePause();
+      else if(confirm&&!menuConfirmPrev){activatePauseMenu();padXActive=!!p.buttons[0]?.pressed;padXConsumed=padXActive;jumpPrev=!!p.buttons[1]?.pressed}
     }else{
       if(nav){const scroll=$('#helpScroll');if(scroll)scroll.scrollTop+=nav*310*dt}
       if((back&&!menuBackPrev)||(confirm&&!menuConfirmPrev))title();
     }
+    menuPrev=!!p.buttons[9]?.pressed;
     menuNavPrev=nav;menuConfirmPrev=confirm;menuBackPrev=back;
     return{l:false,r:false,j:false,pressed:false,dash:false};
   }
@@ -213,7 +222,7 @@ function controls(dt=0){
     r ||= p.axes[0]>.27||!!p.buttons[15]?.pressed;
     j ||= !!(p.buttons[1]?.pressed||p.buttons[2]?.pressed||p.buttons[3]?.pressed);
     const x=!!p.buttons[0]?.pressed, m=!!p.buttons[9]?.pressed;
-    if(m&&!menuPrev){if(state==='over')title();else togglePause()}
+    if(m&&!menuPrev){if(state==='over')title();else togglePause();menuBackPrev=true}
     menuPrev=m;
     if(x){
       if(!padXActive){
@@ -246,12 +255,13 @@ function refreshTitleMenu(){
   const items=document.querySelectorAll('#menuActions [data-menu]');
   items.forEach((item,i)=>{if(i===menuIndex)item.classList.add('menu-selected');else item.classList.remove('menu-selected')})
 }
-function moveTitleMenu(delta){menuIndex=(menuIndex+delta+3)%3;refreshTitleMenu()}
+function moveTitleMenu(delta){const count=state==='paused'?2:3;menuIndex=(menuIndex+delta+count)%count;refreshTitleMenu()}
 function activateTitleMenu(){if(menuIndex===0)start();else if(menuIndex===1)howToPlay();else window.location.href=GAME_LIST_URL}
 function title(){
- state='title';menuIndex=0;releaseTouchControls(true);
+ state='title';menuIndex=0;pauseConfirm=false;releaseTouchControls(true);
  Object.keys(keys).forEach(k=>keys[k]=false);
  $('#panel').innerHTML=`<h1 class="logo"><small>NEW</small>しょーでん<br>ブラザーズ</h1>
+ <div class="creator-credit">製作者：しょーでん</div>
  <div class="sub">足場を下からつつけ！ 転んだ敵に体当たり！</div>
  <div class="menu-actions" id="menuActions">
   <button class="menu-btn start-btn" id="menuStart" data-menu="0">ゲーム開始</button>
@@ -266,7 +276,7 @@ function howToPlay(){
  <div class="help-scroll" id="helpScroll" tabindex="0">
  <h2>操作方法</h2>
  <table class="controls-table"><thead><tr><th>機器</th><th>操作</th></tr></thead><tbody>
- <tr><th>PS5<br>コントローラー</th><td>移動：左スティック／十字キー<br>ジャンプ：○・□・△（長押しで高く）<br>小ジャンプ：×を短く押す<br>ダッシュ：×を長押ししながら左右に移動<br>一時停止・再開：OPTIONS</td></tr>
+ <tr><th>PS5<br>コントローラー</th><td>移動：左スティック／十字キー<br>ジャンプ：○・□・△（長押しで高く）<br>小ジャンプ：×を短く押す<br>ダッシュ：×を長押ししながら左右に移動<br>一時停止・再開：OPTIONS（ポーズ画面からタイトルへ戻ることも可能）</td></tr>
  <tr><th>パソコン</th><td>移動：←・→／A・D<br>ジャンプ：Space／↑／W／Z<br>ダッシュ：Shiftを押しながら移動<br>一時停止・再開：Esc／P</td></tr>
  <tr><th>スマホ</th><td>左右ボタンで移動。ジャンプボタンを押して跳ぶ。ダッシュボタンはタップでON、もう一度タップでOFF。ONの間は左右移動すると自動でダッシュ。画面上部のⅡで一時停止。</td></tr>
  </tbody></table>
@@ -290,7 +300,28 @@ function howToPlay(){
  showMenuPanel(true);$('#menuBack').onclick=title
 }
 function start(){stage=1;score=0;lives=3;gameTime=0;releaseTouchControls(true);$('#hud').classList.remove('hidden');setup();$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden');state='play'}
-function togglePause(){if(state==='play'){state='paused';overlay('<h1 class="logo">一時停止</h1><div class="sub">準備ができたら再開しよう！</div>',togglePause,'再開')}else if(state==='paused'){state='play';$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden')}}
+function showPauseMenu(confirm=false){
+  state='paused';pauseConfirm=confirm;menuIndex=0;
+  Object.keys(keys).forEach(k=>keys[k]=false);
+  $('#panel').innerHTML=confirm?'<h1 class="logo">タイトルに戻る？</h1><div class="sub">現在のプレイは終了します。</div><div class="menu-actions" id="menuActions"><button class="menu-btn start-btn" id="pausePrimary" data-menu="0">キャンセル</button><button class="menu-btn" id="pauseExit" data-menu="1">タイトルに戻る</button></div>':'<h1 class="logo">一時停止</h1><div class="menu-actions" id="menuActions"><button class="menu-btn start-btn" id="pausePrimary" data-menu="0">ゲーム再開</button><button class="menu-btn" id="pauseExit" data-menu="1">タイトルに戻る</button></div>';
+  showMenuPanel();
+  $('#pausePrimary').onclick=()=>{menuIndex=0;activatePauseMenu()};
+  $('#pauseExit').onclick=()=>{menuIndex=1;activatePauseMenu()};
+  document.querySelectorAll('#menuActions [data-menu]').forEach((item,i)=>item.onfocus=()=>{menuIndex=i;refreshTitleMenu()});
+  refreshTitleMenu()
+}
+function activatePauseMenu(){
+  if(state!=='paused')return;
+  if(pauseConfirm){if(menuIndex===0)showPauseMenu(false);else title()}
+  else if(menuIndex===0)togglePause();else showPauseMenu(true)
+}
+function togglePause(){
+  if(state==='play')showPauseMenu(false);
+  else if(state==='paused'){
+    if(pauseConfirm){showPauseMenu(false);return}
+    state='play';$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden')
+  }
+}
 function plat(x,y,w){return{x,y,w,h:20,ice:false,bump:0}}
 function setup(){bonus=stage%5===0;bonusTime=10;stageTimer=0;transition=0;enemies=[];pending=[];hazards=[];coins=[];particles=[];respawn=null;camera=WH-H;spawnClock=.45;coinClock=rand(4,9);fireClock=rand(6,10);iceClock=rand(9,14);icicleClock=rand(3,7);standingTime=0;standingTier=-1;
 plats=[plat(0,205,310),plat(690,205,310),plat(180,380,640),plat(0,555,395),plat(605,555,395),plat(0,725,1000)];if(stage>=16&&!bonus){plats[0].ice=true;plats[1].ice=true}
