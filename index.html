@@ -177,6 +177,27 @@ html,body,#viewport,#viewport *{
  .shell.gamepad-mode{padding-bottom:env(safe-area-inset-bottom)}
  .topbar{padding-top:max(10px,env(safe-area-inset-top))}
 }
+/* iOSのブラウザUIは、実際のドキュメントスクロールに反応して縮む。
+   ゲーム画面はstickyのまま表示領域に固定し、縦スワイプ用の余裕だけを追加。 */
+html.ios-toolbar-mode{
+ height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;overscroll-behavior:auto;
+}
+html.ios-toolbar-mode body{
+ height:auto;min-height:calc(100vh + 220px);min-height:calc(100lvh + 220px);
+ overflow:visible;overscroll-behavior:auto;
+}
+html.ios-toolbar-mode body::after{content:"";display:block;height:220px;pointer-events:none}
+html.ios-toolbar-mode #viewport{
+ position:-webkit-sticky;position:sticky;inset:auto;top:0;left:0;
+ overflow:hidden;overflow:clip;touch-action:pan-x pan-y;
+}
+html.ios-toolbar-mode .shell{overflow:clip}
+html.ios-toolbar-mode .rail,html.ios-toolbar-mode .rail .tile,html.ios-toolbar-mode .rail .tile *{
+ touch-action:pan-x pan-y;
+}
+html.ios-toolbar-mode .detail,html.ios-toolbar-mode .preview,html.ios-toolbar-mode .section-heading{
+ touch-action:pan-y;
+}
 </style>
 </head>
 <body>
@@ -372,6 +393,10 @@ function showNotice(message,duration=3500){
 function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
 function isStandalone(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}
 function isAppleMobile(){return /iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(/Macintosh/i.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);}
+function configureToolbarMode(){
+ // 通常ブラウザでのみスクロールを許可。デスクトップ・Webアプリ表示は従来の固定レイアウト。
+ document.documentElement.classList.toggle('ios-toolbar-mode',isAppleMobile()&&!isStandalone()&&!isFullscreen());
+}
 function getConnectedPads(){
  try{
   const get=navigator.getGamepads||navigator.webkitGetGamepads;
@@ -380,6 +405,7 @@ function getConnectedPads(){
 }
 function syncFullscreen(){
  const native=isFullscreen(),standalone=isStandalone(),active=native||standalone;
+ configureToolbarMode();
  const appleFallback=isAppleMobile()&&!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen;
  fullscreen.setAttribute('aria-pressed',String(active));
  fullscreen.setAttribute('aria-label',native?'全画面を解除':standalone?'アプリ表示中':appleFallback?'Safariの画面拡大方法':'全画面にする');
@@ -388,7 +414,12 @@ function syncFullscreen(){
 }
 function showFullscreenHelp(){
  if(isAppleMobile()){
-  showNotice('コントローラーで遊ぶ場合はSafariの通常タブを使用してください。\nSafariのページメニュー → その他 →「ツールバーを非表示」にすると広く表示できます。\nホーム画面へ追加する場合は「Webアプリとして開く」をオフにしてください。',15000);
+  const chrome=/CriOS/i.test(navigator.userAgent||'');
+  if(isStandalone()){
+   showNotice('コントローラーが反応しない場合は通常のSafariで同じサイトを開いてください。\nホーム画面へ追加する場合は「Webアプリとして開く」をオフにしてください。',14000);
+  }else{
+   showNotice(chrome?'画面の空いている部分を下から上にスワイプしてください。Chromeがツールバーを隠せる場合に表示領域が広がります。':'画面の空いている部分を下から上にスワイプしてください。Safariのページメニュー → その他 →「ツールバーを非表示」も試せます。',14000);
+  }
  }else showNotice('このブラウザは全画面表示に対応していないか、制限されています。全画面ボタンを直接タップしてください。',6000);
 }
 async function toggleFullscreen(){
