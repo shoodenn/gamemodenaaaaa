@@ -145,6 +145,20 @@ main{flex:1 0 auto;min-width:0}
  .footer{padding-top:7px;padding-bottom:7px}
  .hints{gap:8px}
 }
+/* 物理コントローラー使用中：仮想ボタンの領域もホーム画面に使用。 */
+.shell.gamepad-mode .touch-controls{display:none!important}
+.shell.gamepad-mode{display:flex;flex-direction:column}
+.shell.gamepad-mode main{width:100%;flex:1 0 auto}
+@media (max-width:700px) and (orientation:portrait){
+ .shell.gamepad-mode .tile{flex-basis:clamp(96px,28vw,140px)}
+ .shell.gamepad-mode .preview{width:clamp(84px,29vw,148px)}
+ .shell.gamepad-mode .detail{flex:1 0 auto}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .shell.gamepad-mode .rail{gap:12px}
+ .shell.gamepad-mode .detail{flex:1 0 auto}
+ .shell.gamepad-mode .preview{width:clamp(64px,13vw,115px)}
+}
 </style>
 </head>
 <body>
@@ -434,16 +448,42 @@ function updateClock(){const now=new Date();$('clock').textContent=new Intl.Date
 updateClock();setInterval(updateClock,15000);
 // 標準 Gamepad API: DualSense / DUALSHOCK 4 / Backbone（ブラウザが標準配列として認識する場合）
 let previous=new Map(),activeDirection='',nextRepeat=0,lastStatus='';
+let physicalMode=false,modeRevision=0;
+// 新規接続や実際のボタン入力で、タッチコントローラーを隠す。
+// タッチ時は接続を維持したまま、タッチ操作用のレイアウトへ戻す。
+function setPhysicalMode(active){
+ modeRevision++;
+ if(physicalMode===active)return;
+ physicalMode=active;
+ shell.classList.toggle('gamepad-mode',active);
+ scheduleFit();
+}
+function revealTouchControls(event){
+ if(!physicalMode)return;
+ if(event.type==='pointerup'&&event.pointerType!=='touch'&&event.pointerType!=='pen')return;
+ const revision=modeRevision;
+ // タップのクリック処理を先に通す。ゲームアイコンの直接タップもそのまま有効。
+ setTimeout(()=>{if(revision===modeRevision)setPhysicalMode(false);},0);
+}
+document.addEventListener('pointerup',revealTouchControls,{passive:true});
+document.addEventListener('touchend',revealTouchControls,{passive:true});
 const pressed=(pad,i)=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.5));
 function poll(t){
  let pads=[];try{pads=Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected);}catch{}
+ if(!pads.length&&physicalMode)setPhysicalMode(false);
  const label=pads.length?'コントローラー接続':'未接続';
  if(lastStatus!==label){lastStatus=label;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!pads.length);$('hints').innerHTML=pads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>× / A</kbd> 決定</span><span><kbd>○ / B</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
  let direction='';
  const current=new Map();
  for(const p of pads){
    const a=pressed(p,0),b=pressed(p,1),old=previous.get(p.index);
-   current.set(p.index,{a,b});
+   const buttons=Array.from(p.buttons,(_,i)=>pressed(p,i));
+   const axes=Array.from(p.axes,v=>v>.55?1:v<-.55?-1:0);
+   current.set(p.index,{a,b,buttons,axes});
+   // 全ボタンを監視（×/A、○/B、方向キー、肩ボタンなど）。スティックの新規入力も対応。
+   if(!old||(!document.hidden&&(buttons.some((v,i)=>v&&!old.buttons[i])||axes.some((v,i)=>v!==0&&v!==old.axes[i])))){
+    setPhysicalMode(true);
+   }
    if(old&&!document.hidden){if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
    const x=p.axes[0]||0,y=p.axes[1]||0;
    if(!direction){
