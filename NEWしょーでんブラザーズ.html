@@ -78,11 +78,65 @@
  .menu-btn{min-height:34px;padding:5px 10px;font-size:14px}
  .help-header{padding:0 8px 5px}.help-footer{padding:5px 8px 0}
 }
-</style></head><body><main id="shell"><div id="hud"><span>STAGE <b class="stage" id="stage">01</b></span><span>SCORE <b id="score">000000</b></span><span>残機 <b id="lives">3</b></span><span id="remaining">ENEMY 00</span><button id="pause" aria-label="一時停止">Ⅱ</button></div><div id="gameArea"><canvas id="cv" width="1000" height="610"></canvas><div id="toast" class="hidden"></div><div id="overlay" class="overlay"><div class="panel" id="panel"></div></div></div><div id="touch"><div><button class="ctrl" data-key="left" aria-label="左">◀</button><button class="ctrl" data-key="right" aria-label="右">▶</button></div><div class="actions"><button class="ctrl dash" data-key="dash" aria-label="ダッシュ">ダッシュ</button><button class="ctrl jump" data-key="jump">ジャンプ</button></div></div></main><script>
+
+/* Mobile guide: one scrollable content region, with a pinned return button. */
+#overlay.help-mode{display:grid;grid-template-rows:minmax(0,1fr);justify-items:center;align-items:stretch;overflow:hidden;padding:clamp(6px,1.8vw,16px)}
+#overlay #panel.help-panel{display:grid;grid-template-rows:auto minmax(0,1fr) auto;align-content:stretch;min-width:0;min-height:0;width:100%;max-width:720px;height:100%;max-height:100%;padding:0;margin:0}
+.help-header,.help-footer{min-width:0}
+.help-scroll{min-width:0;min-height:0;width:100%;overflow-x:hidden;overflow-y:auto;overflow-wrap:anywhere;word-break:normal;-webkit-overflow-scrolling:touch;padding:0 10px 12px;font-size:clamp(14px,2vw,16px);line-height:1.7}
+.help-scroll .controls-table{table-layout:fixed;max-width:100%}
+.controls-table th,.controls-table td{overflow-wrap:anywhere}
+.controls-table th:first-child{width:30%}
+.help-footer{padding:8px 10px max(5px,env(safe-area-inset-bottom));background:#0e2235}
+.help-footer .menu-btn{min-height:44px}
+@media(max-width:600px){
+  #overlay.help-mode{padding:8px max(6px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left))}
+  .help-header{padding:6px 10px 12px}
+  .help-scroll .controls-table,.controls-table tbody{display:block;width:100%}
+  .controls-table thead{display:none}
+  .controls-table tr{display:block;border:1px solid #34566a;border-radius:10px;overflow:hidden;margin:0 0 10px;background:#11283c}
+  .controls-table tbody th,.controls-table tbody td{display:block;width:100%!important;border:0;padding:9px 12px;font-size:14px;line-height:1.65}
+  .controls-table tbody th br{display:none}
+  .help-scroll h2{line-height:1.5}
+}
+@media(orientation:landscape) and (max-height:450px){
+  #overlay.help-mode{padding:4px max(8px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  .help-header{padding:2px 10px 5px}
+  .help-header h1{font-size:22px;margin:0}
+  .recommend{font-size:13px;line-height:1.45}
+  .help-footer{padding:4px 10px 0}
+  .help-footer .menu-btn{min-height:40px}
+}
+/* Touch controls must not create selection, drag, callout, or zoom gestures. */
+#touch,#touch *,#hud button{
+  -webkit-user-select:none!important;-moz-user-select:none!important;user-select:none!important;
+  -webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent;
+  -webkit-user-drag:none;touch-action:none!important;
+}
+#touch{pointer-events:auto;gap:7px}
+#touch .ctrl{display:grid;place-items:center;flex:none;white-space:nowrap;line-height:1.1;padding:0;border-radius:16px}
+#touch .movement,#touch .actions{display:flex;align-items:center;justify-content:space-between;gap:6px;min-width:0}
+#touch .dash[aria-pressed="true"]{background:#ffe080;color:#223041;border-color:#fff2af;box-shadow:0 0 0 2px #f3d47355,0 4px #0006}
+@media(orientation:portrait){
+  #touch{height:auto;min-height:100px;padding:8px max(8px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}
+  #touch .movement .ctrl{width:clamp(62px,21vw,98px);height:clamp(76px,22vw,98px);font-size:32px}
+  #touch .actions .ctrl{width:clamp(62px,18vw,84px);height:clamp(65px,20vw,84px);font-size:12px}
+}
+@media(pointer:coarse) and (orientation:landscape){
+  #touch{height:auto;min-height:76px;padding:5px max(12px,env(safe-area-inset-right)) max(7px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+  #touch .movement .ctrl{width:clamp(76px,12vw,110px);height:64px;font-size:29px}
+  #touch .actions .ctrl{width:82px;height:62px;font-size:13px}
+}
+@media(pointer:coarse) and (orientation:landscape) and (max-height:360px){
+  #touch{min-height:64px;padding-top:3px;padding-bottom:max(3px,env(safe-area-inset-bottom))}
+  #touch .movement .ctrl{height:57px}
+  #touch .actions .ctrl{height:55px}
+}
+</style></head><body><main id="shell"><div id="hud"><span>STAGE <b class="stage" id="stage">01</b></span><span>SCORE <b id="score">000000</b></span><span>残機 <b id="lives">3</b></span><span id="remaining">ENEMY 00</span><button id="pause" aria-label="一時停止">Ⅱ</button></div><div id="gameArea"><canvas id="cv" width="1000" height="610"></canvas><div id="toast" class="hidden"></div><div id="overlay" class="overlay"><div class="panel" id="panel"></div></div></div><div id="touch"><div class="movement"><button class="ctrl" data-key="left" aria-label="左">◀</button><button class="ctrl" data-key="right" aria-label="右">▶</button></div><div class="actions"><button class="ctrl dash" data-key="dash" aria-label="ダッシュ切り替え" aria-pressed="false">ダッシュ<br>OFF</button><button class="ctrl jump" data-key="jump">ジャンプ</button></div></div></main><script>
 'use strict';
 const C=document.querySelector('#cv'),ctx=C.getContext('2d'),W=1000,H=610,WH=765;
 const $=s=>document.querySelector(s),rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const keys={left:false,right:false,jump:false,dash:false};let padPrev=false,padXActive=false,padXHeld=0,padXConsumed=false,jumpPrev=false,menuPrev=false,menuIndex=0,menuNavPrev=0,menuConfirmPrev=false,menuBackPrev=false,stage=1,score=0,lives=3,state='title',camera=0,t=0,gameTime=0,player,enemies=[],pending=[],hazards=[],coins=[],plats=[],bars=[],particles=[],respawn=null,bonusTime=10,stageTimer=0,spawnClock=0,coinClock=0,fireClock=0,iceClock=0,icicleClock=0,toastClock=0,standingTier=-1,standingTime=0,bonus=false,transition=0,high=0;
+const keys={left:false,right:false,jump:false,dash:false};const touchKeys={left:false,right:false,jump:false};let touchDash=false;const touchPointers=new Map();let padPrev=false,padXActive=false,padXHeld=0,padXConsumed=false,jumpPrev=false,menuPrev=false,menuIndex=0,menuNavPrev=0,menuConfirmPrev=false,menuBackPrev=false,stage=1,score=0,lives=3,state='title',camera=0,t=0,gameTime=0,player,enemies=[],pending=[],hazards=[],coins=[],plats=[],bars=[],particles=[],respawn=null,bonusTime=10,stageTimer=0,spawnClock=0,coinClock=0,fireClock=0,iceClock=0,icicleClock=0,toastClock=0,standingTier=-1,standingTime=0,bonus=false,transition=0,high=0;
 try{high=+localStorage.getItem('shoden-high')||0}catch{}
 const inputMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',KeyZ:'jump',ShiftLeft:'dash',ShiftRight:'dash'};
 addEventListener('keydown',e=>{
@@ -96,7 +150,45 @@ addEventListener('keydown',e=>{
   if((e.code==='Escape'||e.code==='KeyP')&&!e.repeat)togglePause();
 });
 addEventListener('keyup',e=>{if(inputMap[e.code])keys[inputMap[e.code]]=false});addEventListener('blur',()=>{Object.keys(keys).forEach(k=>keys[k]=false);if(state==='play')togglePause()});
-document.querySelectorAll('[data-key]').forEach(b=>{let k=b.dataset.key;const off=()=>{keys[k]=false;b.classList.remove('pressed')};b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);keys[k]=true;b.classList.add('pressed')});['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off))});
+function renderTouchDash(){
+  const b=document.querySelector('#touch [data-key="dash"]');
+  if(!b||!b.setAttribute)return;
+  b.setAttribute('aria-pressed',String(touchDash));
+  b.innerHTML='ダッシュ<br>'+(touchDash?'ON':'OFF');
+  if(touchDash)b.classList.add('pressed');else b.classList.remove('pressed');
+}
+function releaseTouchControls(resetDash=false){
+  for(const [button,ids] of touchPointers){ids.clear();if(button.dataset.key!=='dash')button.classList.remove('pressed')}
+  for(const k in touchKeys)touchKeys[k]=false;
+  if(resetDash){touchDash=false;renderTouchDash()}
+}
+function suppressTouchGesture(e){if(e.cancelable)e.preventDefault()}
+document.querySelectorAll('#touch [data-key]').forEach(b=>{
+  const k=b.dataset.key,ids=new Set();touchPointers.set(b,ids);
+  const off=e=>{suppressTouchGesture(e);ids.delete(e.pointerId);if(k!=='dash'){touchKeys[k]=ids.size>0;if(!ids.size)b.classList.remove('pressed')}};
+  b.addEventListener('pointerdown',e=>{
+    suppressTouchGesture(e);if(state!=='play'||ids.has(e.pointerId))return;
+    ids.add(e.pointerId);try{b.setPointerCapture(e.pointerId)}catch{}
+    if(k==='dash'){touchDash=!touchDash;renderTouchDash()}
+    else{touchKeys[k]=true;b.classList.add('pressed')}
+  },{passive:false});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>b.addEventListener(ev,off,{passive:false}));
+  ['contextmenu','selectstart','dragstart','touchstart','touchmove','touchend','touchcancel','dblclick'].forEach(ev=>b.addEventListener(ev,suppressTouchGesture,{passive:false}));
+});
+const touchPanel=document.querySelector('#touch');
+if(touchPanel&&touchPanel.addEventListener){
+  ['contextmenu','selectstart','dragstart'].forEach(ev=>touchPanel.addEventListener(ev,suppressTouchGesture,{passive:false}));
+}
+// Global release fallback if the finger leaves the control or capture is interrupted.
+for(const ev of ['pointerup','pointercancel'])addEventListener(ev,e=>{
+  for(const [button,ids] of touchPointers)if(ids.delete(e.pointerId)&&button.dataset.key!=='dash'){
+    touchKeys[button.dataset.key]=ids.size>0;if(!ids.size)button.classList.remove('pressed');
+  }
+});
+addEventListener('blur',()=>releaseTouchControls());
+
+if(document.addEventListener)document.addEventListener('visibilitychange',()=>{if(document.hidden)releaseTouchControls()});
+
 $('#pause').onclick=togglePause;
 function controls(dt=0){
   let p;try{p=Array.from(navigator.getGamepads?.()||[]).find(Boolean)}catch{}
@@ -115,7 +207,7 @@ function controls(dt=0){
     return{l:false,r:false,j:false,pressed:false,dash:false};
   }
   menuNavPrev=0;menuConfirmPrev=false;menuBackPrev=false;
-  let l=keys.left,r=keys.right,j=keys.jump,dash=keys.dash,tapX=false;
+  let l=keys.left||touchKeys.left,r=keys.right||touchKeys.right,j=keys.jump||touchKeys.jump,dash=keys.dash||touchDash,tapX=false;
   if(p){
     l ||= p.axes[0]<-.27||!!p.buttons[14]?.pressed;
     r ||= p.axes[0]>.27||!!p.buttons[15]?.pressed;
@@ -142,8 +234,9 @@ function controls(dt=0){
 }
 const GAME_LIST_URL='https://shoodenn.github.io/gamemodenaaaaa/';
 function showMenuPanel(help=false){
-  $('#overlay').classList.remove('hidden');$('#touch').classList.add('hidden');
-  if(help)$('#panel').classList.add('help-panel');else $('#panel').classList.remove('help-panel')
+  $('#overlay').classList.remove('hidden');$('#touch').classList.add('hidden');releaseTouchControls();
+  if(help){$('#panel').classList.add('help-panel');$('#overlay').classList.add('help-mode');$('#hud').classList.add('hidden')}
+  else{$('#panel').classList.remove('help-panel');$('#overlay').classList.remove('help-mode');$('#hud').classList.remove('hidden')}
 }
 function overlay(html,action,label){
   $('#panel').innerHTML=html+'<button class="primary" id="action">'+label+'</button>';
@@ -156,7 +249,7 @@ function refreshTitleMenu(){
 function moveTitleMenu(delta){menuIndex=(menuIndex+delta+3)%3;refreshTitleMenu()}
 function activateTitleMenu(){if(menuIndex===0)start();else if(menuIndex===1)howToPlay();else window.location.href=GAME_LIST_URL}
 function title(){
- state='title';menuIndex=0;
+ state='title';menuIndex=0;releaseTouchControls(true);
  Object.keys(keys).forEach(k=>keys[k]=false);
  $('#panel').innerHTML=`<h1 class="logo"><small>NEW</small>しょーでん<br>ブラザーズ</h1>
  <div class="sub">足場を下からつつけ！ 転んだ敵に体当たり！</div>
@@ -175,7 +268,7 @@ function howToPlay(){
  <table class="controls-table"><thead><tr><th>機器</th><th>操作</th></tr></thead><tbody>
  <tr><th>PS5<br>コントローラー</th><td>移動：左スティック／十字キー<br>ジャンプ：○・□・△（長押しで高く）<br>小ジャンプ：×を短く押す<br>ダッシュ：×を長押ししながら左右に移動<br>一時停止・再開：OPTIONS</td></tr>
  <tr><th>パソコン</th><td>移動：←・→／A・D<br>ジャンプ：Space／↑／W／Z<br>ダッシュ：Shiftを押しながら移動<br>一時停止・再開：Esc／P</td></tr>
- <tr><th>スマホ</th><td>左右ボタンで移動。ジャンプボタンを押して跳ぶ。ダッシュボタンを押しながら移動するとダッシュ。画面上部のⅡで一時停止。</td></tr>
+ <tr><th>スマホ</th><td>左右ボタンで移動。ジャンプボタンを押して跳ぶ。ダッシュボタンはタップでON、もう一度タップでOFF。ONの間は左右移動すると自動でダッシュ。画面上部のⅡで一時停止。</td></tr>
  </tbody></table>
  <p>ジャンプは短押しで低く、長押しで高く跳べる。スマホは縦画面・横画面に対応。</p>
  <h2>基本ルール</h2>
@@ -196,7 +289,7 @@ function howToPlay(){
  </div><footer class="help-footer"><button class="menu-btn" id="menuBack">タイトルに戻る</button></footer>`;
  showMenuPanel(true);$('#menuBack').onclick=title
 }
-function start(){stage=1;score=0;lives=3;gameTime=0;setup();$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden');state='play'}
+function start(){stage=1;score=0;lives=3;gameTime=0;releaseTouchControls(true);$('#hud').classList.remove('hidden');setup();$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden');state='play'}
 function togglePause(){if(state==='play'){state='paused';overlay('<h1 class="logo">一時停止</h1><div class="sub">準備ができたら再開しよう！</div>',togglePause,'再開')}else if(state==='paused'){state='play';$('#overlay').classList.add('hidden');$('#touch').classList.remove('hidden')}}
 function plat(x,y,w){return{x,y,w,h:20,ice:false,bump:0}}
 function setup(){bonus=stage%5===0;bonusTime=10;stageTimer=0;transition=0;enemies=[];pending=[];hazards=[];coins=[];particles=[];respawn=null;camera=WH-H;spawnClock=.45;coinClock=rand(4,9);fireClock=rand(6,10);iceClock=rand(9,14);icicleClock=rand(3,7);standingTime=0;standingTier=-1;
