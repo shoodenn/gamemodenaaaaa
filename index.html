@@ -208,6 +208,25 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
 #game-frame-slot{flex:1;min-height:0;min-width:0;position:relative}
 #game-frame-slot iframe{display:block;width:100%;height:100%;border:0;background:#000}
+
+.game-home-button{
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ width:76px;height:36px;box-sizing:border-box;padding:4px 7px;
+ border:1px solid #6c90ad;border-radius:11px;background:#12263c;
+ color:#f1f8ff;font:700 11px/1 system-ui,sans-serif;
+ cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent
+}
+.game-home-button:active{background:#265274}
+.game-home-button:focus-visible{outline:2px solid #87d8ff;outline-offset:2px}
+.home-glyph{position:relative;display:block;flex:0 0 19px;width:19px;height:18px;background:currentColor;clip-path:polygon(0 43%,50% 0,100% 43%,87% 43%,87% 100%,60% 100%,60% 66%,40% 66%,40% 100%,13% 100%,13% 43%)}
+
+/* Only a compact home key, below the game in portrait, beside it in landscape.
+   Keep the game and controls entirely inside the remaining safe viewport. */
+.game-session{height:100dvh;bottom:auto}
+#game-home-dock{flex:none;display:flex;align-items:center;justify-content:center;padding:1px 4px;min-height:25px;background:#0b1328}
+#game-home{width:auto;height:23px;padding:2px 7px;gap:4px;font-size:9px;border-radius:6px}
+#game-home .home-glyph{width:12px;height:12px;flex-basis:12px}
 </style>
 </head>
 <body>
@@ -275,6 +294,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 <div class="notice" id="notice" role="status" hidden></div>
 <section class="game-session" id="game-session" aria-label="ゲームプレイ画面" hidden>
  <div id="game-frame-slot"></div>
+ <div id="game-home-dock"><button id="game-home" class="game-home-button" type="button" aria-label="しょーでんゲームズのホームに戻る" title="ホームへ戻る（Homeキー / SHARE・Create・View / L3＋R3長押し）"><span class="home-glyph" aria-hidden="true"></span><span class="home-caption">しょーでんゲームズ ホーム</span></button></div>
 </section>
 <script>
 'use strict';
@@ -284,6 +304,7 @@ const rail=$('rail'),open=$('open'),fullscreen=$('fullscreen');
 const viewport=$('viewport'),shell=$('shell');
 const gameHost=$('game-session'),gameSlot=$('game-frame-slot');
 let gameSession=null,gameFrame=null,gameHomeUrl='',homePadLocked=false;
+const gameHomeHold=new Map();
 const wiredGameDocuments=new WeakSet();
 let fitScale=1,fitQueued=false;
 // ブラウザのアドレスバー・ウィンドウサイズ・画面回転にも追従。
@@ -511,7 +532,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreHom
 function hideGame(){
  if(gameSession===null)return;
  const index=gameSession;
- gameSession=null;homePadLocked=true;
+ gameSession=null;homePadLocked=true;gameHomeHold.clear();
  if(gameFrame){gameFrame.remove();gameFrame=null;}
  gameHost.hidden=true;
  viewport.inert=false;viewport.removeAttribute('aria-hidden');
@@ -575,7 +596,7 @@ function showGame(index,push=true){
   frame.src=tile.href;
   gameHomeUrl=String((push?location.href:history.state?.shoodenHome)||location.href).replace(/#shooden-game-\d+$/,'');
   if(push)history.pushState({shoodenGame:index,shoodenHome:gameHomeUrl},'', '#shooden-game-'+index);
-  gameSession=index;gameFrame=frame;
+  gameSession=index;gameFrame=frame;gameHomeHold.clear();
   gameHost.hidden=false;
   viewport.setAttribute('aria-hidden','true');viewport.inert=true;
   document.documentElement.classList.toggle('game-open',true);
@@ -598,6 +619,12 @@ function returnFromGame(afterFrameNavigation=false){
   }else history.back();
  }
 }
+// The common home key never navigates the launcher document.
+$('game-home').addEventListener('click',()=>returnFromGame());
+$('game-home').addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('keydown',e=>{
+ if(gameSession!==null&&e.code==='Home'){e.preventDefault();returnFromGame();}
+},true);
 // 別オリジンのゲームで必要な場合も、明示的な復帰通知を受け取れる。
 window.addEventListener('message',event=>{
  if(gameSession===null||!gameFrame||event.source!==gameFrame.contentWindow)return;
@@ -737,13 +764,23 @@ function poll(t){
  if(!pads.length&&physicalMode)setPhysicalMode(false);
  const label=pads.length?'コントローラー接続':'未接続';
  if(lastStatus!==label){lastStatus=label;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!pads.length);$('hints').innerHTML=pads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>× / A</kbd> 決定</span><span><kbd>○ / B</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
- let direction='';
+ let direction='',homeRequested=false;
  const current=new Map();
  for(const p of pads){
    const a=pressed(p,0),b=pressed(p,1),old=previous.get(p.index);
    const buttons=Array.from(p.buttons,(_,i)=>pressed(p,i));
    const axes=Array.from(p.axes,v=>v>.55?1:v<-.55?-1:0);
    current.set(p.index,{a,b,buttons,axes});
+   if(gameSession!==null&&!document.hidden){
+    // Let the game render the identical pause dialog, including child fullscreen.
+    // A same-origin frame receives pad state without stealing its focus.
+    try{if(current.size===1)gameFrame?.contentWindow?.shoodenPauseHostPad?.(p);}catch(e){}
+    if(old&&((buttons[8]&&!old.buttons[8])||(buttons[16]&&!old.buttons[16])))homeRequested=true;
+    if(buttons[10]&&buttons[11]){
+     if(!gameHomeHold.has(p.index))gameHomeHold.set(p.index,t);
+     else if(t-gameHomeHold.get(p.index)>=650)homeRequested=true;
+    }else gameHomeHold.delete(p.index);
+   }
    // 全ボタンを監視（×/A、○/B、方向キー、肩ボタンなど）。スティックの新規入力も対応。
    if(gameSession===null&&(!old||(!document.hidden&&(buttons.some((v,i)=>v&&!old.buttons[i])||axes.some((v,i)=>v!==0&&v!==old.axes[i]))))){
     setPhysicalMode(true);
@@ -757,6 +794,7 @@ function poll(t){
    }
  }
  previous=current;
+ if(gameSession!==null&&homeRequested){returnFromGame();requestAnimationFrame(poll);return;}
  if(gameSession!==null){activeDirection=direction;nextRepeat=t+350;requestAnimationFrame(poll);return;}
  if(homePadLocked){
   if(!direction&&![...current.values()].some(v=>v.a||v.b))homePadLocked=false;
