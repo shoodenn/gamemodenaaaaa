@@ -58,10 +58,15 @@ body.mobile:not(.mobile-landscape) main{padding-left:0;padding-right:0;padding-b
 body.mobile:not(.mobile-landscape) .touch{width:var(--locked-width,100vw);max-width:none;align-self:center}
 body.mobile:not(.mobile-landscape) .toolbar{width:calc(100% - max(6px,var(--safe-left,0px)) - max(6px,var(--safe-right,0px)))}
 body.mobile:not(.mobile-landscape) #dragZone{border-left:0;border-right:0;border-bottom:0;border-radius:8px 8px 0 0;padding:12px 8px 8px;justify-content:flex-start}
-body.mobile.mobile-landscape main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:42px 1fr;max-width:none;align-items:stretch;justify-items:center}
-body.mobile.mobile-landscape canvas{grid-row:1 / span 2;width:min(100%,var(--game-size,240px));align-self:center}
-body.mobile.mobile-landscape .touch{height:100%;width:100%}
-body.mobile.mobile-landscape .toolbar{width:100%}
+/* 横持ち：左右の列と上下の余白を対称にし、ゲーム画面を中央に固定する。 */
+body.mobile.mobile-landscape main{display:grid;grid-template-columns:minmax(0,1fr) var(--game-size,240px) minmax(0,1fr);grid-template-rows:minmax(0,1fr);max-width:none;padding:var(--menu-top,60px) max(6px,var(--safe-left,0px),var(--safe-right,0px)) var(--menu-bottom,60px);align-items:center;justify-items:center}
+body.mobile.mobile-landscape canvas{grid-column:2;grid-row:1;width:100%;align-self:center}
+body.mobile.mobile-landscape .toolbar{grid-column:1;grid-row:1;width:100%;height:min(100%,132px);min-height:0;grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(3,minmax(0,1fr))}
+body.mobile.mobile-landscape .toolbar button{min-height:0;height:100%}
+body.mobile.mobile-landscape #mobilePause,body.mobile.mobile-landscape #menuMargin{grid-column:1;grid-row:1}
+body.mobile.mobile-landscape #sound{grid-column:1;grid-row:2}
+body.mobile.mobile-landscape #fullscreen{grid-column:1;grid-row:3}
+body.mobile.mobile-landscape .touch{grid-column:3;grid-row:1;height:100%;width:100%}
 </style>
 </head>
 <body>
@@ -103,14 +108,15 @@ try{const n=Number(localStorage.getItem('shucream-menu-top'));if(marginChoices.i
 function mobileGeometry(width,height,safe,orientation,margin){
   const landscape=orientation==='landscape';
   // メニューの高さはHTMLでは取得できないため、上・下に常時空白を確保する。
-  const top=Math.max(landscape?Math.round(margin*.5):margin,safe.top+(landscape?24:48));
-  const bottom=Math.max(landscape?36:64,safe.bottom+(landscape?12:28));
+  let top=Math.max(landscape?Math.round(margin*.5):margin,safe.top+(landscape?24:48));
+  let bottom=Math.max(landscape?36:64,safe.bottom+(landscape?12:28));
+  if(landscape)top=bottom=Math.max(top,bottom);
   const usableHeight=Math.max(1,height-top-bottom);
-  const side=Math.max(6,safe.left)+Math.max(6,safe.right);
+  const side=landscape?2*Math.max(6,safe.left,safe.right):Math.max(6,safe.left)+Math.max(6,safe.right);
   const availableWidth=Math.max(1,width-side);
   // ゲーム画面の寸法は操作領域拡大前の計算式に完全に戻す。
   // 下端までの余白を操作に使い、ゲーム画面上でもスライド操作できるようにする。
-  const canvasSize=Math.max(1,Math.floor(landscape?Math.min(usableHeight,(availableWidth-6)/2):Math.min(availableWidth,620-side,usableHeight-42-12-100)));
+  const canvasSize=Math.max(1,Math.floor(landscape?Math.min(usableHeight,availableWidth-2*(Math.min(108,availableWidth/4)+6)):Math.min(availableWidth,620-side,usableHeight-42-12-100)));
   return {top,bottom,canvasSize,touchHeight:landscape?Math.max(0,usableHeight-48):Math.max(0,height-top-canvasSize-42-12)};
 }
 function applyMobileGeometry(){
