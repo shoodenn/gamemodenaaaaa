@@ -118,6 +118,7 @@ html{color-scheme:dark}
 
 .side-choice{margin:0 0 14px;padding:12px;background:#203b31;border:1px solid #6e826c;border-radius:8px}.side-choice-label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#ede5d2}.side-choice-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.side-choice-buttons button{display:flex;flex-direction:column;gap:4px;min-height:65px;padding:10px 8px;font-size:17px;border:1px solid #84917e;background:#223b30}.side-choice-buttons small{font-size:12px;font-weight:normal}.side-choice-buttons button.chosen{background:#e4bd75;color:#292014;border-color:#f6d699;box-shadow:0 0 0 1px #e4bd75}.side-choice-buttons button.chosen:hover{background:#f1ce89}
 .board .cell.last{background:#df8128;box-shadow:inset 0 0 0 2px #b75b14}.board .cell.last.checked{outline:2px solid #a7201e;outline-offset:-3px}.board .cell.last.selected{box-shadow:inset 0 0 0 3px #546e32}
+.strong-time{margin-top:15px;padding:13px;background:#203b31;border:1px solid #6e826c;border-radius:8px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.strong-time label{font-weight:700;font-size:14px}.strong-time select{font:inherit;font-size:14px;color:#f4ead4;background:#253e35;border:1px solid #839784;border-radius:6px;padding:8px;max-width:190px}.strong-time small{grid-column:1/-1;font-size:13px;color:#d8decb;line-height:1.4}@media(max-width:360px){.strong-time{grid-template-columns:1fr}.strong-time select{max-width:none}}
 </style></head>
 <body>
 <main>
@@ -145,9 +146,10 @@ html{color-scheme:dark}
    <button class="mode-card" id="entryMatch"><span class="mode-level">★</span><strong>入門向けAI</strong><small>5手先まで読み、最も弱いと評価した手を選ぶ</small><span class="mode-start">対局する</span></button>
    <button class="mode-card" id="beginnerMatch"><span class="mode-level">★★</span><strong>初級者向けAI</strong><small>3手先まで読み、強すぎず弱すぎない中間付近の手を選ぶ</small><span class="mode-start">対局する</span></button>
    <button class="mode-card" id="intermediateMatch"><span class="mode-level">★★★</span><strong>中級者向けAI</strong><small>3手先まで読み、最も強いと評価した手を選ぶ</small><span class="mode-start">対局する</span></button>
-   <button class="mode-card future" disabled><span class="mode-level">★★★★</span><strong>上級者向けAI</strong><small>今後のアップデートに期待</small></button>
-   <button class="mode-card future" disabled><span class="mode-level">★★★★★</span><strong>最強AI</strong><small>今後のアップデートに期待</small></button>
+   <button class="mode-card" id="advancedMatch"><span class="mode-level">★★★★</span><strong>上級者向けAI</strong><small>強化エンジン・5手先と王手や駒取りの続きまで読む</small><span class="mode-start">対局する</span></button>
+   <button class="mode-card" id="strongestMatch"><span class="mode-level">★★★★★</span><strong>最強AI</strong><small>強化エンジン・全合法手を比較し最大13手先まで読む</small><span class="mode-start">対局する</span></button>
   </div>
+  <div class="strong-time"><label for="strongTime">最強AIの思考時間</label><select id="strongTime"><option value="5000">短め（最大5秒）</option><option value="15000" selected>標準（最大15秒）</option><option value="45000">じっくり（最大45秒）</option><option value="90000">本気（最大90秒）</option></select><small>長いほど深く読みます。最大13手先まで反復探索します。</small></div>
  </div>
 </section>
 <section id="help" class="screen" hidden>
@@ -267,7 +269,7 @@ const ShogiAI=(()=>{
  const values={P:100,L:310,N:330,S:470,G:530,B:850,R:1000,K:0};
  const promotedValues={P:530,L:530,N:530,S:540,B:1150,R:1300};
  const MATE=1000000;
- const config={entry:{depth:5,beam:2,maxRoot:40},beginner:{depth:3,beam:5,maxRoot:56},intermediate:{depth:3,beam:5,maxRoot:56}};
+ const config={entry:{depth:5,beam:2,maxRoot:40},beginner:{depth:3,beam:5,maxRoot:56},intermediate:{depth:3,beam:5,maxRoot:56},advanced:{depth:5,beam:4,maxRoot:56},strongest:{depth:13,beam:3,maxRoot:48,screenDepth:5,deepRoot:8}};
  function all(s){
   const moves=[];
   for(let r=0;r<9;r++)for(let c=0;c<9;c++)if(s.board[r][c]?.s===s.turn)moves.push(...Shogi.legal(s,{r,c}));
@@ -313,12 +315,13 @@ const ShogiAI=(()=>{
   const rest=options.slice(focus);return [...options.slice(0,focus),...Array.from({length:tail},(_,i)=>rest[Math.floor(i*(rest.length-1)/Math.max(1,tail-1))])];
  }
  async function choose(s,level,opts={}){
+  if(level==='advanced'||level==='strongest')return ShogiPro.choose(s,{...opts,maxDepth:level==='advanced'?5:13,timeMs:opts.timeMs||(level==='advanced'?6000:15000)});
   const cfg=config[level];if(!cfg)throw new Error('Unknown difficulty');
   const side=s.turn,roots=rootSample(ranked(s,side),cfg,level),results=[];
-  let nodes=0,leaves=0;
+  let nodes=0,leaves=0,maxPly=0;
   const wait=opts.yieldControl||(()=>Promise.resolve());
-  function search(position,depth,alpha,beta,ply){
-   nodes++;
+  function search(position,depth,alpha,beta,ply,deep=false){
+   nodes++;maxPly=Math.max(maxPly,ply);
    if(depth===0){
     leaves++;
     if(Shogi.check(position,position.turn)&&!Shogi.hasMove(position))return position.turn===side?-MATE+ply:MATE-ply;
@@ -328,22 +331,41 @@ const ShogiAI=(()=>{
    if(!candidates.length){leaves++;return max?-MATE+ply:MATE-ply;}
    // At the final ply look at every legal move. At earlier plies retain
    // the most promising alternatives for each player (bounded beam minimax).
-   const selected=depth===1?candidates:candidates.slice(0,cfg.beam);
+   // At 13 plies use a selective, progressively narrower tree. Several
+   // branches are still compared, rather than following just one variation.
+   const width=deep?(ply<=2?3:ply<=5?2:ply%2===1?2:1):cfg.beam;
+   const selected=deep?candidates.slice(0,depth===1?3:width):depth===1?candidates:candidates.slice(0,width);
    let best=max?-Infinity:Infinity;
    for(const item of selected){
-    let val=search(item.position,depth-1,alpha,beta,ply+1);
+    let val=search(item.position,depth-1,alpha,beta,ply+1,deep);
     if(max){best=Math.max(best,val);alpha=Math.max(alpha,best);}
     else{best=Math.min(best,val);beta=Math.min(beta,best);}
     if(beta<=alpha)break;
    }
    return best;
   }
+  const screened=[];
+  const firstDepth=cfg.screenDepth||cfg.depth;
   for(let i=0;i<roots.length;i++){
    if(opts.cancelled?.())return null;
-   const opt=roots[i],score=search(opt.position,cfg.depth-1,-Infinity,Infinity,1);
-   results.push({move:opt.move,score});
-   opts.progress?.({done:i+1,total:roots.length,nodes,leaves,depth:cfg.depth});
+   const opt=roots[i],score=search(opt.position,firstDepth-1,-Infinity,Infinity,1);
+   if(cfg.screenDepth)screened.push({opt,score});else results.push({move:opt.move,score});
+   opts.progress?.({done:i+1,total:roots.length,nodes,leaves,depth:firstDepth,stage:cfg.screenDepth?'screen':'main'});
    await wait();
+  }
+  if(cfg.screenDepth){
+   // Shortlist by the five-ply result, then give every shortlisted root
+   // a thirteen-ply selective search. The best completed root is the
+   // alpha bound; inferior branches can safely be skipped.
+   screened.sort((a,b)=>b.score-a.score);
+   const finalists=screened.slice(0,cfg.deepRoot);
+   for(let i=0;i<finalists.length;i++){
+    if(opts.cancelled?.())return null;
+    const opt=finalists[i].opt,alpha=results.length?Math.max(...results.map(x=>x.score)):-Infinity,score=search(opt.position,cfg.depth-1,alpha,Infinity,1,true);
+    results.push({move:opt.move,score});
+    opts.progress?.({done:i+1,total:finalists.length,nodes,leaves,depth:cfg.depth,stage:'deep'});
+    await wait();
+   }
   }
   if(!results.length)return null;
   results.sort((a,b)=>b.score-a.score);
@@ -373,13 +395,253 @@ const ShogiAI=(()=>{
     picked=eligible[Math.floor((opts.random||Math.random)()*eligible.length)];
    }
   }else{
-   // Intermediate always picks the maximum search score; randomize only ties.
+   // The three stronger levels always pick the maximum search score; randomize only ties.
    const strongest=results[0].score,tied=results.filter(r=>r.score===strongest);
-   picked=tied[Math.floor((opts.random||Math.random)()*tied.length)];
+   picked=level==='strongest'?results[0]:tied[Math.floor((opts.random||Math.random)()*tied.length)];
   }
-  return {move:picked.move,score:picked.score,depth:cfg.depth,nodes,leaves,candidates:results.length,rank:results.indexOf(picked)+1,bestScore:results[0].score,worstScore:results.at(-1).score};
+  return {move:picked.move,score:picked.score,depth:cfg.depth,maxPly,nodes,leaves,screened:cfg.screenDepth?screened.length:0,candidates:results.length,rank:results.indexOf(picked)+1,bestScore:results[0].score,worstScore:results.at(-1).score};
  }
  return {choose,all,evaluate,config};
+})();
+
+</script>
+<script id="shogi-pro">
+// Independent, fast mailbox engine for the strongest level only.
+const ShogiPro=(()=>{
+ const N=256,OFF=99,MAX=1000000,INF=2000000,P=1,L=2,NK=3,S=4,G=5,B=6,R=7,K=8;
+ const alphabet=['','P','L','N','S','G','B','R','K'],toType=Object.fromEntries(alphabet.map((x,i)=>[x,i]));
+ const val=[0,100,315,350,470,560,850,1030,0,570,570,570,575,0,1190,1380];
+ const orth=[-16,16,-1,1],diag=[-17,-15,15,17],directions=[...orth,...diag];
+ const step=[[],[]],ray=[[],[]],squares=[];
+ const square=(r,c)=>(r+3)*16+c+3,row=x=>(x>>4)-3,col=x=>(x&15)-3;
+ for(let r=0;r<9;r++)for(let c=0;c<9;c++)squares.push(square(r,c));
+ for(let s=0;s<2;s++){
+  const f=s?-1:1,gd=[-17,-16,-15,-1,1,16].map(x=>x*f);
+  for(let t=1;t<=15;t++){step[s][t]=[];ray[s][t]=[];}
+  step[s][P]=[-16*f];ray[s][L]=[-16*f];step[s][NK]=[-33*f,-31*f];
+  step[s][S]=[-17,-16,-15,15,17].map(x=>x*f);step[s][G]=gd;step[s][K]=directions;
+  ray[s][B]=diag;ray[s][R]=orth;
+  for(let t=9;t<=12;t++)step[s][t]=gd;
+  ray[s][14]=diag;step[s][14]=orth;ray[s][15]=orth;step[s][15]=diag;
+ }
+ const encode=(f,t,p=0)=>f|(t<<8)|(p?65536:0),from=m=>m&255,to=m=>(m>>8)&255,prom=m=>!!(m&65536);
+ const isDrop=m=>from(m)<8,base=t=>t>8?t-8:t,canPromote=t=>t<=7&&t!==G;
+ const sideOf=p=>p<0?1:0,sign=s=>s?-1:1,valid=p=>p!==OFF&&p!==undefined;
+ const zone=(x,s)=>s?row(x)>=6:row(x)<=2,dead=(t,x,s)=>{const d=s?8-row(x):row(x);return (t===P||t===L)?d===0:t===NK?d<2:false;};
+ let seed=0x9e3779b9;const rand=()=>{seed^=seed<<13;seed^=seed>>>17;seed^=seed<<5;return seed>>>0;};
+ const zp=Uint32Array.from({length:32*N},rand),zq=Uint32Array.from({length:32*N},rand),zh=Uint32Array.from({length:16*20},rand),zj=Uint32Array.from({length:16*20},rand);
+ const zturn=rand(),zturn2=rand();
+ class Position{
+  constructor(s){
+   this.b=new Int8Array(N).fill(OFF);this.h=[new Int8Array(9),new Int8Array(9)];this.k=[0,0];this.a=0;this.z=0;
+   for(let r=0;r<9;r++)for(let c=0;c<9;c++){const x=square(r,c),p=s.board[r][c];this.b[x]=p?(toType[p.t]+(p.prom?8:0))*sign(p.s):0;if(p){this.toggle(x,this.b[x]);if(p.t==='K')this.k[p.s]=x;}}
+   for(let i=0;i<2;i++)for(let t=1;t<=7;t++){const n=s.hands[i][alphabet[t]]||0;this.h[i][t]=n;this.toggleHand(i,t,n);}
+   if(s.turn){this.a^=zturn;this.z^=zturn2;}
+   this.side=s.turn;
+  }
+  toggle(x,p){if(!p)return;const i=(p>0?p:16-p)*N+x;this.a^=zp[i];this.z^=zq[i];}
+  toggleHand(s,t,n){const i=(s*8+t)*20+n;this.a^=zh[i];this.z^=zj[i];}
+  hand(s,t,delta){const n=this.h[s][t];this.toggleHand(s,t,n);this.h[s][t]=n+delta;this.toggleHand(s,t,n+delta);}
+  attacked(x,s){
+   const b=this.b,m=sign(s);
+   // Knights jump over intervening pieces.
+   for(const d of step[s][NK])if(b[x-d]===m*NK)return true;
+   for(const d of directions){let y=x+d,p=b[y],adj=true;
+    while(p===0){y+=d;p=b[y];adj=false;}
+    if(!valid(p)||sideOf(p)!==s)continue;
+    const t=Math.abs(p);if((adj&&step[s][t].includes(-d))||ray[s][t].includes(-d))return true;
+   }
+   return false;
+  }
+  checked(s=this.side){return this.attacked(this.k[s],1-s);}
+  make(m){
+   const s=this.side,f=from(m),t=to(m),cap=this.b[t];let p;
+   if(f<8){p=f*sign(s);this.hand(s,f,-1);}
+   else{p=this.b[f];this.toggle(f,p);this.b[f]=0;if(prom(m))p+=8*sign(s);}
+   if(cap){this.toggle(t,cap);this.hand(s,base(Math.abs(cap)),1);}
+   this.b[t]=p;this.toggle(t,p);if(Math.abs(p)===K)this.k[s]=t;
+   this.side=1-s;this.a^=zturn;this.z^=zturn2;return cap;
+  }
+  undo(m,cap){
+   const s=1-this.side,f=from(m),t=to(m);let p=this.b[t];this.side=s;this.a^=zturn;this.z^=zturn2;
+   this.toggle(t,p);this.b[t]=cap;
+   if(cap){this.toggle(t,cap);this.hand(s,base(Math.abs(cap)),-1);}
+   if(f<8)this.hand(s,f,1);
+   else{if(prom(m))p-=8*sign(s);this.b[f]=p;this.toggle(f,p);if(Math.abs(p)===K)this.k[s]=f;}
+  }
+  generate(tactical=false,boardOnly=false){
+   const b=this.b,s=this.side,sg=sign(s),out=[],pawnFiles=new Uint8Array(9);
+   for(const f of squares){const p=b[f];if(p*sg<=0)continue;const t=Math.abs(p);if(t===P)pawnFiles[col(f)]=1;
+    const add=y=>{
+     const cap=b[y];if(!valid(cap)||cap*sg>0||Math.abs(cap)===K)return;
+     const promote=canPromote(t)&&(zone(f,s)||zone(y,s));
+     if(!dead(t,y,s)&&(!tactical||cap))out.push(encode(f,y));
+     if(promote)out.push(encode(f,y,true));
+    };
+    for(const d of step[s][t])add(f+d);
+    for(const d of ray[s][t])for(let y=f+d;valid(b[y]);y+=d){add(y);if(b[y])break;}
+   }
+   if(!tactical&&!boardOnly)for(let t=1;t<=7;t++)if(this.h[s][t])for(const y of squares){
+    if(b[y]||dead(t,y,s)||(t===P&&pawnFiles[col(y)]))continue;out.push(encode(t,y));
+   }
+   return out;
+  }
+  legalAfter(m){
+   const s=1-this.side;if(this.checked(s))return false;
+   // Pawn-drop mate is forbidden. A direct pawn check cannot be blocked by a drop.
+   if(from(m)===P&&to(m)+step[s][P][0]===this.k[this.side]){
+    for(const reply of this.generate(false,true)){const c=this.make(reply),ok=!this.checked(1-this.side);this.undo(reply,c);if(ok)return true;}
+    return false;
+   }
+   return true;
+  }
+  legalMoves(){
+   const result=[];for(const m of this.generate()){const c=this.make(m),ok=this.legalAfter(m);this.undo(m,c);if(ok)result.push(m);}
+   return result;
+  }
+  encodeUI(m){const f=from(m),t=to(m),dest={r:row(t),c:col(t)};return f<8?{drop:alphabet[f],...dest}:{fr:row(f),fc:col(f),...dest,prom:prom(m)};}
+ }
+ // Evaluate material, defended/attacked squares, piece activity and king safety.
+ // Attack arrays are reused because evaluation is synchronous.
+ const attacks=[new Uint8Array(N),new Uint8Array(N)],least=[new Int16Array(N),new Int16Array(N)];
+ function evalPosition(pos){
+  const b=pos.b,score=[0,0];let boardMaterial=0;for(let s=0;s<2;s++){attacks[s].fill(0);least[s].fill(32767);}
+  for(const x of squares){const p=b[x];if(!p)continue;const s=sideOf(p),t=Math.abs(p),adv=s?row(x):8-row(x),center=4-Math.abs(col(x)-4),v=val[t],sg=sign(s);let mobility=0,bonus=0;
+   const add=y=>{const q=b[y];if(!valid(q))return;attacks[s][y]++;const av=t===K?1600:v;if(av<least[s][y])least[s][y]=av;if(q*sg<=0)mobility++;};
+   for(const d of step[s][t])add(x+d);
+   for(const d of ray[s][t])for(let y=x+d;valid(b[y]);y+=d){add(y);if(b[y])break;}
+   if(t===P){bonus=adv*7+center*2;const rookFile=pos.b[square(s?1:7,col(x))]===sg*R;if(rookFile)bonus+=adv*8;if(b[x+(s?16:-16)]===0)bonus+=4;}
+   else if(t===L||t===NK||t===S)bonus=adv*(t===S?8:5)+center*4+mobility*3;
+   else if(t===G)bonus=mobility*4+center*2;
+   else if(t===B||t===R||t===14||t===15)bonus=mobility*6+center*2+adv*2;
+   else if(t!==K)bonus=mobility*4+adv*5;
+   if(t!==K){const ek=pos.k[1-s],d=Math.max(Math.abs(row(x)-row(ek)),Math.abs(col(x)-col(ek)));bonus+=Math.max(0,5-d)*(t===G||t===S||t>8?7:3);}
+   score[s]+=v+bonus;boardMaterial+=v;
+  }
+  for(let s=0;s<2;s++){
+   const enemy=1-s,k=pos.k[s],advance=s?row(k):8-row(k),edge=Math.abs(col(k)-4),a=attacks[s],e=attacks[enemy];let guards=0,danger=0,shield=0;
+   for(const d of directions){const y=k+d,q=b[y];if(!valid(q))continue;
+    if(q&&sideOf(q)===s){const t=Math.abs(q);guards+=t===G?44:t===S?37:t===P?19:12;}
+    if(a[y])guards+=Math.min(2,a[y])*5;
+    if(e[y])danger+=Math.min(3,e[y])*(a[y]?18:31);
+    if(!q&&d*(s?-1:1)<0&&Math.abs(d)>1)shield-=9;
+   }
+   // Favor a king guarded by golds/silvers and away from an exposed center.
+   const early=Math.min(1,boardMaterial/12000);
+   score[s]+=guards+shield-danger-advance*(22+early*38)-(edge<2?advance*early*28:0)+(edge>0&&advance<3?Math.min(2,edge)*16:0)-(e[k]?100:0);
+   if(advance<3&&pos.h[enemy][R]+pos.h[enemy][B])score[s]-=danger/2;
+   for(let t=1;t<=7;t++)score[s]+=pos.h[s][t]*(val[t]+(t===P?12:t===B||t===R?45:22));
+  }
+  for(const x of squares){const p=b[x];if(!p||Math.abs(p)===K)continue;const s=sideOf(p),t=Math.abs(p),v=val[t],en=1-s,a=attacks[s][x],e=attacks[en][x];
+   if(a>0)score[s]+=Math.min(2,a)*8;
+   if(e>0){if(!a)score[s]-=Math.min(115,Math.round(v*.15));else if(least[en][x]<v*.55)score[s]-=Math.min(65,Math.round((v-least[en][x])*.09));}
+  }
+  return Math.round(score[pos.side]-score[1-pos.side]+12);
+ }
+ function possibleCheck(pos,m){
+  const f=from(m),t=to(m),s=pos.side,kind=f<8?f:Math.abs(pos.b[f])+(prom(m)?8:0),k=pos.k[1-s];
+  for(const d of step[s][kind])if(t+d===k)return true;
+  for(const d of ray[s][kind])for(let x=t+d;valid(pos.b[x]);x+=d){if(x===k)return true;if(pos.b[x]&&x!==f)break;}
+  return false;
+ }
+ function createSearch(pos,opts){
+  const start=Date.now(),limit=Math.max(100,opts.timeMs||15000),deadline=start+limit,STOP={},targetDepth=opts.maxDepth||13;
+  let nodes=0,qnodes=0,maxPly=0;const size=1<<18,mask=size-1;
+  const keyA=new Int32Array(size),keyZ=new Int32Array(size),ttVal=new Int32Array(size),ttMove=new Uint32Array(size),ttDep=new Int8Array(size),ttFlag=new Uint8Array(size);
+  const killer=new Uint32Array(128),hist=[new Int32Array(65536),new Int32Array(65536)],pathA=new Int32Array(100),pathZ=new Int32Array(100);
+  const checkTime=()=>{if((nodes&255)===0&&(Date.now()>=deadline||opts.cancelled?.()))throw STOP;};
+  function repeat(ply){for(let i=ply-2;i>=0;i-=2)if(pathA[i]===pos.a&&pathZ[i]===pos.z)return true;return false;}
+  function order(m,preferred,ply){
+   if(m===preferred)return 100000000;const f=from(m),t=to(m),p=f<8?f:Math.abs(pos.b[f]),capt=Math.abs(pos.b[t]);let v=hist[pos.side][m&65535]||0;
+   if(capt)v+=100000+12*val[capt]-val[p]+(capt>8?val[base(capt)]:0);
+   if(prom(m))v+=50000+val[p+8]-val[p];
+   if(!capt&&!prom(m)&&killer[ply]===m)v+=35000;
+   if(possibleCheck(pos,m))v+=42000;
+   if(f<8){const k=pos.k[1-pos.side],dist=Math.max(Math.abs(row(t)-row(k)),Math.abs(col(t)-col(k)));v+=Math.max(0,4-dist)*20;}
+   return v;
+  }
+  const ordered=(moves,tt,ply)=>moves.map(m=>[m,order(m,tt,ply)]).sort((a,b)=>b[1]-a[1]).map(x=>x[0]);
+  function qsearch(alpha,beta,ply,left){
+   nodes++;qnodes++;maxPly=Math.max(maxPly,ply);checkTime();if(ply>=45)return evalPosition(pos);
+   if(repeat(ply))return 0;pathA[ply]=pos.a;pathZ[ply]=pos.z;
+   const check=pos.checked(),stand=evalPosition(pos);
+   if(!check){if(stand>=beta)return stand;if(stand>alpha)alpha=stand;if(left<=0)return stand;}
+   if(check&&left<=-2){
+    for(const m of pos.generate()){const cap=pos.make(m);const legal=pos.legalAfter(m);pos.undo(m,cap);if(legal)return stand-100;}
+    return -MAX+ply;
+   }
+   let best=check?-INF:stand,legal=0;
+   for(const m of ordered(pos.generate(!check),0,ply)){
+    const cap=pos.make(m);let v;
+    try{if(!pos.legalAfter(m))continue;legal++;v=-qsearch(-beta,-alpha,ply+1,left-1);}
+    finally{pos.undo(m,cap);}
+    if(v>best)best=v;if(v>alpha)alpha=v;if(alpha>=beta)break;
+   }
+   return check&&!legal?-MAX+ply:best;
+  }
+  const pack=(v,p)=>v>MAX-1000?v+p:v<-MAX+1000?v-p:v;
+  const unpack=(v,p)=>v>MAX-1000?v-p:v<-MAX+1000?v+p:v;
+  function search(depth,alpha,beta,ply,extensions=0){
+   if(depth<=0)return qsearch(alpha,beta,ply,3);
+   nodes++;maxPly=Math.max(maxPly,ply);checkTime();if(ply>=45)return evalPosition(pos);
+   if(repeat(ply))return 0;pathA[ply]=pos.a;pathZ[ply]=pos.z;
+   const check=pos.checked();if(check&&extensions<2){depth++;extensions++;}
+   const idx=pos.a&mask,hit=ttFlag[idx]&&keyA[idx]===pos.a&&keyZ[idx]===pos.z,preferred=hit?ttMove[idx]:0,oldAlpha=alpha;
+   if(hit&&ttDep[idx]>=depth){const v=unpack(ttVal[idx],ply),f=ttFlag[idx];if(f===1||f===2&&v>=beta||f===3&&v<=alpha)return v;}
+   let best=-INF,bestMove=0,legal=0;
+   for(const m of ordered(pos.generate(),preferred,ply)){
+    const quiet=pos.b[to(m)]===0&&!prom(m),s=pos.side,cap=pos.make(m);let v;
+    try{
+     if(!pos.legalAfter(m))continue;legal++;
+     const gives=pos.checked();
+     if(legal===1)v=-search(depth-1,-beta,-alpha,ply+1,extensions);
+     else{
+      const reduce=depth>=3&&legal>=5&&quiet&&!check&&!gives&&m!==preferred?Math.min(depth-2,depth>=6&&legal>=14?2:1):0;
+      v=-search(depth-1-reduce,-alpha-1,-alpha,ply+1,extensions);
+      if(reduce&&v>alpha)v=-search(depth-1,-alpha-1,-alpha,ply+1,extensions);
+      if(v>alpha&&v<beta)v=-search(depth-1,-beta,-alpha,ply+1,extensions);
+     }
+    }finally{pos.undo(m,cap);}
+    if(v>best){best=v;bestMove=m;}
+    if(v>alpha)alpha=v;
+    if(alpha>=beta){if(quiet){killer[ply]=m;const k=m&65535;hist[s][k]=Math.min(30000,hist[s][k]+depth*depth*18);}break;}
+   }
+   if(!legal)return -MAX+ply;
+   if(!hit||ttDep[idx]<=depth||best>oldAlpha&&best<beta){keyA[idx]=pos.a;keyZ[idx]=pos.z;ttDep[idx]=depth;ttMove[idx]=bestMove;ttVal[idx]=pack(best,ply);ttFlag[idx]=best>=beta?2:best<=oldAlpha?3:1;}
+   return best;
+  }
+  async function run(){
+   const root=pos.legalMoves();if(!root.length)return null;
+   const initial=ordered(root,0,0);let bestMove=initial[0],bestScore=-INF,completed=0,rootCount=root.length,previous=new Map();
+   pathA[0]=pos.a;pathZ[0]=pos.z;
+   // No root shortlist: iterative deepening checks every legal root candidate.
+   for(let depth=1;depth<=targetDepth;depth++){
+    if(Date.now()>=deadline||opts.cancelled?.())break;
+    const moves=root.slice().sort((a,b)=>a===bestMove?-1:b===bestMove?1:(previous.get(b)??order(b,0,0))-(previous.get(a)??order(a,0,0)));
+    let alpha=-INF,iterBest=bestMove,iterScore=-INF,temp=new Map(),done=0;
+    try{
+     for(const m of moves){
+      if(Date.now()>=deadline||opts.cancelled?.())throw STOP;
+      const cap=pos.make(m);let v;
+      try{
+       if(done===0)v=-search(depth-1,-INF,INF,1);
+       else{v=-search(depth-1,-alpha-1,-alpha,1);if(v>alpha)v=-search(depth-1,-INF,-alpha,1);}
+      }finally{pos.undo(m,cap);}
+      temp.set(m,v);if(v>iterScore){iterScore=v;iterBest=m;}alpha=Math.max(alpha,v);done++;
+      opts.progress?.({stage:'pro',depth,completed,done,total:rootCount,nodes,elapsed:Date.now()-start,timeMs:limit});
+      if(opts.yieldControl)await opts.yieldControl();
+     }
+    }catch(e){if(e!==STOP)throw e;if(!completed&&done){bestMove=iterBest;bestScore=iterScore;}break;}
+    bestMove=iterBest;bestScore=iterScore;previous=temp;completed=depth;
+    opts.progress?.({stage:'pro',depth,completed,done:rootCount,total:rootCount,nodes,elapsed:Date.now()-start,timeMs:limit});
+    if(Math.abs(bestScore)>MAX-1000||rootCount===1)break;
+   }
+   return {move:pos.encodeUI(bestMove),score:bestScore,depth:completed,maxPly,nodes,leaves:qnodes,candidates:rootCount,rank:1,bestScore,worstScore:null,elapsed:Date.now()-start,targetDepth,pro:true};
+  }
+  return {run};
+ }
+ async function choose(s,opts={}){return createSearch(new Position(s),opts).run();}
+ return {choose,Position,evaluate:evalPosition};
 })();
 
 </script>
@@ -392,7 +654,7 @@ function name(p){return p.prom?promoted[p.t]:p.t==='K'&&p.s===1?'王将':names[p
 function piece(p){const el=document.createElement('span');el.className='piece'+(p.s===1?' gote':'')+(p.prom?' promoted':'')+(p.prom&&p.t==='P'?' tokin':'');const txt=document.createElement('span');txt.className='piece-label';for(const ch of (p.prom&&p.t==='P'?'と':name(p))){const char=document.createElement('span');char.className='piece-char';char.textContent=ch;txt.append(char);}el.append(txt);return el;}
 let state=Shogi.start(),selected=null,choices=[],history=[],record=[],last=null,finished='',hint='';
 let mode='local',humanSide=0,preferredSide=0,finishReason='',activeScreen='title',thinking=false,aiWorker=null,aiURL=null,aiTimer=null,aiEpoch=0,aiSummary='',aiFailed=false;
-const aiNames={entry:'入門向けAI',beginner:'初級者向けAI',intermediate:'中級者向けAI'};
+const aiNames={entry:'入門向けAI',beginner:'初級者向けAI',intermediate:'中級者向けAI',advanced:'上級者向けAI',strongest:'最強AI'};
 const aiTurn=()=>mode!=='local'&&state.turn!==humanSide&&!finished;
 function stopAI(){
  aiEpoch++;thinking=false;
@@ -408,31 +670,31 @@ function updateAIInfo(){
 }
 function startAI(){
  if(activeScreen!=='game'||!aiTurn()||thinking||aiFailed)return;
- const epoch=++aiEpoch,position=state,level=mode;thinking=true;
- aiSummary=ShogiAI.config[level].depth+'手先までシミュレーション中…';render();
+ const epoch=++aiEpoch,position=state,level=mode,timeMs=level==='strongest'?(Number($('strongTime').value)||15000):level==='advanced'?6000:undefined;thinking=true;
+ aiSummary=(level==='strongest'||level==='advanced')?'強化エンジン：全合法手を探索中…':ShogiAI.config[level].depth+'手先までシミュレーション中…';render();
  const active=()=>epoch===aiEpoch&&state===position&&activeScreen==='game'&&aiTurn();
  const release=()=>{if(aiWorker){aiWorker.terminate();aiWorker=null;}if(aiURL){URL.revokeObjectURL(aiURL);aiURL=null;}};
- const progress=p=>{if(!active())return;aiSummary=p.depth+'手先を読み中：'+p.done+'/'+p.total+'候補（'+p.nodes.toLocaleString()+'局面）';updateAIInfo();};
+ const progress=p=>{if(!active())return;aiSummary=p.stage==='pro'?(p.completed+'手先まで完了｜'+p.depth+'手先を探索中・'+p.nodes.toLocaleString()+'局面'):(p.stage==='screen'?'候補の絞り込み：':p.stage==='deep'?'最強AIの深読み：':'')+p.depth+'手先・'+p.done+'/'+p.total+'候補（'+p.nodes.toLocaleString()+'局面）';updateAIInfo();};
  const done=result=>{
   if(!active())return;release();thinking=false;
   if(!result){aiFailed=true;aiSummary='AIの思考に失敗しました。再試行してください。';render();return;}
   const m=result.move,legal=Shogi.legal(state,m.drop?{drop:m.drop}:{r:m.fr,c:m.fc}).find(x=>x.r===m.r&&x.c===m.c&&x.drop===m.drop&&!!x.prom===!!m.prom);
   if(!legal){aiFailed=true;aiSummary='AIの手を確認できませんでした。再試行してください。';render();return;}
-  aiSummary=result.depth+'手先・'+result.candidates+'候補・'+result.nodes.toLocaleString()+'局面を比較';playMove(legal);
+  aiSummary=result.pro?((result.depth?result.depth+'手先まで完了':'時間内で最善候補を選択')+'・'+result.candidates+'合法手・'+result.nodes.toLocaleString()+'局面（'+(result.elapsed/1000).toFixed(1)+'秒）'):result.depth+'手先・'+(result.screened?result.screened+'候補から':'')+result.candidates+'候補・'+result.nodes.toLocaleString()+'局面を比較';playMove(legal);
  };
  let fallbackStarted=false;
  const fallback=()=>{
   if(!active()||fallbackStarted)return;fallbackStarted=true;release();
-  ShogiAI.choose(position,level,{progress,cancelled:()=>!active(),yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))}).then(done).catch(()=>done(null));
+  ShogiAI.choose(position,level,{timeMs,progress,cancelled:()=>!active(),yieldControl:()=>new Promise(resolve=>setTimeout(resolve,0))}).then(done).catch(()=>done(null));
  };
  aiTimer=setTimeout(()=>{
   aiTimer=null;if(!active())return;
   try{
-   const code=$('shogi-engine').textContent+'\n'+$('shogi-ai').textContent+'\nself.onmessage=async e=>{try{const result=await ShogiAI.choose(e.data.state,e.data.level,{progress:p=>self.postMessage({kind:"progress",value:p})});self.postMessage({kind:"done",value:result});}catch(err){self.postMessage({kind:"error"});}};';
+   const code=$('shogi-engine').textContent+'\n'+$('shogi-ai').textContent+'\n'+$('shogi-pro').textContent+'\nself.onmessage=async e=>{try{const result=await ShogiAI.choose(e.data.state,e.data.level,{timeMs:e.data.timeMs,progress:p=>self.postMessage({kind:"progress",value:p})});self.postMessage({kind:"done",value:result});}catch(err){self.postMessage({kind:"error"});}};';
    aiURL=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));aiWorker=new Worker(aiURL);
    aiWorker.onmessage=e=>{if(!active())return;if(e.data.kind==='progress')progress(e.data.value);else if(e.data.kind==='done')done(e.data.value);else fallback();};
    aiWorker.onerror=e=>{e.preventDefault();fallback();};
-   aiWorker.postMessage({state:position,level});
+   aiWorker.postMessage({state:position,level,timeMs});
   }catch(e){fallback();}
  },100);
 }
@@ -478,7 +740,7 @@ function render(){
  $('moveCount').textContent=history.length+'手';$('hint').textContent=finished?(mode!=='local'&&finishReason?'対局終了（'+finishReason+'）':'対局は終了しました。'):aiTurn()?(aiFailed?'AIの思考を再試行してください。':'AIの指し手を待ってください。'):hint||(checked?'王手を解消してください。':sideName(state.turn)+'の駒を選んでください。');
  $('undo').disabled=mode==='local'?!history.length:!history.some(h=>h.state.turn===humanSide);$('resign').disabled=!!finished;updateAIInfo();
 }
-$('chooseSente').onclick=()=>chooseSide(0);$('chooseGote').onclick=()=>chooseSide(1);chooseSide(0);$('play').onclick=()=>show('modes');$('modeBack').onclick=()=>show('title');$('localMatch').onclick=()=>beginMatch('local');$('entryMatch').onclick=()=>beginMatch('entry');$('beginnerMatch').onclick=()=>beginMatch('beginner');$('intermediateMatch').onclick=()=>beginMatch('intermediate');$('retryAI').onclick=()=>{aiFailed=false;startAI();};$('rules').onclick=()=>show('help');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('title'));
+$('chooseSente').onclick=()=>chooseSide(0);$('chooseGote').onclick=()=>chooseSide(1);chooseSide(0);$('play').onclick=()=>show('modes');$('modeBack').onclick=()=>show('title');$('localMatch').onclick=()=>beginMatch('local');$('entryMatch').onclick=()=>beginMatch('entry');$('beginnerMatch').onclick=()=>beginMatch('beginner');$('intermediateMatch').onclick=()=>beginMatch('intermediate');$('advancedMatch').onclick=()=>beginMatch('advanced');$('strongestMatch').onclick=()=>beginMatch('strongest');$('retryAI').onclick=()=>{aiFailed=false;startAI();};$('rules').onclick=()=>show('help');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('title'));
 $('showHelpInGame').onclick=()=>{show('help');document.querySelectorAll('.back').forEach(b=>{b.textContent='対局に戻る';b.onclick=()=>{show('game');document.querySelectorAll('.back').forEach(x=>{x.textContent='タイトルに戻る';x.onclick=()=>show('title');});};});};
 $('exit').onclick=()=>{if(history.length&&!finished)dialog('タイトルに戻りますか？','現在の対局は終了します。',[{text:'続ける'},{text:'戻る',primary:true,action:()=>show('title')}]);else show('title');};
 $('restart').onclick=()=>dialog('最初から始めますか？','今の対局をリセットします。',[{text:'キャンセル'},{text:'始める',primary:true,action:reset}]);
