@@ -195,6 +195,15 @@ html{color-scheme:dark}
  .pad-guide{margin:4px 0 0;padding:4px;font-size:10px;line-height:1.35}
 }
 
+
+/* Compact, non-interactive controller hint at the screen edge. */
+body.pad-active{padding-bottom:36px}
+#padGuide{
+ position:fixed;z-index:10;right:max(4px,env(safe-area-inset-right,0px));
+ bottom:max(4px,env(safe-area-inset-bottom,0px));max-width:min(94vw,360px);
+ margin:0;padding:3px 6px;font-size:10px;line-height:1.35;
+ pointer-events:none;opacity:.94;background:#19332c;color:#e5f7ef
+}
 </style></head>
 <body>
 <main>
@@ -208,7 +217,7 @@ html{color-scheme:dark}
   <div class="title-menu">
    <button class="primary" id="play">対局</button>
    <button id="rules">遊び方</button>
-   <a class="button link-button" href="https://shoodenn.github.io/gamemodenaaaaa/">しょーでんのブラウザゲーム一覧に戻る</a>
+   <a id="menuList" class="button link-button" href="https://shoodenn.github.io/gamemodenaaaaa/">しょーでんのブラウザゲーム一覧に戻る</a>
   </div>
  </div>
 </section>
@@ -241,7 +250,7 @@ html{color-scheme:dark}
  <div class="movement-grid" id="movement"></div>
  <div class="rule-pictures" id="rulePictures"></div>
  <h3>成駒について</h3><p>歩・香・桂・銀は成ると金と同じ動きになります。飛車は龍、角行は馬になり、元の動きに加えて周囲への移動ができます。</p>
- <h3>コントローラーで遊ぶ</h3><p>PS5のDualSenseなど、ブラウザが認識する対応コントローラーを接続します。ボタンを押すと青い枠が表示され、操作できます。</p><div class="controller-guide"><div><b>十字キー / 左スティック</b><span>カーソルを移動</span></div><div><b>×</b><span>決定・駒を選ぶ・指す</span></div><div><b>○</b><span>取消・戻る</span></div><div><b>L1</b><span>持ち駒を選択（対局中）</span></div><div><b>R1 / OPTIONS</b><span>対局操作を選択</span></div></div><p>思考時間の選択欄では×または左右で時間を変更できます。遊び方の画面では上下でスクロールし、○で戻ります。</p><h3>対局の終了</h3><p>詰みまたは投了で勝敗が決まります。同じ局面が4回現れる千日手では引き分けになります。ただし連続王手による千日手は王手を続けた側の負けです。持将棋の判定はこのバージョンでは自動化していません。</p>
+ <h3>コントローラーで遊ぶ</h3><p>PS5のDualSense・PS4のDUALSHOCK 4・Backboneなど、ブラウザが認識する対応コントローラーを接続します。ボタンを押すと青い枠が表示され、操作できます。</p><div class="controller-guide"><div><b>十字キー / 左スティック</b><span>カーソルを移動</span></div><div><b>× / A</b><span>決定・駒を選ぶ・指す</span></div><div><b>○ / B</b><span>取消・戻る</span></div><div><b>L1 / LB</b><span>持ち駒を選択（対局中）</span></div><div><b>R1 / RB / OPTIONS / Menu</b><span>対局操作を選択</span></div></div><p>思考時間の選択欄では×または左右で時間を変更できます。遊び方の画面では上下でスクロールし、○で戻ります。</p><h3>対局の終了</h3><p>詰みまたは投了で勝敗が決まります。同じ局面が4回現れる千日手では引き分けになります。ただし連続王手による千日手は王手を続けた側の負けです。持将棋の判定はこのバージョンでは自動化していません。</p>
  <button class="back primary">タイトルに戻る</button>
  </article>
 </section>
@@ -258,12 +267,13 @@ html{color-scheme:dark}
   <h3 class="desktop-only">対局操作</h3>
   <div id="aiInfo" class="ai-info" hidden><strong id="aiName"></strong><small id="aiProgress" aria-live="polite"></small><button id="retryAI" class="small" hidden>AIの思考を再試行</button></div>
   <p class="hint" id="hint" aria-live="polite">先手の駒を選んでください。</p>
-  <div class="game-actions"><button id="undo">待った</button><button id="resign">投了</button></div><p id="padGuide" class="pad-guide" hidden></p>
+  <div class="game-actions"><button id="undo">待った</button><button id="resign">投了</button></div>
   <div class="desktop-only play-guide"><h4>指し方</h4><p>自分の駒を選び、緑色で示されたマスを選択します。</p><p>持ち駒は駒台から選んで空いているマスに打てます。</p><button id="showHelpInGame">遊び方を見る</button></div>
   </aside>
  </div>
 </section>
 </main>
+<p id="padGuide" class="pad-guide" hidden></p>
 <dialog id="modal"><form method="dialog"><h3 id="modalTitle"></h3><p id="modalText"></p><div class="modal-options" id="options"></div></form></dialog>
 <script id="shogi-engine">
 const Shogi = (() => {
@@ -723,6 +733,35 @@ const ShogiPro=(()=>{
 </script>
 <script id="shogi-ui">
 const $=id=>document.getElementById(id);
+
+// Keep the launcher alive when opened inside its game frame.
+function returnToShodenHome(url){
+  if(window.parent!==window){
+    try{
+      const host=window.parent;
+      const slot=host.document.getElementById('game-frame-slot');
+      if(host.document.getElementById('game-session')&&slot&&slot.contains(window.frameElement)){
+        host.postMessage({type:'shooden:return-home'},host.location.origin);
+        return;
+      }
+    }catch(e){}
+  }
+  window.location.assign(url);
+}
+function getShodenGamepad(preferredIndex){
+  try{
+    const get=navigator.getGamepads||navigator.webkitGetGamepads;
+    const pads=Array.from(get?get.call(navigator):[]).filter(p=>p&&p.connected!==false);
+    return pads.find(p=>p.index===preferredIndex)||pads.find(p=>p.mapping==='standard')||
+      pads.find(p=>/dualsense|dualshock|wireless controller|playstation|sony|backbone/i.test(p.id||''))||pads[0]||null;
+  }catch(e){return null;}
+}
+function shodenPressed(p,i){const b=p?.buttons?.[i];return !!(b&&(b.pressed||b.value>.5));}
+
+$('menuList').addEventListener('click',e=>{
+  if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();returnToShodenHome(e.currentTarget.href);}
+});
+
 const names={K:'玉将',R:'飛車',B:'角行',G:'金将',S:'銀将',N:'桂馬',L:'香車',P:'歩兵'};
 const promoted={R:'龍王',B:'龍馬',S:'成銀',N:'成桂',L:'成香',P:'と金'};
 const sideName=s=>s===0?'先手':'後手';
@@ -899,8 +938,8 @@ function padHandItems(){return [...$('pieces'+state.turn).querySelectorAll('butt
 function padControls(){return ['exit','restart','undo','resign','retryAI','showHelpInGame'].map(id=>$(id)).filter(padVisible);}
 function padGuide(){
  const g=$('padGuide');if(!g)return;
- g.hidden=!padActive;
- if(padActive)g.textContent=padZone==='hand'?'L1 駒台 ｜ × 打つ駒を選ぶ ｜ ○ 戻る':padZone==='controls'?'R1 操作 ｜ × 決定 ｜ ○ 盤面へ':'十字キー / スティック 移動 ｜ × 決定 ｜ ○ 取消 ｜ L1 持ち駒 ｜ R1 操作';
+ g.hidden=!padActive;document.body.classList.toggle('pad-active',padActive);
+ if(padActive)g.textContent=activeScreen==='help'?'上下 スクロール ｜ ○/B 戻る':activeScreen!=='game'||$('modal').open?'十字キー/L 選択 ｜ ×/A 決定 ｜ ○/B 戻る':padZone==='hand'?'L1/LB 駒台 ｜ ×/A 選ぶ ｜ ○/B 戻る':padZone==='controls'?'R1/RB 操作 ｜ ×/A 決定 ｜ ○/B 盤面へ':'十字キー/L 移動 ｜ ×/A 決定 ｜ ○/B 取消 ｜ L1/LB 持駒 ｜ R1/RB 操作';
 }
 function drawPad(scroll=false){
  if(!padActive){if(padMarked)padMark(null);padGuide();return;}
@@ -983,14 +1022,13 @@ function padAction(action){
 }
 let padId=null,padPrevious={},padDirection='',padNextRepeat=0;
 function padPoll(now){
- let gp=null;
- try{const all=Array.from(navigator.getGamepads()).filter(g=>g&&g.connected);gp=all.find(g=>g.index===padId)||all.find(g=>g.mapping==='standard')||all[0];}catch(e){}
+ const gp=getShodenGamepad(padId);
  if(!gp){
   if(padActive){padActive=false;padId=null;padPrevious={};padDirection='';drawPad();}
   requestAnimationFrame(padPoll);return;
  }
- if(!padActive||padId!==gp.index){padActive=true;padId=gp.index;padPrevious={};padDirection='';padScreenChanged();}
- const pressed=i=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5));
+ const pressed=i=>shodenPressed(gp,i);
+ if(!padActive||padId!==gp.index){padActive=true;padId=gp.index;padPrevious=Object.fromEntries([0,1,4,5,9].map(i=>[i,pressed(i)]));padDirection='';padScreenChanged();}
  const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
  let direction=pressed(12)?'up':pressed(13)?'down':pressed(14)?'left':pressed(15)?'right':'';
  if(!direction&&Math.max(Math.abs(ax),Math.abs(ay))>.55)direction=Math.abs(ax)>Math.abs(ay)?(ax>0?'right':'left'):(ay>0?'down':'up');
@@ -1001,7 +1039,7 @@ function padPoll(now){
  }
  requestAnimationFrame(padPoll);
 }
-if(typeof navigator!=='undefined'&&typeof navigator.getGamepads==='function'&&typeof requestAnimationFrame==='function')requestAnimationFrame(padPoll);
+if(typeof navigator!=='undefined'&&(typeof navigator.getGamepads==='function'||typeof navigator.webkitGetGamepads==='function')&&typeof requestAnimationFrame==='function')requestAnimationFrame(padPoll);
 
 reset();
 
