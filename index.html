@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1328">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="しょーでんゲームズ">
 <title>しょーでんゲームズ</title>
 <meta name="description" content="しょーでんゲームズ。SNSとブラウザゲームをまとめたゲームハブ。">
 <style>
@@ -158,6 +162,22 @@ main{flex:1 0 auto;min-width:0}
  .shell.gamepad-mode .rail{gap:12px}
  .shell.gamepad-mode .detail{flex:1 0 auto}
  .shell.gamepad-mode .preview{width:clamp(64px,13vw,115px)}
+}
+/* iPhoneの長押し選択・リンクプレビュー・ドラッグを抑止。横スワイプは維持。 */
+html,body,#viewport,#viewport *{
+ -webkit-touch-callout:none;
+ -webkit-user-select:none;user-select:none;
+ -webkit-user-drag:none;
+ -webkit-tap-highlight-color:transparent;
+}
+.touch-controls,.touch-controls *,.touch-button{touch-action:none}
+.rail,.rail .tile,.rail .tile *{touch-action:pan-x}
+.open,.fullscreen{touch-action:manipulation}
+.notice{white-space:pre-line;line-height:1.65;pointer-events:none}
+@media (pointer:coarse),(any-pointer:coarse){
+ .shell{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
+ .shell.gamepad-mode{padding-bottom:env(safe-area-inset-bottom)}
+ .topbar{padding-top:max(10px,env(safe-area-inset-top))}
 }
 </style>
 </head>
@@ -347,20 +367,31 @@ function effect(kind){
 }
 const soundTest=$('sound-test');
 soundTest.addEventListener('click',()=>{unlockAudio();effect('move');});
-function showNotice(message){
+function showNotice(message,duration=3500){
  const n=$('notice');n.textContent=message;n.hidden=false;clearTimeout(noticeTimer);
- noticeTimer=setTimeout(()=>{n.hidden=true;},3500);
+ noticeTimer=setTimeout(()=>{n.hidden=true;},duration);
 }
 function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function isStandalone(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}
+function isAppleMobile(){return /iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(/Macintosh/i.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);}
 function syncFullscreen(){
- const active=isFullscreen();
+ const native=isFullscreen(),standalone=isStandalone(),active=native||standalone;
  fullscreen.setAttribute('aria-pressed',String(active));
- fullscreen.setAttribute('aria-label',active?'全画面を解除':'全画面にする');
- $('fullscreen-label').textContent=active?'解除':'全画面';
+ fullscreen.setAttribute('aria-label',native?'全画面を解除':standalone?'アプリ表示中':'全画面にする');
+ $('fullscreen-label').textContent=native?'解除':standalone?'全画面中':'全画面';
  $('fullscreen-mark').textContent=active?'▣':'⛶';
+}
+function showFullscreenHelp(){
+ if(isAppleMobile()){
+  showNotice('iPhone・iPadでアプリのように表示するには：\nSafariで共有 → ホーム画面に追加 →「Webアプリとして開く」をオン → 追加。ホーム画面のアイコンから起動してください。',14000);
+ }else showNotice('このブラウザは全画面表示に対応していないか、制限されています。全画面ボタンを直接タップしてください。',6000);
 }
 async function toggleFullscreen(){
  const root=document.documentElement;
+ if(isStandalone()&&!isFullscreen()){
+  showNotice('ホーム画面からアプリとして表示中です。通常表示に戻るにはSafariからサイトを開いてください。',6500);
+  return;
+ }
  try{
   if(isFullscreen()){
    const exit=document.exitFullscreen||document.webkitExitFullscreen;
@@ -370,7 +401,7 @@ async function toggleFullscreen(){
    if(!request)throw Error('unsupported');await request.call(root);
   }
   syncFullscreen();
- }catch{showNotice('このブラウザでは全画面にできない場合があります。画面の全画面ボタンを直接タップしてください。');}
+ }catch{showFullscreenHelp();}
 }
 document.addEventListener('fullscreenchange',syncFullscreen);
 document.addEventListener('webkitfullscreenchange',syncFullscreen);
@@ -441,6 +472,53 @@ document.addEventListener('keydown',e=>{
  if(e.repeat&&(action==='confirm'||action==='back'))return;
  input(action);
 });
+// タッチの長押し・スワイプと通常タップを区別し、誤起動を防止する。
+// 通常クリック・キーボード・ゲームパッドの操作は従来通り。
+let touchGesture=null,blockedTouchClick=null;
+function beginTouch(e){
+ const target=e.target.closest?.('#viewport button,#viewport a');
+ if(touchGesture&&e.touches.length>1){touchGesture.moved=true;return;}
+ blockedTouchClick=null;
+ if(!target||e.touches.length!==1){touchGesture=null;return;}
+ const t=e.touches[0];
+ touchGesture={target,x:t.clientX,y:t.clientY,started:Date.now(),moved:false};
+}
+function moveTouch(e){
+ if(!touchGesture)return;
+ if(e.touches.length!==1){touchGesture.moved=true;return;}
+ const t=e.touches[0];
+ if(Math.hypot(t.clientX-touchGesture.x,t.clientY-touchGesture.y)>12)touchGesture.moved=true;
+}
+function endTouch(e){
+ const g=touchGesture;touchGesture=null;if(!g)return;
+ const t=e.changedTouches?.[0];
+ const moved=g.moved||!!(t&&Math.hypot(t.clientX-g.x,t.clientY-g.y)>12);
+ const blocked=e.type==='touchcancel'||moved||Date.now()-g.started>=550;
+ if(blocked){
+  blockedTouchClick={target:g.target,until:Date.now()+900};
+  if(e.cancelable)e.preventDefault();
+  window.getSelection?.()?.removeAllRanges();
+ }
+}
+function blockGestureClick(e){
+ const b=blockedTouchClick;if(!b)return;
+ if(Date.now()>b.until){blockedTouchClick=null;return;}
+ const target=e.target.closest?.('#viewport button,#viewport a');
+ if(target===b.target&&(e.detail!==0||e.sourceCapabilities?.firesTouchEvents||e.pointerType==='touch')){e.preventDefault();e.stopImmediatePropagation();blockedTouchClick=null;}
+}
+document.addEventListener('touchstart',beginTouch,{capture:true,passive:true});
+document.addEventListener('touchmove',moveTouch,{capture:true,passive:true});
+document.addEventListener('touchend',endTouch,{capture:true,passive:false});
+document.addEventListener('touchcancel',endTouch,{capture:true,passive:false});
+document.addEventListener('click',blockGestureClick,{capture:true});
+for(const event of ['contextmenu','selectstart','dragstart']){
+ document.addEventListener(event,e=>{
+  if(e.target.closest?.('#viewport')){
+   e.preventDefault();
+   if(event==='contextmenu'&&touchGesture)touchGesture.moved=true;
+  }
+ },{capture:true});
+}
 document.querySelectorAll('.touch-button').forEach(btn=>{
  btn.addEventListener('click',()=>input(btn.dataset.action,false));
 });
@@ -498,7 +576,7 @@ function poll(t){
  else if(direction&&t>=nextRepeat){nextRepeat=t+125;input(direction);}
  requestAnimationFrame(poll);
 }
-window.addEventListener('pageshow',()=>{launching=false;let n=0;try{n=Number(sessionStorage.getItem('shooden-selected')||0);}catch{}zone='rail';select(Number.isFinite(n)?n:0,{instant:true});});
+window.addEventListener('pageshow',()=>{launching=false;let n=0;try{n=Number(sessionStorage.getItem('shooden-selected')||0);}catch{}zone='rail';select(Number.isFinite(n)?n:0,{instant:true});syncFullscreen();});
 select(0,{scroll:false});syncFullscreen();fitViewport();requestAnimationFrame(poll);
 </script>
 </body>
