@@ -29,7 +29,7 @@ h1{font-size:clamp(20px,2.8vw,30px);margin:0;letter-spacing:.025em;font-weight:8
 .fullscreen[data-focused=true],.fullscreen:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
 .fullscreen:hover{background:#a5c9ff35}
 .sound-test{min-width:44px;padding:4px 6px}.sound-test .fullscreen-mark{font-size:18px}
-.notice{position:fixed;bottom:max(22px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);max-width:90vw;width:max-content;z-index:10;background:#243958;color:#fff;border:1px solid #9ebfe066;border-radius:12px;padding:10px 16px;font-size:13px;box-shadow:0 6px 25px #0007}
+.notice{position:fixed;bottom:max(22px,calc(12px + env(safe-area-inset-bottom,0px)));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));margin-inline:auto;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));width:max-content;z-index:10;background:#243958;color:#fff;border:1px solid #9ebfe066;border-radius:12px;padding:10px 16px;font-size:13px;box-shadow:0 6px 25px #0007}
 .notice[hidden]{display:none}
 .status{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:12px;white-space:nowrap}
 #clock{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
@@ -60,10 +60,10 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:cent
 .open[data-focused=true],.open:focus-visible{outline:3px solid #7be4ff;outline-offset:4px}
 .open:hover{background:#fff}
 .preview{width:clamp(100px,21vw,248px);aspect-ratio:1;flex-shrink:0;object-fit:contain;border-radius:18px;box-shadow:0 16px 40px #0005;border:1px solid #ffffff25;background:#101a2b}
-.footer{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px var(--pad);padding-bottom:max(16px,env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px var(--pad);padding-bottom:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
 .hints{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 kbd{font:inherit;font-weight:700;color:#e3f1ff;background:#a5c9ff17;border:1px solid #9ebfe044;border-radius:5px;padding:3px 6px}
-.touch-controls{display:none;padding:12px var(--pad) max(14px,env(safe-area-inset-bottom));background:#0a1126;border-top:1px solid #a5c2eb30;align-items:center;justify-content:space-between;gap:16px}
+.touch-controls{display:none;padding:12px var(--pad) 14px;background:#0a1126;border-top:1px solid #a5c2eb30;align-items:center;justify-content:space-between;gap:16px}
 .dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:146px;height:146px;flex-shrink:0;gap:3px}
 .touch-button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;background:#20334f;border:1px solid #526d93;border-radius:11px;color:#e5efff;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-size:21px;font-weight:700;box-shadow:0 4px 0 #080f1e}
 .touch-button:active,.touch-button.pressed{transform:translateY(3px);background:#426482;box-shadow:none}
@@ -75,7 +75,7 @@ kbd{font:inherit;font-weight:700;color:#e3f1ff;background:#a5c9ff17;border:1px s
 @media (pointer:coarse),(any-pointer:coarse),(max-width:700px){
  .touch-controls{display:flex}
  .footer{display:none}
- .topbar{padding-top:max(16px,env(safe-area-inset-top));padding-bottom:13px}
+ .topbar{padding-top:16px;padding-bottom:13px}
  .status{gap:8px}.pad-status{font-size:10px}
  main{justify-content:flex-start}
 }
@@ -93,7 +93,7 @@ kbd{font:inherit;font-weight:700;color:#e3f1ff;background:#a5c9ff17;border:1px s
  #selected-title{font-size:clamp(21px,6.2vw,30px);margin-bottom:9px}
  #selected-description{font-size:12px;margin-bottom:15px}
  .open{font-size:13px;padding:9px 14px;min-height:42px}
- .touch-controls{min-height:200px;padding-top:15px;padding-bottom:max(20px,env(safe-area-inset-bottom))}
+ .touch-controls{min-height:200px;padding-top:15px;padding-bottom:20px}
 }
 @media (max-height:550px) and (orientation:landscape){
  :root{--pad:22px}
@@ -109,7 +109,12 @@ kbd{font:inherit;font-weight:700;color:#e3f1ff;background:#a5c9ff17;border:1px s
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
 /* ブラウザの通常表示でも縦スクロール不要。小さい表示領域は自動フィット。 */
 html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
-#viewport{position:fixed;inset:0;overflow:hidden;isolation:isolate;}
+#viewport{position:fixed;inset:0;overflow:hidden;isolation:isolate;
+ /* セーフエリアは縮小する対象の外側に確保し、物理的な余白を維持。 */
+ padding:0;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+ background:#0b1328;
+}
 .shell{width:100%;min-height:100%;transform-origin:top left;overflow:hidden}
 .topbar,.rail,.section-heading,.footer,.touch-controls{flex-shrink:0}
 main{flex:1 0 auto;min-width:0}
@@ -119,7 +124,7 @@ main{flex:1 0 auto;min-width:0}
 .rail{min-width:0}
 @media (max-width:700px) and (orientation:portrait){
  .detail{flex:1 0 auto;min-height:0;padding:clamp(13px,3.6vw,20px)}
- .touch-controls{min-height:0;padding-top:clamp(9px,2vh,15px);padding-bottom:max(12px,env(safe-area-inset-bottom))}
+ .touch-controls{min-height:0;padding-top:clamp(9px,2vh,15px);padding-bottom:12px}
  .dpad{width:clamp(112px,33vw,146px);height:clamp(112px,33vw,146px)}
  .action-buttons .touch-button{width:clamp(52px,16vw,73px);height:clamp(52px,16vw,73px)}
  .tile{flex-basis:clamp(77px,24vw,105px)}
@@ -172,11 +177,7 @@ html,body,#viewport,#viewport *{
 .rail,.rail .tile,.rail .tile *{touch-action:pan-x}
 .open,.fullscreen{touch-action:manipulation}
 .notice{white-space:pre-line;line-height:1.65;pointer-events:none}
-@media (pointer:coarse),(any-pointer:coarse){
- .shell{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
- .shell.gamepad-mode{padding-bottom:env(safe-area-inset-bottom)}
- .topbar{padding-top:max(10px,env(safe-area-inset-top))}
-}
+/* Safe areaは外側のviewportで一括確保。内側で二重に余白を取らない。 */
 /* iOSのブラウザUIは、実際のドキュメントスクロールに反応して縮む。
    ゲーム画面はstickyのまま表示領域に固定し、縦スワイプ用の余裕だけを追加。 */
 html.ios-toolbar-mode{
@@ -275,10 +276,17 @@ let fitScale=1,fitQueued=false;
 function fitViewport(){
  if(!viewport||!shell)return;
  const vv=window.visualViewport;
- const width=Math.floor(document.documentElement.clientWidth||window.innerWidth||1);
- const height=Math.floor(vv&&(!vv.scale||Math.abs(vv.scale-1)<.01)?vv.height:(window.innerHeight||document.documentElement.clientHeight||1));
- if(width<1||height<1)return;
- viewport.style.width=width+'px';viewport.style.height=height+'px';
+ const fullWidth=Math.floor(document.documentElement.clientWidth||window.innerWidth||1);
+ const fullHeight=Math.floor(vv&&(!vv.scale||Math.abs(vv.scale-1)<.01)?vv.height:(window.innerHeight||document.documentElement.clientHeight||1));
+ if(fullWidth<1||fullHeight<1)return;
+ viewport.style.width=fullWidth+'px';viewport.style.height=fullHeight+'px';
+ // ノッチ、Dynamic Island、角丸、ホームインジケーターを避けるため、
+ // ブラウザが返す四辺のセーフエリアを引いた領域だけで拡大縮小する。
+ const computed=window.getComputedStyle?.(viewport);
+ const px=value=>Math.max(0,Math.ceil(parseFloat(value)||0));
+ const safe={top:px(computed?.paddingTop),right:px(computed?.paddingRight),bottom:px(computed?.paddingBottom),left:px(computed?.paddingLeft)};
+ const width=Math.max(1,fullWidth-safe.left-safe.right);
+ const height=Math.max(1,fullHeight-safe.top-safe.bottom);
  let scale=1;
  for(let i=0;i<12;i++){
   shell.style.width=(width/scale)+'px';
@@ -309,7 +317,11 @@ function revealSelected(smooth=true,force=false){
  }
 }
 window.addEventListener('resize',scheduleFit);
-window.addEventListener('orientationchange',scheduleFit);
+window.addEventListener('orientationchange',()=>{
+ scheduleFit();
+ // 回転直後のiOSではセーフエリア値が後から更新されることがある。
+ setTimeout(scheduleFit,120);setTimeout(scheduleFit,350);
+});
 window.visualViewport?.addEventListener('resize',scheduleFit);
 document.addEventListener('fullscreenchange',scheduleFit);
 document.addEventListener('webkitfullscreenchange',scheduleFit);
