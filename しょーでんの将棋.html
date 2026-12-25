@@ -141,6 +141,60 @@ html{color-scheme:dark}
 .side-choice{margin:0 0 14px;padding:12px;background:#203b31;border:1px solid #6e826c;border-radius:8px}.side-choice-label{display:block;font-size:14px;font-weight:700;margin-bottom:8px;color:#ede5d2}.side-choice-buttons{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.side-choice-buttons button{display:flex;flex-direction:column;gap:4px;min-height:65px;padding:10px 8px;font-size:17px;border:1px solid #84917e;background:#223b30}.side-choice-buttons small{font-size:12px;font-weight:normal}.side-choice-buttons button.chosen{background:#e4bd75;color:#292014;border-color:#f6d699;box-shadow:0 0 0 1px #e4bd75}.side-choice-buttons button.chosen:hover{background:#f1ce89}
 .board .cell.last{background:#df8128;box-shadow:inset 0 0 0 2px #b75b14}.board .cell.last.checked{outline:2px solid #a7201e;outline-offset:-3px}.board .cell.last.selected{box-shadow:inset 0 0 0 3px #546e32}
 .strong-time{margin-top:15px;padding:13px;background:#203b31;border:1px solid #6e826c;border-radius:8px;display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}.strong-time label{font-weight:700;font-size:14px}.strong-time select{font:inherit;font-size:14px;color:#f4ead4;background:#253e35;border:1px solid #839784;border-radius:6px;padding:8px;max-width:190px}.strong-time small{grid-column:1/-1;font-size:13px;color:#d8decb;line-height:1.4}@media(max-width:360px){.strong-time{grid-template-columns:1fr}.strong-time select{max-width:none}}
+
+/* Controller focus is distinct from move highlights, including orange last moves. */
+.pad-focus{outline:3px solid #76e9ff!important;outline-offset:2px!important}
+.board .cell.pad-cursor{outline:3px solid #76e9ff!important;outline-offset:-3px!important;z-index:4}
+.pad-guide{font-size:12px;line-height:1.5;color:#c6edf0;margin:9px 0 0;padding:7px 9px;border:1px solid #609d9f80;border-radius:5px;background:#19332c}
+.pad-guide[hidden]{display:none}
+.controller-guide{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:8px;margin:12px 0}
+.controller-guide div{display:flex;flex-direction:column;gap:3px;background:#fff8e9;padding:10px;border:1px solid #d6c29b;border-radius:6px}
+.controller-guide b{color:#315344;font-size:14px}.controller-guide span{font-size:13px}
+@media(orientation:landscape) and (max-height:600px) and (min-width:480px){
+ .title-screen{padding:8px 22px;min-height:100dvh}
+ .title-inner{width:min(100%,850px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:auto auto;column-gap:24px;align-items:center}
+ .title-screen h1{grid-column:1;grid-row:1;font-size:clamp(16px,5.5dvh,28px);margin:0}
+ .title-screen h1 span{font-size:clamp(42px,15dvh,82px);margin-top:2px}
+ .hero-art{grid-column:1;grid-row:2;height:clamp(95px,40dvh,180px);margin:0}
+ .hero-piece{width:clamp(72px,27dvh,140px);height:clamp(90px,33dvh,171px);font-size:clamp(28px,10dvh,50px)}
+ .title-menu{grid-column:2;grid-row:1/span 2;gap:9px}
+ .title-menu button,.title-menu a{min-height:42px;font-size:14px;padding:8px 10px}
+ .title-menu .primary{font-size:23px;min-height:48px}
+ .page-head{padding:7px 12px;max-width:100%}.mode-wrap{max-width:900px;padding:4px 0 18px}.mode-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.mode-card,.mode-card:nth-child(-n+2){min-height:112px;padding:10px}.mode-card strong{font-size:16px}.mode-card small{font-size:12px}.mode-start{padding-top:4px}
+ .local-match{min-height:48px;padding:10px 13px}.local-match strong{font-size:18px}.ai-heading{margin-top:12px;margin-bottom:6px}.side-choice{padding:7px;margin-bottom:9px}.side-choice-buttons button{min-height:42px;padding:4px;gap:0}.side-choice-label{margin-bottom:4px}
+ .game-screen{padding-bottom:4px}
+ .game-head{max-width:none;min-height:37px;padding:3px 8px;gap:6px}
+ .game-head h2{font-size:clamp(13px,4dvh,19px)}
+ .game-head .small{font-size:12px;min-height:29px;padding:4px 8px}
+ .game-wrap{max-width:none;width:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(116px,19vw,180px);grid-template-rows:auto minmax(0,1fr);grid-template-areas:'table status' 'table panel';gap:5px 7px;align-items:start;padding:0 6px 5px}
+ .game-table{grid-area:table;display:grid;grid-template-columns:minmax(50px,1fr) minmax(0,min(calc(100dvh - 46px),calc(100vw - 245px))) minmax(50px,1fr);gap:4px;align-items:start;width:100%;justify-self:stretch;margin:0}
+ .game-table #hand1{grid-column:1;grid-row:1}
+ .game-table .board-frame{grid-column:2;grid-row:1;min-width:0;margin:0;padding:3px 3px 5px 5px;grid-template-columns:minmax(0,1fr) 11px;grid-template-rows:11px auto;gap:1px}
+ .game-table #hand0{grid-column:3;grid-row:1}
+ .files,.ranks{font-size:9px}
+ .hand-zone{flex-direction:column;align-items:stretch;gap:4px;padding:5px;min-width:0;min-height:0;max-height:calc(100dvh - 49px);overflow-y:auto}
+ .hand-label{gap:1px;font-size:clamp(11px,2vw,15px);line-height:1.4}
+ .hand-label small{font-size:11px}
+ .hand-pieces{min-height:25px;gap:2px;align-content:flex-start}
+ .hand-piece{min-height:31px;padding:1px 2px;min-width:0}
+ .hand-piece .piece{width:21px;height:29px;font-size:12px}
+ .hand-piece .count{font-size:10px;white-space:nowrap;padding-bottom:1px}
+ .hand-pieces .empty{font-size:11px}
+ .cell .piece{font-size:clamp(10px,4.2cqi,25px)}
+ .status{grid-area:status;margin:0;min-height:31px;padding:5px 7px;border-radius:5px;gap:3px}
+ .status strong{font-size:clamp(12px,2.2vw,16px);line-height:1.3}
+ .status span{font-size:10px;white-space:nowrap}
+ .game-panel{grid-area:panel;padding:4px;min-width:0;border:0;background:transparent;border-radius:0;max-height:calc(100dvh - 78px);overflow:auto}
+ .desktop-only{display:none!important}
+ .game-panel .hint{margin:3px 0 5px;text-align:left;font-size:11px;line-height:1.4;min-height:0}
+ .game-actions{grid-template-columns:1fr;gap:4px}
+ .game-actions button{font-size:13px;min-height:31px;padding:5px}
+ .ai-info{padding:5px;margin-bottom:4px;gap:2px}
+ .ai-info strong{font-size:12px;line-height:1.3}
+ .ai-info small{font-size:10px;line-height:1.3;overflow-wrap:anywhere}
+ .pad-guide{margin:4px 0 0;padding:4px;font-size:10px;line-height:1.35}
+}
+
 </style></head>
 <body>
 <main>
@@ -187,7 +241,7 @@ html{color-scheme:dark}
  <div class="movement-grid" id="movement"></div>
  <div class="rule-pictures" id="rulePictures"></div>
  <h3>成駒について</h3><p>歩・香・桂・銀は成ると金と同じ動きになります。飛車は龍、角行は馬になり、元の動きに加えて周囲への移動ができます。</p>
- <h3>対局の終了</h3><p>詰みまたは投了で勝敗が決まります。同じ局面が4回現れる千日手では引き分けになります。ただし連続王手による千日手は王手を続けた側の負けです。持将棋の判定はこのバージョンでは自動化していません。</p>
+ <h3>コントローラーで遊ぶ</h3><p>PS5のDualSenseなど、ブラウザが認識する対応コントローラーを接続します。ボタンを押すと青い枠が表示され、操作できます。</p><div class="controller-guide"><div><b>十字キー / 左スティック</b><span>カーソルを移動</span></div><div><b>×</b><span>決定・駒を選ぶ・指す</span></div><div><b>○</b><span>取消・戻る</span></div><div><b>L1</b><span>持ち駒を選択（対局中）</span></div><div><b>R1 / OPTIONS</b><span>対局操作を選択</span></div></div><p>思考時間の選択欄では×または左右で時間を変更できます。遊び方の画面では上下でスクロールし、○で戻ります。</p><h3>対局の終了</h3><p>詰みまたは投了で勝敗が決まります。同じ局面が4回現れる千日手では引き分けになります。ただし連続王手による千日手は王手を続けた側の負けです。持将棋の判定はこのバージョンでは自動化していません。</p>
  <button class="back primary">タイトルに戻る</button>
  </article>
 </section>
@@ -204,7 +258,7 @@ html{color-scheme:dark}
   <h3 class="desktop-only">対局操作</h3>
   <div id="aiInfo" class="ai-info" hidden><strong id="aiName"></strong><small id="aiProgress" aria-live="polite"></small><button id="retryAI" class="small" hidden>AIの思考を再試行</button></div>
   <p class="hint" id="hint" aria-live="polite">先手の駒を選んでください。</p>
-  <div class="game-actions"><button id="undo">待った</button><button id="resign">投了</button></div>
+  <div class="game-actions"><button id="undo">待った</button><button id="resign">投了</button></div><p id="padGuide" class="pad-guide" hidden></p>
   <div class="desktop-only play-guide"><h4>指し方</h4><p>自分の駒を選び、緑色で示されたマスを選択します。</p><p>持ち駒は駒台から選んで空いているマスに打てます。</p><button id="showHelpInGame">遊び方を見る</button></div>
   </aside>
  </div>
@@ -725,9 +779,9 @@ function beginMatch(which){mode=which;humanSide=which==='local'?0:preferredSide;
 function setWinner(winner,reason){finishReason=reason;finished=mode==='local'?sideName(winner)+'の勝ち（'+reason+'）':winner===humanSide?'あなたの勝ち':'AIの勝ち';}
 function showOutcome(){if(mode==='local'||!finishReason){dialog('対局終了',finished,[{text:'閉じる'},{text:'もう一局',primary:true,action:reset}]);return;}dialog(finished,'対局終了（'+finishReason+'）',[{text:'閉じる'},{text:'もう一局',primary:true,action:reset}]);}
 
-function show(screen){if(screen!=='game'&&thinking){stopAI();aiSummary='';}activeScreen=screen;for(const id of ['title','modes','help','game'])$(id).hidden=id!==screen;window.scrollTo(0,0);if(screen==='game'){render();startAI();}}
-function reset(){stopAI();aiSummary='';aiFailed=false;state=Shogi.start();selected=null;choices=[];history=[];record=[{key:Shogi.key(state),mover:null,check:false}];last=null;finished='';finishReason='';hint='';render();startAI();}
-function dialog(title,desc,opts){if($('modal').open)$('modal').close();$('modalTitle').textContent=title;$('modalText').textContent=desc;const box=$('options');box.replaceChildren();for(const item of opts){const b=document.createElement('button');b.type='button';b.textContent=item.text;if(item.primary)b.className='primary';b.onclick=()=>{$('modal').close();item.action?.();};box.append(b);}$('modal').showModal();}
+function show(screen){if(screen!=='game'&&thinking){stopAI();aiSummary='';}activeScreen=screen;for(const id of ['title','modes','help','game'])$(id).hidden=id!==screen;window.scrollTo(0,0);if(screen==='game'){render();startAI();}padScreenChanged();}
+function reset(){padR=mode==='local'||humanSide===0?6:2;padC=4;padZone='board';stopAI();aiSummary='';aiFailed=false;state=Shogi.start();selected=null;choices=[];history=[];record=[{key:Shogi.key(state),mover:null,check:false}];last=null;finished='';finishReason='';hint='';render();startAI();}
+function dialog(title,desc,opts){if($('modal').open)$('modal').close();$('modalTitle').textContent=title;$('modalText').textContent=desc;const box=$('options');box.replaceChildren();for(const item of opts){const b=document.createElement('button');b.type='button';b.textContent=item.text;if(item.primary)b.className='primary';b.onclick=()=>{$('modal').close();item.action?.();};box.append(b);}$('modal').showModal();padMenuEl=null;drawPad(true);}
 function clear(){selected=null;choices=[];hint='';}
 function select(sel){if(finished||aiTurn())return;selected=sel;choices=Shogi.legal(state,sel);hint=choices.length?'移動先のマスを選んでください。':'この駒は今は動かせません。';if(sel.drop&&choices.length)hint='持ち駒を打つマスを選んでください。';render();}
 function playMove(m){const side=state.turn;history.push({state,last,finished});state=Shogi.apply(state,m);last={r:m.r,c:m.c,fr:m.drop?null:m.fr,fc:m.drop?null:m.fc};clear();const checked=Shogi.check(state,state.turn);
@@ -760,7 +814,7 @@ function render(){
  for(const s of [0,1])$('side'+s+'Label').textContent=(s===0?'☗ ':'☖ ')+sideName(s)+(mode==='local'?'':s===humanSide?'・あなた':'・AI');
  $('turn').textContent=finished||(aiTurn()?(thinking?'AIが思考中…':'AIの番'):sideName(state.turn)+'の番'+(mode==='local'?'':'・あなた')+(checked?'・王手！':''));
  $('moveCount').textContent=history.length+'手';$('hint').textContent=finished?(mode!=='local'&&finishReason?'対局終了（'+finishReason+'）':'対局は終了しました。'):aiTurn()?(aiFailed?'AIの思考を再試行してください。':'AIの指し手を待ってください。'):hint||(checked?'王手を解消してください。':sideName(state.turn)+'の駒を選んでください。');
- $('undo').disabled=mode==='local'?!history.length:!history.some(h=>h.state.turn===humanSide);$('resign').disabled=!!finished;updateAIInfo();
+ $('undo').disabled=mode==='local'?!history.length:!history.some(h=>h.state.turn===humanSide);$('resign').disabled=!!finished;updateAIInfo();drawPad();
 }
 $('chooseSente').onclick=()=>chooseSide(0);$('chooseGote').onclick=()=>chooseSide(1);chooseSide(0);$('play').onclick=()=>show('modes');$('modeBack').onclick=()=>show('title');$('localMatch').onclick=()=>beginMatch('local');$('entryMatch').onclick=()=>beginMatch('entry');$('beginnerMatch').onclick=()=>beginMatch('beginner');$('intermediateMatch').onclick=()=>beginMatch('intermediate');$('advancedMatch').onclick=()=>beginMatch('advanced');$('strongestMatch').onclick=()=>beginMatch('strongest');$('retryAI').onclick=()=>{aiFailed=false;startAI();};$('rules').onclick=()=>show('help');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('title'));
 $('showHelpInGame').onclick=()=>{show('help');document.querySelectorAll('.back').forEach(b=>{b.textContent='対局に戻る';b.onclick=()=>{show('game');document.querySelectorAll('.back').forEach(x=>{x.textContent='タイトルに戻る';x.onclick=()=>show('title');});};});};
@@ -826,6 +880,128 @@ lesson('rulePictures','王手から逃れる',
  ex('飛車から王手',[own(0,1,'K'),enemy(2,1,'R'),mark(0,1,'danger'),mark(1,1,'line')]),
  ex('王を横に逃がす',[own(0,0,'K'),enemy(2,1,'R'),mark(0,0,'highlight')]),
  '王が次に取られる状態が王手です。王を逃がす、攻めている駒を取る、間に駒を入れるなどして王手を解消します。');
+
+// Standard Gamepad API (DualSense and other standard-mapped controllers).
+let padActive=false,padZone='board',padR=6,padC=4,padHandIndex=0,padControlIndex=0,padMenuEl=null,padMarked=null,padModal=null;
+const padClamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+const padVisible=el=>!!el&&!el.disabled&&el.getClientRects().length>0&&!el.closest('[hidden]');
+function padMark(el,scroll=false){
+ if(padMarked&&padMarked!==el)padMarked.classList.remove('pad-focus','pad-cursor');
+ padMarked=el||null;
+ if(el){el.classList.add(el.classList.contains('cell')?'pad-cursor':'pad-focus');if(scroll)el.scrollIntoView({block:'nearest',inline:'nearest'});}
+}
+function padMenuItems(){
+ const modal=$('modal');
+ const root=modal.open?modal:$(activeScreen);
+ return [...root.querySelectorAll('button:not([disabled]),a[href],select')].filter(padVisible);
+}
+function padHandItems(){return [...$('pieces'+state.turn).querySelectorAll('button.hand-piece:not([disabled])')].filter(padVisible);}
+function padControls(){return ['exit','restart','undo','resign','retryAI','showHelpInGame'].map(id=>$(id)).filter(padVisible);}
+function padGuide(){
+ const g=$('padGuide');if(!g)return;
+ g.hidden=!padActive;
+ if(padActive)g.textContent=padZone==='hand'?'L1 駒台 ｜ × 打つ駒を選ぶ ｜ ○ 戻る':padZone==='controls'?'R1 操作 ｜ × 決定 ｜ ○ 盤面へ':'十字キー / スティック 移動 ｜ × 決定 ｜ ○ 取消 ｜ L1 持ち駒 ｜ R1 操作';
+}
+function drawPad(scroll=false){
+ if(!padActive){if(padMarked)padMark(null);padGuide();return;}
+ const modal=$('modal'),isModal=!!modal.open;
+ if(isModal!==padModal){padMenuEl=null;padModal=isModal;}
+ if(isModal||activeScreen!=='game'){
+  const items=padMenuItems();if(!items.includes(padMenuEl))padMenuEl=items[0]||null;
+  padMark(padMenuEl,scroll);padGuide();return;
+ }
+ if(padZone==='hand'){const h=padHandItems();if(!h.length)padZone='board';else{padHandIndex=padClamp(padHandIndex,0,h.length-1);padMark(h[padHandIndex],scroll);padGuide();return;}}
+ if(padZone==='controls'){const items=padControls();if(items.length){padControlIndex=padClamp(padControlIndex,0,items.length-1);padMark(items[padControlIndex],scroll);padGuide();return;}padZone='board';}
+ padMark($('board').children[padR*9+padC]||null);padGuide();
+}
+function padScreenChanged(){
+ padMenuEl=null;padZone='board';padControlIndex=0;padHandIndex=0;drawPad(true);
+}
+function padMoveMenu(dx,dy){
+ const items=padMenuItems();if(!items.length)return;
+ if(!items.includes(padMenuEl)){padMenuEl=items[0];drawPad(true);return;}
+ if(padMenuEl.tagName==='SELECT'&&dx){padMenuEl.selectedIndex=(padMenuEl.selectedIndex+dx+padMenuEl.options.length)%padMenuEl.options.length;padMenuEl.dispatchEvent(new Event('change',{bubbles:true}));drawPad(true);return;}
+ const rect=padMenuEl.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2;
+ let best=null,bestScore=Infinity;
+ for(const el of items)if(el!==padMenuEl){
+  const r=el.getBoundingClientRect(),ex=r.left+r.width/2-x,ey=r.top+r.height/2-y,forward=ex*dx+ey*dy;
+  if(forward<=2)continue;
+  const cross=Math.abs(ex*dy-ey*dx),score=forward+cross*2.5;
+  if(score<bestScore){bestScore=score;best=el;}
+ }
+ if(best)padMenuEl=best;else{
+  const i=items.indexOf(padMenuEl),step=dy||dx;padMenuEl=items[padClamp(i+step,0,items.length-1)];
+ }
+ drawPad(true);
+}
+function padConfirmMenu(){
+ if(!padMenuEl||!padVisible(padMenuEl)){drawPad(true);return;}
+ if(padMenuEl.tagName==='SELECT'){padMenuEl.selectedIndex=(padMenuEl.selectedIndex+1)%padMenuEl.options.length;padMenuEl.dispatchEvent(new Event('change',{bubbles:true}));}
+ else padMenuEl.click();
+ drawPad(true);
+}
+function padAction(action){
+ if(!padActive)return;
+ const modal=$('modal'),dirs={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]},d=dirs[action];
+ if(modal.open){if(d)padMoveMenu(...d);else if(action==='confirm')padConfirmMenu();else if(action==='back'){modal.close();padMenuEl=null;drawPad();}return;}
+ if(activeScreen==='help'){
+  if(action==='back'||action==='confirm')document.querySelector('#help .back').click();
+  else if(d)window.scrollBy({top:d[1]*125||d[0]*125,behavior:'instant'});
+  return;
+ }
+ if(activeScreen!=='game'){
+  if(d)padMoveMenu(...d);else if(action==='confirm')padConfirmMenu();
+  else if(action==='back'&&activeScreen==='modes')$('modeBack').click();
+  drawPad(true);return;
+ }
+ if(action==='hand'){
+  if(padZone==='hand')padZone='board';
+  else if(padHandItems().length){padZone='hand';padHandIndex=0;}
+  else if(!finished&&!aiTurn()){$('hint').textContent='今は使える持ち駒がありません。';}
+  drawPad(true);return;
+ }
+ if(action==='controls'){padZone=padZone==='controls'?'board':'controls';padControlIndex=0;drawPad(true);return;}
+ if(action==='back'){
+  if(selected&&!finished&&!aiTurn()){clear();padZone='board';render();}
+  else if(padZone!=='board'){padZone='board';drawPad();}
+  else $('exit').click();
+  drawPad();return;
+ }
+ if(d){
+  const [dx,dy]=d;
+  if(padZone==='board'){padR=padClamp(padR+dy,0,8);padC=padClamp(padC+dx,0,8);}
+  else if(padZone==='hand'){const h=padHandItems();if(h.length)padHandIndex=padClamp(padHandIndex+(dx||dy),0,h.length-1);}
+  else {const c=padControls();if(c.length)padControlIndex=padClamp(padControlIndex+(dy||dx),0,c.length-1);}
+  drawPad(true);return;
+ }
+ if(action==='confirm'){
+  if(padZone==='board'){onCell(padR,padC);}
+  else if(padZone==='hand'){const item=padHandItems()[padHandIndex];if(item){item.click();padZone='board';}}
+  else {const item=padControls()[padControlIndex];if(item)item.click();}
+  drawPad(true);
+ }
+}
+let padId=null,padPrevious={},padDirection='',padNextRepeat=0;
+function padPoll(now){
+ let gp=null;
+ try{const all=Array.from(navigator.getGamepads()).filter(g=>g&&g.connected);gp=all.find(g=>g.index===padId)||all.find(g=>g.mapping==='standard')||all[0];}catch(e){}
+ if(!gp){
+  if(padActive){padActive=false;padId=null;padPrevious={};padDirection='';drawPad();}
+  requestAnimationFrame(padPoll);return;
+ }
+ if(!padActive||padId!==gp.index){padActive=true;padId=gp.index;padPrevious={};padDirection='';padScreenChanged();}
+ const pressed=i=>!!(gp.buttons[i]&&(gp.buttons[i].pressed||gp.buttons[i].value>.5));
+ const ax=gp.axes[0]||0,ay=gp.axes[1]||0;
+ let direction=pressed(12)?'up':pressed(13)?'down':pressed(14)?'left':pressed(15)?'right':'';
+ if(!direction&&Math.max(Math.abs(ax),Math.abs(ay))>.55)direction=Math.abs(ax)>Math.abs(ay)?(ax>0?'right':'left'):(ay>0?'down':'up');
+ if(direction!==padDirection){padDirection=direction;padNextRepeat=now+300;if(direction)padAction(direction);}
+ else if(direction&&now>=padNextRepeat){padNextRepeat=now+110;padAction(direction);}
+ for(const [i,action] of [[0,'confirm'],[1,'back'],[4,'hand'],[5,'controls'],[9,'controls']]){
+  const down=pressed(i);if(down&&!padPrevious[i])padAction(action);padPrevious[i]=down;
+ }
+ requestAnimationFrame(padPoll);
+}
+if(typeof navigator!=='undefined'&&typeof navigator.getGamepads==='function'&&typeof requestAnimationFrame==='function')requestAnimationFrame(padPoll);
 
 reset();
 
