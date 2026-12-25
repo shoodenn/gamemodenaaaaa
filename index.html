@@ -4,9 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1328">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-capable" content="no">
 <meta name="apple-mobile-web-app-title" content="しょーでんゲームズ">
 <title>しょーでんゲームズ</title>
 <meta name="description" content="しょーでんゲームズ。SNSとブラウザゲームをまとめたゲームハブ。">
@@ -374,22 +372,30 @@ function showNotice(message,duration=3500){
 function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
 function isStandalone(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}
 function isAppleMobile(){return /iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(/Macintosh/i.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);}
+function getConnectedPads(){
+ try{
+  const get=navigator.getGamepads||navigator.webkitGetGamepads;
+  return typeof get==='function'?Array.from(get.call(navigator)||[]).filter(p=>p&&p.connected!==false):[];
+ }catch{return [];}
+}
 function syncFullscreen(){
  const native=isFullscreen(),standalone=isStandalone(),active=native||standalone;
+ const appleFallback=isAppleMobile()&&!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen;
  fullscreen.setAttribute('aria-pressed',String(active));
- fullscreen.setAttribute('aria-label',native?'全画面を解除':standalone?'アプリ表示中':'全画面にする');
- $('fullscreen-label').textContent=native?'解除':standalone?'全画面中':'全画面';
+ fullscreen.setAttribute('aria-label',native?'全画面を解除':standalone?'アプリ表示中':appleFallback?'Safariの画面拡大方法':'全画面にする');
+ $('fullscreen-label').textContent=native?'解除':standalone?'全画面中':appleFallback?'画面拡大':'全画面';
  $('fullscreen-mark').textContent=active?'▣':'⛶';
 }
 function showFullscreenHelp(){
  if(isAppleMobile()){
-  showNotice('iPhone・iPadでアプリのように表示するには：\nSafariで共有 → ホーム画面に追加 →「Webアプリとして開く」をオン → 追加。ホーム画面のアイコンから起動してください。',14000);
+  showNotice('コントローラーで遊ぶ場合はSafariの通常タブを使用してください。\nSafariのページメニュー → その他 →「ツールバーを非表示」にすると広く表示できます。\nホーム画面へ追加する場合は「Webアプリとして開く」をオフにしてください。',15000);
  }else showNotice('このブラウザは全画面表示に対応していないか、制限されています。全画面ボタンを直接タップしてください。',6000);
 }
 async function toggleFullscreen(){
  const root=document.documentElement;
  if(isStandalone()&&!isFullscreen()){
-  showNotice('ホーム画面からアプリとして表示中です。通常表示に戻るにはSafariからサイトを開いてください。',6500);
+  if(isAppleMobile()&&!getConnectedPads().length)showFullscreenHelp();
+  else showNotice('アプリ表示中です。コントローラーが反応しないときはSafariの通常タブで開いてください。',8000);
   return;
  }
  try{
@@ -547,7 +553,7 @@ document.addEventListener('pointerup',revealTouchControls,{passive:true});
 document.addEventListener('touchend',revealTouchControls,{passive:true});
 const pressed=(pad,i)=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.5));
 function poll(t){
- let pads=[];try{pads=Array.from(navigator.getGamepads?.()||[]).filter(p=>p&&p.connected);}catch{}
+ const pads=getConnectedPads();
  if(!pads.length&&physicalMode)setPhysicalMode(false);
  const label=pads.length?'コントローラー接続':'未接続';
  if(lastStatus!==label){lastStatus=label;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!pads.length);$('hints').innerHTML=pads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>× / A</kbd> 決定</span><span><kbd>○ / B</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
@@ -578,6 +584,10 @@ function poll(t){
 }
 window.addEventListener('pageshow',()=>{launching=false;let n=0;try{n=Number(sessionStorage.getItem('shooden-selected')||0);}catch{}zone='rail';select(Number.isFinite(n)?n:0,{instant:true});syncFullscreen();});
 select(0,{scroll:false});syncFullscreen();fitViewport();requestAnimationFrame(poll);
+// 既存のホーム画面Webアプリでは端末・iOSによってコントローラーが検出されないことがある。
+if(isAppleMobile()&&isStandalone()){
+ setTimeout(()=>{if(!getConnectedPads().length&&!document.hidden)showFullscreenHelp();},2400);
+}
 </script>
 </body>
 </html>
