@@ -181,11 +181,32 @@
  #touch .actions .ctrl{font-size:clamp(10px,2vw,14px);white-space:normal}
  #touch .dash{font-size:clamp(10px,2vw,13px)}
 }
+
+/* Keep movement buttons side by side in both orientations. */
+#touch .movement,#touch .actions{flex-direction:row;flex-wrap:nowrap}
+@media (orientation:portrait){
+ #touch .movement .ctrl{width:clamp(43px,17vw,84px)}
+ #touch .actions .ctrl{width:clamp(48px,19vw,84px)}
+}
+@media (orientation:landscape) and (any-pointer:coarse){
+ #shell.playing #gameArea{margin:0}
+ #touch{
+   position:relative;inset:auto;flex:none;height:clamp(48px,16dvh,72px)!important;
+   padding:3px max(7px,env(safe-area-inset-right,0px)) max(3px,env(safe-area-inset-bottom,0px)) max(7px,env(safe-area-inset-left,0px));
+   gap:8px;align-items:center;background:#101e32;pointer-events:auto!important
+ }
+ #touch .movement,#touch .actions{flex-direction:row;width:auto;height:auto;padding:0;gap:7px}
+ #touch .movement .ctrl,#touch .actions .ctrl{width:clamp(48px,12vw,82px);height:clamp(38px,13dvh,60px);max-height:none}
+}
+#shell.pad-mode{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#shell.pad-mode #touch{display:none!important}
+#shell.pad-mode #gameArea{margin:0!important}
 </style></head><body><main id="shell"><div id="hud"><span>STAGE <b class="stage" id="stage">01</b></span><span>SCORE <b id="score">000000</b></span><span>残機 <b id="lives">3</b></span><span id="remaining">ENEMY 00</span><button class="fullscreen-control" id="fullscreenEnter" type="button" aria-label="全画面表示">全画面</button><button class="fullscreen-control hidden" id="fullscreenExit" type="button" aria-label="全画面解除">全画面解除</button><button id="pause" aria-label="一時停止">Ⅱ</button></div><div id="gameArea"><canvas id="cv" width="1000" height="610"></canvas><div id="toast" class="hidden"></div><div id="overlay" class="overlay"><div class="panel" id="panel"></div></div></div><div id="touch"><div class="movement"><button class="ctrl" data-key="left" aria-label="左">◀</button><button class="ctrl" data-key="right" aria-label="右">▶</button></div><div class="actions"><button class="ctrl dash" data-key="dash" aria-label="ダッシュ切り替え" aria-pressed="false">ダッシュ<br>OFF</button><button class="ctrl jump" data-key="jump">ジャンプ</button></div></div></main><script>
 'use strict';
 const C=document.querySelector('#cv'),ctx=C.getContext('2d'),W=1000,H=610,WH=765;
 const $=s=>document.querySelector(s),rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const keys={left:false,right:false,jump:false,dash:false};const touchKeys={left:false,right:false,jump:false};let touchDash=false;const touchPointers=new Map();let padPrev=false,padXActive=false,padXHeld=0,padXConsumed=false,jumpPrev=false,menuPrev=false,menuIndex=0,pauseConfirm=false,menuNavPrev=0,menuConfirmPrev=false,menuBackPrev=false,stage=1,score=0,lives=3,state='title',camera=0,t=0,gameTime=0,player,enemies=[],pending=[],hazards=[],coins=[],plats=[],bars=[],particles=[],respawn=null,bonusTime=10,stageTimer=0,spawnClock=0,coinClock=0,fireClock=0,iceClock=0,icicleClock=0,toastClock=0,standingTier=-1,standingTime=0,bonus=false,transition=0,high=0;
+const keys={left:false,right:false,jump:false,dash:false};const touchKeys={left:false,right:false,jump:false};let touchDash=false;const touchPointers=new Map();let padConnected=false,padIndex=null,padPrev=false,padXActive=false,padXHeld=0,padXConsumed=false,jumpPrev=false,menuPrev=false,menuIndex=0,pauseConfirm=false,menuNavPrev=0,menuConfirmPrev=false,menuBackPrev=false,stage=1,score=0,lives=3,state='title',camera=0,t=0,gameTime=0,player,enemies=[],pending=[],hazards=[],coins=[],plats=[],bars=[],particles=[],respawn=null,bonusTime=10,stageTimer=0,spawnClock=0,coinClock=0,fireClock=0,iceClock=0,icicleClock=0,toastClock=0,standingTier=-1,standingTime=0,bonus=false,transition=0,high=0;
 try{high=+localStorage.getItem('shoden-high')||0}catch{}
 const inputMap={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',KeyZ:'jump',ShiftLeft:'dash',ShiftRight:'dash'};
 addEventListener('keydown',e=>{
@@ -275,33 +296,43 @@ if(document.addEventListener){
 }
 
 function controls(dt=0){
-  let p;try{p=Array.from(navigator.getGamepads?.()||[]).find(Boolean)}catch{}
+  const p=getShodenGamepad(padIndex),connected=!!p;
+  if(connected!==padConnected||(p&&p.index!==padIndex)){
+    padConnected=connected;padIndex=p?.index??null;
+    $('#shell').classList.toggle('pad-mode',connected);
+    releaseTouchControls(true);
+    menuConfirmPrev=shodenPressed(p,0)||shodenPressed(p,1);
+    menuBackPrev=shodenPressed(p,2)||shodenPressed(p,9);
+    menuPrev=shodenPressed(p,9);
+    padPrev=jumpPrev=shodenPressed(p,1)||shodenPressed(p,2)||shodenPressed(p,3);
+    padXActive=padXConsumed=shodenPressed(p,0);padXHeld=0;menuNavPrev=0;
+  }
   if(p&&(state==='title'||state==='help'||state==='paused')){
-    const nav=p.axes[1]>.5||p.buttons[13]?.pressed?1:p.axes[1]<-.5||p.buttons[12]?.pressed?-1:0;
-    const confirm=!!(p.buttons[0]?.pressed||p.buttons[1]?.pressed);
-    const back=!!(p.buttons[2]?.pressed||p.buttons[9]?.pressed);
+    const nav=p.axes[1]>.5||shodenPressed(p,13)?1:p.axes[1]<-.5||shodenPressed(p,12)?-1:0;
+    const confirm=!!(shodenPressed(p,0)||shodenPressed(p,1));
+    const back=!!(shodenPressed(p,2)||shodenPressed(p,9));
     if(state==='title'){
       if(nav&&nav!==menuNavPrev)moveTitleMenu(nav);
-      if(confirm&&!menuConfirmPrev){activateTitleMenu();padXActive=!!p.buttons[0]?.pressed;padXConsumed=padXActive;jumpPrev=!!p.buttons[1]?.pressed;}
+      if(confirm&&!menuConfirmPrev){activateTitleMenu();padXActive=!!shodenPressed(p,0);padXConsumed=padXActive;jumpPrev=!!shodenPressed(p,1);}
     }else if(state==='paused'){
       if(nav&&nav!==menuNavPrev)moveTitleMenu(nav);
       if(back&&!menuBackPrev)togglePause();
-      else if(confirm&&!menuConfirmPrev){activatePauseMenu();padXActive=!!p.buttons[0]?.pressed;padXConsumed=padXActive;jumpPrev=!!p.buttons[1]?.pressed}
+      else if(confirm&&!menuConfirmPrev){activatePauseMenu();padXActive=!!shodenPressed(p,0);padXConsumed=padXActive;jumpPrev=!!shodenPressed(p,1)}
     }else{
       if(nav){const scroll=$('#helpScroll');if(scroll)scroll.scrollTop+=nav*310*dt}
       if((back&&!menuBackPrev)||(confirm&&!menuConfirmPrev))title();
     }
-    menuPrev=!!p.buttons[9]?.pressed;
+    menuPrev=!!shodenPressed(p,9);
     menuNavPrev=nav;menuConfirmPrev=confirm;menuBackPrev=back;
     return{l:false,r:false,j:false,pressed:false,dash:false};
   }
   menuNavPrev=0;menuConfirmPrev=false;menuBackPrev=false;
   let l=keys.left||touchKeys.left,r=keys.right||touchKeys.right,j=keys.jump||touchKeys.jump,dash=keys.dash||touchDash;
   if(p){
-    l ||= p.axes[0]<-.27||!!p.buttons[14]?.pressed;
-    r ||= p.axes[0]>.27||!!p.buttons[15]?.pressed;
-    j ||= !!(p.buttons[1]?.pressed||p.buttons[2]?.pressed||p.buttons[3]?.pressed);
-    const x=!!p.buttons[0]?.pressed, m=!!p.buttons[9]?.pressed;
+    l ||= p.axes[0]<-.27||!!shodenPressed(p,14);
+    r ||= p.axes[0]>.27||!!shodenPressed(p,15);
+    j ||= !!(shodenPressed(p,1)||shodenPressed(p,2)||shodenPressed(p,3));
+    const x=!!shodenPressed(p,0), m=!!shodenPressed(p,9);
     if(m&&!menuPrev){if(state==='over')title();else togglePause();menuBackPrev=true}
     menuPrev=m;
     if(x){
@@ -321,6 +352,31 @@ function controls(dt=0){
   return{l,r,j,pressed,dash};
 }
 const GAME_LIST_URL='https://shoodenn.github.io/gamemodenaaaaa/';
+
+// Keep the launcher alive when opened inside its game frame.
+function returnToShodenHome(url){
+  if(window.parent!==window){
+    try{
+      const host=window.parent;
+      const slot=host.document.getElementById('game-frame-slot');
+      if(host.document.getElementById('game-session')&&slot&&slot.contains(window.frameElement)){
+        host.postMessage({type:'shooden:return-home'},host.location.origin);
+        return;
+      }
+    }catch(e){}
+  }
+  window.location.assign(url);
+}
+function getShodenGamepad(preferredIndex){
+  try{
+    const get=navigator.getGamepads||navigator.webkitGetGamepads;
+    const pads=Array.from(get?get.call(navigator):[]).filter(p=>p&&p.connected!==false);
+    return pads.find(p=>p.index===preferredIndex)||pads.find(p=>p.mapping==='standard')||
+      pads.find(p=>/dualsense|dualshock|wireless controller|playstation|sony|backbone/i.test(p.id||''))||pads[0]||null;
+  }catch(e){return null;}
+}
+function shodenPressed(p,i){const b=p?.buttons?.[i];return !!(b&&(b.pressed||b.value>.5));}
+
 function showMenuPanel(help=false){
   $('#overlay').classList.remove('hidden');$('#touch').classList.add('hidden');$('#shell').classList.remove('playing');releaseTouchControls();
   if(help){$('#panel').classList.add('help-panel');$('#overlay').classList.add('help-mode');$('#hud').classList.add('hidden')}
@@ -335,7 +391,7 @@ function refreshTitleMenu(){
   items.forEach((item,i)=>{if(i===menuIndex)item.classList.add('menu-selected');else item.classList.remove('menu-selected')})
 }
 function moveTitleMenu(delta){const count=state==='paused'?2:3;menuIndex=(menuIndex+delta+count)%count;refreshTitleMenu()}
-function activateTitleMenu(){if(menuIndex===0)start();else if(menuIndex===1)howToPlay();else window.location.href=GAME_LIST_URL}
+function activateTitleMenu(){if(menuIndex===0)start();else if(menuIndex===1)howToPlay();else returnToShodenHome(GAME_LIST_URL)}
 function title(){
  state='title';menuIndex=0;pauseConfirm=false;releaseTouchControls(true);
  Object.keys(keys).forEach(k=>keys[k]=false);
@@ -347,7 +403,7 @@ function title(){
   <button class="menu-btn" id="menuHelp" data-menu="1">遊び方</button>
   <a class="menu-btn" id="menuList" data-menu="2" href="${GAME_LIST_URL}">しょーでんのブラウザゲーム一覧に戻る</a>
  </div><div class="sub">HIGH SCORE ${String(high).padStart(6,'0')}</div>`;
- showMenuPanel();$('#menuStart').onclick=start;$('#menuHelp').onclick=howToPlay;document.querySelectorAll('#menuActions [data-menu]').forEach((item,i)=>item.onfocus=()=>{menuIndex=i;refreshTitleMenu()});refreshTitleMenu()
+ showMenuPanel();$('#menuStart').onclick=start;$('#menuHelp').onclick=howToPlay;$('#menuList').onclick=e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){e.preventDefault();returnToShodenHome(GAME_LIST_URL)}};document.querySelectorAll('#menuActions [data-menu]').forEach((item,i)=>item.onfocus=()=>{menuIndex=i;refreshTitleMenu()});refreshTitleMenu()
 }
 function howToPlay(){
  state='help';Object.keys(keys).forEach(k=>keys[k]=false);
@@ -355,11 +411,11 @@ function howToPlay(){
  <div class="help-scroll" id="helpScroll" tabindex="0">
  <h2>操作方法</h2>
  <table class="controls-table"><thead><tr><th>機器</th><th>操作</th></tr></thead><tbody>
- <tr><th>PS5<br>コントローラー</th><td>移動：左スティック／十字キー<br>ジャンプ：○を短く押すと小ジャンプ、長押しで高くジャンプ（□・△でもジャンプ可能）<br>ダッシュ：×を長押ししながら左右に移動（×ではジャンプしない）<br>一時停止・再開：OPTIONS（ポーズ画面からタイトルへ戻ることも可能）</td></tr>
+ <tr><th>PS5 / PS4<br>Backbone</th><td>移動：左スティック／十字キー<br>ジャンプ：○ / Bを短く押すと小ジャンプ、長押しで高くジャンプ（□・△ / X・Yでもジャンプ可能）<br>ダッシュ：× / Aを長押ししながら左右に移動（×ではジャンプしない）<br>一時停止・再開：OPTIONS / Menu（ポーズ画面からタイトルへ戻ることも可能）</td></tr>
  <tr><th>パソコン</th><td>移動：←・→／A・D<br>ジャンプ：Space／↑／W／Z<br>ダッシュ：Shiftを押しながら移動<br>一時停止・再開：Esc／P</td></tr>
  <tr><th>スマホ</th><td>左右ボタンで移動。ジャンプボタンを押して跳ぶ。ダッシュボタンはタップでON、もう一度タップでOFF。ONの間は左右移動すると自動でダッシュ。画面上部のⅡで一時停止。</td></tr>
  </tbody></table>
- <p>ジャンプは短押しで低く、長押しで高く跳べる。スマホは縦画面・横画面に対応。横画面では左右の操作ボタンの間にゲーム画面が大きく表示される。画面上部の全画面ボタンで表示を拡大し、全画面解除で元に戻す（対応ブラウザのみ完全な全画面表示）。</p>
+ <p>ジャンプは短押しで低く、長押しで高く跳べる。スマホは縦画面・横画面に対応。縦・横画面とも左右ボタンは横並び。コントローラー接続時はスマホ用操作ボタンを非表示にしてゲーム画面を拡大する。画面上部の全画面ボタンで表示を拡大し、全画面解除で元に戻す（対応ブラウザのみ完全な全画面表示）。</p>
  <h2>基本ルール</h2>
  <ol><li>敵は上の土管から出現する。足場の下からジャンプしてつつき、敵を転ばせる。</li><li>転んだ敵に体当たりして倒す。普通の敵に触れるとミス。</li><li>倒すべき敵をすべて倒せばステージクリア。氷や炎などは倒さなくてもクリアできる。</li><li>敵は下の土管に入ったあと、再び上の土管から出てくる。プレイヤーや敵は画面の左右の端で反対側へ移動できる。</li></ol>
  <h2>倒すべき3種類の敵</h2>
