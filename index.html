@@ -206,12 +206,8 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 .game-session[hidden]{display:none!important}
 .game-session{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#0b1328;overflow:hidden;
  padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
-.game-bar{display:flex;align-items:center;gap:10px;flex:0 0 auto;min-height:42px;padding:5px 10px;border-bottom:1px solid #87a3c342;background:#111d32;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.game-bar button,.game-bar a{color:#eef6ff;border:1px solid #87a3c355;background:#263b56;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:650;white-space:nowrap;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.game-bar strong{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
 #game-frame-slot{flex:1;min-height:0;min-width:0;position:relative}
 #game-frame-slot iframe{display:block;width:100%;height:100%;border:0;background:#000}
-@media(max-width:420px){.game-bar{gap:6px;padding:5px 6px}.game-bar button,.game-bar a{padding:5px 7px;font-size:11px}.game-bar strong{font-size:12px}}
 </style>
 </head>
 <body>
@@ -278,11 +274,6 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 </div></div>
 <div class="notice" id="notice" role="status" hidden></div>
 <section class="game-session" id="game-session" aria-label="ゲームプレイ画面" hidden>
- <header class="game-bar">
-  <button id="game-return" type="button" aria-label="ホームへ戻る">← ホーム</button>
-  <strong id="game-session-title"></strong>
-  <a id="game-direct" href="#">直接開く</a>
- </header>
  <div id="game-frame-slot"></div>
 </section>
 <script>
@@ -291,8 +282,9 @@ const $=id=>document.getElementById(id);
 const tiles=Array.from(document.querySelectorAll('.tile'));
 const rail=$('rail'),open=$('open'),fullscreen=$('fullscreen');
 const viewport=$('viewport'),shell=$('shell');
-const gameHost=$('game-session'),gameSlot=$('game-frame-slot'),gameReturn=$('game-return'),gameDirect=$('game-direct');
-let gameSession=null,gameFrame=null;
+const gameHost=$('game-session'),gameSlot=$('game-frame-slot');
+let gameSession=null,gameFrame=null,gameHomeUrl='',homePadLocked=false;
+const wiredGameDocuments=new WeakSet();
 let fitScale=1,fitQueued=false;
 // ブラウザのアドレスバー・ウィンドウサイズ・画面回転にも追従。
 // レイアウトの自然な実寸を測り、縦横どちらも収まるまで縮小する。
@@ -519,7 +511,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreHom
 function hideGame(){
  if(gameSession===null)return;
  const index=gameSession;
- gameSession=null;
+ gameSession=null;homePadLocked=true;
  if(gameFrame){gameFrame.remove();gameFrame=null;}
  gameHost.hidden=true;
  viewport.inert=false;viewport.removeAttribute('aria-hidden');
@@ -527,6 +519,49 @@ function hideGame(){
  launching=false;zone='rail';
  select(index,{focus:true,instant:true});
  restoreHomeAudio();scheduleFit();
+}
+function homeAddress(value,base){
+ try{
+  const u=new URL(value,base);
+  const path=u.pathname.replace(/\/index\.html?$/i,'/');
+  return u.origin+path;
+ }catch{return '';}
+}
+function isHomeAddress(value,base){
+ const home=homeAddress(gameHomeUrl||location.href,location.href);
+ const target=homeAddress(value,base||gameHomeUrl||location.href);
+ return !!(home&&target===home);
+}
+function isReturnControl(control,childURL){
+ const labels=[control.textContent,control.getAttribute?.('aria-label'),control.value,control.getAttribute?.('title')];
+ const named=labels.some(v=>typeof v==='string'&&/(?:ゲーム|タイトル)一覧(?:に|へ)?(?:戻る|もどる)|^(?:←|‹|＜)?(?:ゲーム|タイトル)一覧(?:へ)?$/.test(v.replace(/[\s　]+/g,'')));
+ const href=control.getAttribute?.('href')||control.href;
+ return named||!!(href&&isHomeAddress(href,childURL));
+}
+function onGameFrameLoad(frame){
+ if(gameFrame!==frame)return;
+ try{
+  const child=frame.contentDocument,childURL=frame.contentWindow.location.href;
+  // 同じサイトの一覧にゲーム内で移動したとき、子フレームの一覧ではなく親へ戻す。
+  if(isHomeAddress(childURL)||child&&(
+    child.querySelector('#viewport .tile')||
+    /^(しょーでんゲームズ|しょーでんのブラウザゲーム)$/.test(child.title||'')
+  )){
+   returnFromGame(true);return;
+  }
+  // 同一オリジンなら各ゲームの既存の「ゲーム一覧に戻る」クリックを編集なしで受け取る。
+  if(child&&!wiredGameDocuments.has(child)){
+   wiredGameDocuments.add(child);
+   child.addEventListener('click',event=>{
+    if(frame!==gameFrame)return;
+    const control=event.target.closest?.('a,button,input[type=button],input[type=submit],[role=button],[onclick]');
+    if(!control||!isReturnControl(control,child.baseURI||childURL))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    returnFromGame();
+   },true);
+  }
+ }catch{/* 別オリジンの場合はブラウザの戻る、またはゲームからの連携メッセージを利用。 */}
+ if(gameFrame===frame)frame.focus({preventScroll:true});
 }
 function showGame(index,push=true){
  const tile=tiles[index];
@@ -538,15 +573,14 @@ function showGame(index,push=true){
   frame.setAttribute('allow','gamepad; fullscreen; autoplay');
   frame.setAttribute('allowfullscreen','');
   frame.src=tile.href;
-  if(push)history.pushState({shoodenGame:index},'', '#shooden-game-'+index);
+  gameHomeUrl=String((push?location.href:history.state?.shoodenHome)||location.href).replace(/#shooden-game-\d+$/,'');
+  if(push)history.pushState({shoodenGame:index,shoodenHome:gameHomeUrl},'', '#shooden-game-'+index);
   gameSession=index;gameFrame=frame;
-  $('game-session-title').textContent=frame.title;
-  gameDirect.href=tile.href;
   gameHost.hidden=false;
   viewport.setAttribute('aria-hidden','true');viewport.inert=true;
   document.documentElement.classList.toggle('game-open',true);
+  frame.addEventListener('load',()=>onGameFrameLoad(frame));
   gameSlot.appendChild(frame);
-  frame.addEventListener('load',()=>{if(gameFrame===frame)frame.focus({preventScroll:true});});
   launching=false;fitViewport();
   return true;
  }catch{
@@ -554,12 +588,24 @@ function showGame(index,push=true){
   return false;
  }
 }
-function returnFromGame(){
+function returnFromGame(afterFrameNavigation=false){
  if(gameSession===null)return;
  hideGame();
- if(history.state&&Number.isInteger(history.state.shoodenGame))history.back();
+ if(history.state&&Number.isInteger(history.state.shoodenGame)){
+  if(afterFrameNavigation&&gameHomeUrl){
+   // 子フレームが先にナビゲートした場合は、追加の履歴を踏まずURLも一覧へ戻す。
+   try{history.replaceState(null,'',gameHomeUrl);}catch{history.back();}
+  }else history.back();
+ }
 }
-gameReturn?.addEventListener('click',returnFromGame);
+// 別オリジンのゲームで必要な場合も、明示的な復帰通知を受け取れる。
+window.addEventListener('message',event=>{
+ if(gameSession===null||!gameFrame||event.source!==gameFrame.contentWindow)return;
+ try{
+  if(event.origin!==new URL(tiles[gameSession].href).origin)return;
+  if(event.data==='shooden:return-home'||event.data?.type==='shooden:return-home')returnFromGame();
+ }catch{}
+});
 window.addEventListener('popstate',event=>{
  const index=event.state?.shoodenGame;
  if(Number.isInteger(index)&&tiles[index]?.dataset.kind==='game'){
@@ -702,7 +748,7 @@ function poll(t){
    if(gameSession===null&&(!old||(!document.hidden&&(buttons.some((v,i)=>v&&!old.buttons[i])||axes.some((v,i)=>v!==0&&v!==old.axes[i]))))){
     setPhysicalMode(true);
    }
-   if(gameSession===null&&old&&!document.hidden){if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
+   if(gameSession===null&&old&&!document.hidden&&!homePadLocked){if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
    const x=p.axes[0]||0,y=p.axes[1]||0;
    if(!direction){
     if(pressed(p,14))direction='left';else if(pressed(p,15))direction='right';
@@ -712,6 +758,10 @@ function poll(t){
  }
  previous=current;
  if(gameSession!==null){activeDirection=direction;nextRepeat=t+350;requestAnimationFrame(poll);return;}
+ if(homePadLocked){
+  if(!direction&&![...current.values()].some(v=>v.a||v.b))homePadLocked=false;
+  activeDirection=direction;nextRepeat=t+350;requestAnimationFrame(poll);return;
+ }
  if(document.hidden)direction='';
  if(direction!==activeDirection){activeDirection=direction;nextRepeat=t+350;if(direction)input(direction);}
  else if(direction&&t>=nextRepeat){nextRepeat=t+125;input(direction);}
