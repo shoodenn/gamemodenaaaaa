@@ -216,7 +216,7 @@ function controls(dt=0){
     return{l:false,r:false,j:false,pressed:false,dash:false};
   }
   menuNavPrev=0;menuConfirmPrev=false;menuBackPrev=false;
-  let l=keys.left||touchKeys.left,r=keys.right||touchKeys.right,j=keys.jump||touchKeys.jump,dash=keys.dash||touchDash,tapX=false;
+  let l=keys.left||touchKeys.left,r=keys.right||touchKeys.right,j=keys.jump||touchKeys.jump,dash=keys.dash||touchDash;
   if(p){
     l ||= p.axes[0]<-.27||!!p.buttons[14]?.pressed;
     r ||= p.axes[0]>.27||!!p.buttons[15]?.pressed;
@@ -232,13 +232,12 @@ function controls(dt=0){
       padXHeld+=dt;padXActive=true;
       if(!padXConsumed&&padXHeld>=.25)dash=true;
     }else{
-      if(padXActive&&!padXConsumed&&padXHeld<.25&&state==='play')tapX=true;
       padXActive=false;padXHeld=0;padXConsumed=false;
     }
     if(j&&!padPrev&&state==='over')title();
     padPrev=j;
   }else{padXActive=false;padXHeld=0;padXConsumed=false;padPrev=false;menuPrev=false}
-  const pressed=tapX||(j&&!jumpPrev);jumpPrev=j;
+  const pressed=j&&!jumpPrev;jumpPrev=j;
   return{l,r,j,pressed,dash};
 }
 const GAME_LIST_URL='https://shoodenn.github.io/gamemodenaaaaa/';
@@ -276,7 +275,7 @@ function howToPlay(){
  <div class="help-scroll" id="helpScroll" tabindex="0">
  <h2>操作方法</h2>
  <table class="controls-table"><thead><tr><th>機器</th><th>操作</th></tr></thead><tbody>
- <tr><th>PS5<br>コントローラー</th><td>移動：左スティック／十字キー<br>ジャンプ：○・□・△（長押しで高く）<br>小ジャンプ：×を短く押す<br>ダッシュ：×を長押ししながら左右に移動<br>一時停止・再開：OPTIONS（ポーズ画面からタイトルへ戻ることも可能）</td></tr>
+ <tr><th>PS5<br>コントローラー</th><td>移動：左スティック／十字キー<br>ジャンプ：○を短く押すと小ジャンプ、長押しで高くジャンプ（□・△でもジャンプ可能）<br>ダッシュ：×を長押ししながら左右に移動（×ではジャンプしない）<br>一時停止・再開：OPTIONS（ポーズ画面からタイトルへ戻ることも可能）</td></tr>
  <tr><th>パソコン</th><td>移動：←・→／A・D<br>ジャンプ：Space／↑／W／Z<br>ダッシュ：Shiftを押しながら移動<br>一時停止・再開：Esc／P</td></tr>
  <tr><th>スマホ</th><td>左右ボタンで移動。ジャンプボタンを押して跳ぶ。ダッシュボタンはタップでON、もう一度タップでOFF。ONの間は左右移動すると自動でダッシュ。画面上部のⅡで一時停止。</td></tr>
  </tbody></table>
