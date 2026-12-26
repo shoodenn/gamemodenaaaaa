@@ -36,6 +36,23 @@
 @media(max-width:640px) and (orientation:portrait){.title-wrap{display:flex;flex-direction:column;gap:18px;max-width:390px}.title-copy{width:100%;padding:0}.title-preview{width:74%;max-width:260px;transform:rotate(2deg);order:-1;padding:6px;border-width:4px}.title-preview canvas{aspect-ratio:23/16;object-fit:contain}.preview-top,.preview-bottom{font-size:8px}.brand{font-size:10px}h1{font-size:clamp(35px,10vw,54px);margin:9px 0}.tagline{margin-bottom:15px}.title-buttons{max-width:none}.controls-note{margin-top:15px}#gameScreen{gap:7px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}.game-top{gap:4px}.top-actions{gap:4px}.iconbtn{font-size:11px;padding:8px}.game-brand{font-size:16px}.hud{padding:9px;gap:8px}.stat strong{font-size:20px}.boss-status{font-size:10px}.gamepad-tag{display:none}.message{font-size:11px}.board-space{align-items:center}.game-foot{min-height:42px}}
 @media(max-height:520px) and (orientation:landscape){.screen{padding:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left))}#titleScreen .title-wrap{gap:25px;max-width:800px}.title-preview{max-height:90dvh;max-width:45dvw;padding:6px}.title-preview canvas{max-height:69dvh;object-fit:contain}h1{font-size:clamp(30px,6vw,54px);margin:6px 0}.tagline{margin-bottom:9px;font-size:12px}.title-buttons{gap:7px}.btn{padding:8px 12px;font-size:14px}.controls-note{margin-top:10px;font-size:10px}#gameScreen{display:none;gap:5px;grid-template-columns:minmax(130px,22%) 1fr;grid-template-rows:auto 1fr auto;align-items:start}#gameScreen.active{display:grid}.game-top{grid-column:1;display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px}.game-brand{font-size:15px;white-space:normal}.top-actions{gap:4px}.iconbtn{font-size:10px;padding:6px 7px}.hud{grid-column:1;grid-row:2;flex-direction:column;align-items:stretch;gap:10px;margin:0;padding:10px}.stat{flex-direction:row;justify-content:space-between;align-items:center}.stat strong{font-size:17px}.boss-status{font-size:10px}.board-space{grid-column:2;grid-row:1/4;height:100%;min-height:0}.game-foot{grid-column:1;grid-row:3;flex-direction:column;align-items:stretch;gap:5px}.gamepad-tag{display:none}.foot-actions{justify-content:space-between}.message{font-size:10px}.dialog{max-height:96dvh;gap:8px;padding:14px}.dialog h2{font-size:22px}.rules-list{gap:5px}.rule{padding-bottom:4px}.rule-icon{height:33px}.control-grid{grid-template-columns:repeat(4,1fr)}}
 @media(prefers-reduced-motion:reduce){.progress-fill,.toast{transition:none}}
+
+/* しょーでんゲームズ共通ホーム／ポーズの配色と操作 */
+.launcher-home[hidden],.dialog [hidden]{display:none!important}
+.launcher-home{position:fixed;z-index:8;left:max(4px,env(safe-area-inset-left,0px));bottom:max(4px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;justify-content:center;gap:4px;width:auto;height:23px;box-sizing:border-box;padding:2px 7px;border:1px solid #6c90ad;border-radius:6px;background:#12263c;color:#f1f8ff;font:700 9px/1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+.launcher-home:active{background:#265274}.launcher-home:focus-visible{outline:2px solid #87d8ff;outline-offset:2px}
+.launcher-home-glyph{display:block;flex:0 0 12px;width:12px;height:12px;background:currentColor;clip-path:polygon(0 43%,50% 0,100% 43%,87% 43%,87% 100%,60% 100%,60% 66%,40% 66%,40% 100%,13% 100%,13% 43%)}
+body.home-key-space .screen{padding-bottom:max(32px,calc(env(safe-area-inset-bottom,0px) + 29px))}
+.overlay.common-pause{background:#071323c9;backdrop-filter:blur(7px)}
+.dialog.common-pause-dialog{color-scheme:dark;background:radial-gradient(ellipse at 90% 5%,#294f75 0%,transparent 65%),linear-gradient(128deg,#0d182d,#10162e 63%,#071323);border:1px solid #b4d1ff45;color:#f4f8ff;border-radius:20px;box-shadow:0 20px 60px #0008}
+.common-pause-dialog h2{letter-spacing:.04em}.common-pause-dialog p{color:#c6d6e8}
+.common-pause-dialog .pause-brand{color:#86e5fa;font-size:11px;letter-spacing:.08em;font-weight:800}
+.common-pause-dialog .primary{background:#e3f4ff;color:#142638;box-shadow:none;border:1px solid #fff5}
+.common-pause-dialog .secondary{background:#20334f;color:#e5efff;border:1px solid #526d93;box-shadow:none}
+.common-pause-dialog .btn:hover{background:#426482;color:#fff}.common-pause-dialog .btn:focus-visible,.common-pause-dialog .padfocus{outline:2px solid #86e5fa!important;outline-offset:3px}
+.common-pause-dialog .pause-hint{font-size:11px;color:#9eaec9;line-height:1.5}
+@media(max-height:520px) and (orientation:landscape){.common-pause-dialog{gap:6px}.common-pause-dialog .btn{min-height:30px;padding:6px 12px}.common-pause-dialog .pause-hint{font-size:10px}}
+
 </style>
 </head>
 <body>
@@ -44,11 +61,12 @@
  <div class="title-preview"><div class="preview-top"><span>ARROW PUZZLE</span><strong>◆ GOLD BOSS</strong></div><canvas id="preview" aria-hidden="true"></canvas><div class="preview-bottom"><span>→ 外へ逃がせ！</span><span>← → ↑ ↓</span></div></div></div>
 </section>
 <section id="gameScreen" class="screen" aria-label="ゲーム画面">
- <header class="game-top"><div class="game-brand">しょーでん <b>矢印ぶっかー</b></div><div class="top-actions"><button class="iconbtn" id="soundBtn" aria-label="効果音切り替え">音 ON</button><button class="iconbtn" id="pauseBtn">メニュー</button></div></header>
+ <header class="game-top"><div class="game-brand">しょーでん <b>矢印ぶっかー</b></div><div class="top-actions"><button class="iconbtn" id="soundBtn" aria-label="効果音切り替え">音 ON</button><button class="iconbtn" id="pauseBtn">ポーズ</button></div></header>
  <div class="hud"><div class="stat"><small>ステージ</small><strong id="stageLabel">01</strong></div><div class="stat"><small>残り矢印</small><strong><em id="remain">0</em><span id="total">/0</span></strong></div><div class="progress-box"><div class="progress-caption"><span>クリアまで</span><span id="percent">0%</span></div><div class="progress-bg"><div class="progress-fill" id="progress"></div></div></div><div class="boss-status" id="bossStatus"><i></i> 金のボス</div></div>
  <div class="board-space" id="boardSpace"><div class="board-frame" id="frame"><canvas id="board" tabindex="0" aria-label="矢印パズル盤面。方向キーで矢印を選択、Enterで発射"></canvas><div class="toast" id="toast" role="status"></div></div></div>
  <footer class="game-foot"><div class="message" id="message" aria-live="polite">矢印をタップして外に逃がそう！</div><div class="gamepad-tag" id="padTag">🎮 コントローラー待機中</div><div class="foot-actions"><button class="iconbtn" id="restartBtn">やり直す</button><button class="iconbtn hint" id="hintBtn">ヒント</button></div></footer>
 </section>
+<button type="button" id="launcherHome" class="launcher-home" aria-label="しょーでんゲームズのホームに戻る" title="ホームへ戻る（Homeキー / SHARE・Create・View / L3＋R3長押し）"><span class="launcher-home-glyph" aria-hidden="true"></span><span>しょーでんゲームズ ホーム</span></button>
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-label="メニュー">
  <div class="dialog" id="dialog"></div>
 </div>
@@ -128,8 +146,22 @@ function notify(msg,bad=false){let t=$("toast");t.textContent=msg;t.className="t
 function updateHUD(){let rem=arrows.length,done=totalCount-rem,pct=Math.round(done/Math.max(1,totalCount)*100);$("remain").textContent=rem;$("total").textContent="/"+totalCount;$("stageLabel").textContent=String(stage).padStart(2,"0");$("percent").textContent=pct+"%";$("progress").style.width=pct+"%";$("bossStatus").innerHTML=arrows.some(a=>a.boss)?"<i></i> 金のボス":"✓ ボス脱出"}
 function showScreen(which){mode=which;$("titleScreen").classList.toggle("active",which==="title");$("gameScreen").classList.toggle("active",which==="game");requestAnimationFrame(resize)}
 function startLevel(newStage=true){closeModal();if(newStage){W=23+Math.min(6,Math.floor((stage-1)/2)*2);H=19+Math.min(4,Math.floor((stage-1)/2)*2);original=makeLevel(W,H,stage)}arrows=copy(original);totalCount=arrows.length;misses=0;hints=0;animation=null;hover=null;highlight=null;selected=arrows.at(-1)?.id;showSelect=false;showScreen("game");updateHUD();status("矢印をタップして外に逃がそう！");requestAnimationFrame(resize)}
+// Share the launcher's unlocked sound context and its disposable output bus.
+let audioOutput=null,sharedAudio=false;
+function prepareAudio(event){
+ if(!sound)return false;
+ try{
+  if(window.parent!==window&&!sharedAudio){
+   let bus=window.parent.shoodenGetGameAudio?.(window,event);
+   if(bus?.context&&bus.destination){if(ac&&ac!==bus.context&&!sharedAudio)ac.close?.().catch(()=>{});ac=bus.context;audioOutput=bus.destination;sharedAudio=true;}
+  }
+ }catch{}
+ try{if(!ac||ac.state==='closed'){ac=new(window.AudioContext||window.webkitAudioContext)();audioOutput=ac.destination;sharedAudio=false}
+ if(ac.state==='suspended')ac.resume().catch(()=>{});return true}catch{return false}
+}
+window.shoodenDisposeAudio=()=>{if(ac&&!sharedAudio)try{ac.close?.().catch(()=>{})}catch{} ac=null;audioOutput=null;sharedAudio=false};
 function beep(kind){
- if(!sound)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume();let t=ac.currentTime,g=ac.createGain();g.connect(ac.destination);
+ if(!prepareAudio())return;try{let t=ac.currentTime,g=ac.createGain();g.connect(audioOutput||ac.destination);
  if(kind==="go"){let n=ac.createBuffer(1,Math.floor(ac.sampleRate*.25),ac.sampleRate),v=n.getChannelData(0);for(let i=0;i<v.length;i++)v[i]=(Math.random()*2-1)*(1-i/v.length);let src=ac.createBufferSource(),filter=ac.createBiquadFilter();src.buffer=n;filter.type="bandpass";filter.frequency.setValueAtTime(750,t);filter.frequency.exponentialRampToValueAtTime(2600,t+.22);filter.Q.value=.7;src.connect(filter);filter.connect(g);g.gain.setValueAtTime(.18,t);g.gain.exponentialRampToValueAtTime(.001,t+.25);src.start(t);src.stop(t+.25)}
  else {let osc=ac.createOscillator();osc.type="triangle";osc.frequency.setValueAtTime(kind==="bump"?155:660,t);osc.frequency.exponentialRampToValueAtTime(kind==="bump"?85:1000,t+.16);g.gain.setValueAtTime(.065,t);g.gain.exponentialRampToValueAtTime(.001,t+.19);osc.connect(g);osc.start(t);osc.stop(t+.2)}
  }catch{}
@@ -142,32 +174,76 @@ $("board").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&!anima
 function navigate(dx,dy){if(animation||!arrows.length)return;showSelect=true;hover=null;let a=arrows.find(a=>a.id===selected);if(!a){selected=arrows[0].id;return}let [x,y]=a.p.at(-1),best=null,score=Infinity;for(const b of arrows){if(b===a)continue;let [u,v]=b.p.at(-1),rx=u-x,ry=v-y,forward=rx*dx+ry*dy,side=Math.abs(rx*dy-ry*dx);if(forward<=0)continue;let s=Math.hypot(rx,ry)+side*1.65;if(s<score){score=s;best=b}}if(!best){let sorted=arrows.filter(b=>b!==a).sort((b,c)=>{let pb=b.p.at(-1),pc=c.p.at(-1);return (pb[0]*dx+pb[1]*dy)-(pc[0]*dx+pc[1]*dy)||Math.abs((pb[0]-x)*dy-(pb[1]-y)*dx)-Math.abs((pc[0]-x)*dy-(pc[1]-y)*dx)});best=sorted[0]}if(best)selected=best.id}
 function cycle(dir=1){if(!arrows.length)return;showSelect=true;hover=null;let i=arrows.findIndex(a=>a.id===selected);selected=arrows[(i+dir+arrows.length)%arrows.length].id}
 function hint(){if(animation||modal)return;let a=arrows.find(a=>!a.boss&&trace(a).ok)||arrows.find(a=>trace(a).ok);if(a){hints++;highlight=a.id;highlightUntil=performance.now()+4500;selected=a.id;showSelect=true;status("緑色の矢印は外へ逃がせるよ！","good");notify("緑の矢印に注目！")}}
-function openModal(type){modal=type;let html="";if(type==="how"){html=`<h2>遊び方</h2><div class="rules-list"><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M8 30H24V13H53" stroke="#181910" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="m52 7 12 6-12 6" fill="#181910"/></svg></div><div><b>① 進める矢印を選ぶ</b><p>矢印の先が向く方向に、盤面の外まで道が空いていれば、シューッと進んで消える！</p></div></div><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M7 30H22V18H39" stroke="#c64731" stroke-width="4" fill="none"/><path d="m37 12 11 6-11 6" fill="#c64731"/><path d="M54 4V35" stroke="#181910" stroke-width="5" stroke-linecap="round"/></svg></div><div><b>② ぶつかったら動けない</b><p>途中に別の矢印があるとぶつかって元に戻る。邪魔な矢印を先に消そう。</p></div></div><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M8 29H25V9H42V25H55" stroke="#f1cb44" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="M8 29H25V9H42V25H55" stroke="#a97808" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="m54 18 12 7-12 7" fill="#a97808"/></svg></div><div><b>③ 金のボスも消してクリア</b><p>中央の金色の矢印も同じルール。すべての矢印を外に逃がせばステージクリア！</p></div></div></div><h3 style="margin:0;font-size:15px">操作方法</h3><div class="control-grid"><div class="control-card"><b>スマホ・タブレット</b><p>矢印のどこでもタップ。縦・横画面に対応。</p></div><div class="control-card"><b>マウス</b><p>矢印をクリックして発射。</p></div><div class="control-card"><b>キーボード</b><p>方向キー／WASDで選択、Enter／Spaceで発射。Tabで順番に選択。H: ヒント、Esc: メニュー。</p></div><div class="control-card"><b>PS4・PS5・Backbone</b><p>十字キー／左スティックで選択、×／Aで発射、○／Bで戻る。△／Y: ヒント、Options／Menu: メニュー。</p></div></div><button class="btn primary" data-action="close">戻る <span>←</span></button>`}
- else if(type==="pause")html=`<h2>メニュー</h2><p>ステージ ${stage}　残り ${arrows.length} 本</p><button class="btn primary" data-action="close">ゲームに戻る <span>→</span></button><button class="btn secondary" data-action="how">遊び方 <span>?</span></button><button class="btn secondary" data-action="restart">やり直す <span>↻</span></button><button class="btn secondary" data-action="title">タイトルへ <span>←</span></button>`;
+function openModal(type){modal=type;let html="";if(type==="how"){html=`<h2>遊び方</h2><div class="rules-list"><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M8 30H24V13H53" stroke="#181910" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="m52 7 12 6-12 6" fill="#181910"/></svg></div><div><b>① 進める矢印を選ぶ</b><p>矢印の先が向く方向に、盤面の外まで道が空いていれば、シューッと進んで消える！</p></div></div><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M7 30H22V18H39" stroke="#c64731" stroke-width="4" fill="none"/><path d="m37 12 11 6-11 6" fill="#c64731"/><path d="M54 4V35" stroke="#181910" stroke-width="5" stroke-linecap="round"/></svg></div><div><b>② ぶつかったら動けない</b><p>途中に別の矢印があるとぶつかって元に戻る。邪魔な矢印を先に消そう。</p></div></div><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M8 29H25V9H42V25H55" stroke="#f1cb44" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="M8 29H25V9H42V25H55" stroke="#a97808" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="m54 18 12 7-12 7" fill="#a97808"/></svg></div><div><b>③ 金のボスも消してクリア</b><p>中央の金色の矢印も同じルール。すべての矢印を外に逃がせばステージクリア！</p></div></div></div><h3 style="margin:0;font-size:15px">操作方法</h3><div class="control-grid"><div class="control-card"><b>スマホ・タブレット</b><p>矢印のどこでもタップ。縦・横画面に対応。</p></div><div class="control-card"><b>マウス</b><p>矢印をクリックして発射。</p></div><div class="control-card"><b>キーボード</b><p>方向キー／WASDで選択、Enter／Spaceで発射。Tabで順番に選択。H: ヒント、Esc: ポーズ、Home: ホーム。</p></div><div class="control-card"><b>PS4・PS5・Backbone</b><p>十字キー／左スティックで選択、×／Aで発射、○／Bで戻る。△／Y: ヒント、Options／Menu: ポーズ。SHARE／Create／View または L3＋R3の長押し: ホーム。</p></div></div><button class="btn primary" data-action="close">戻る <span>←</span></button>`}
+ else if(type==="pause")html=`<div class="pause-brand">しょーでんゲームズ</div><h2>ポーズ</h2><p>ステージ ${stage}　残り ${arrows.length} 本</p><button class="btn primary" data-action="close">ゲームを再開 <span>▶</span></button><button class="btn secondary" data-action="how">遊び方 <span>?</span></button><button class="btn secondary" data-action="restart">やり直す <span>↻</span></button><button class="btn secondary" data-action="title">ゲームのタイトルへ <span>←</span></button><button class="btn secondary" data-action="launcher-home" ${padConnected?"hidden":""}>しょーでんゲームズ ホーム <span>⌂</span></button><p class="pause-hint">Options / Menu / Esc：再開　Home / SHARE・Create・View / L3＋R3長押し：ホーム</p>`;
  else if(type==="clear")html=`<div class="clear-mark">◆</div><h2>ぶっかー！ クリア！</h2><p>黒い矢印も金のボスも、すべて脱出成功！</p><div class="clear-details"><div><small>ステージ</small><b>${stage}</b></div><div><small>消した矢印</small><b>${totalCount} 本</b></div><div><small>衝突</small><b>${misses} 回</b></div></div><button class="btn primary" data-action="next">次のステージ <span>→</span></button><button class="btn secondary" data-action="restart">もう一度 <span>↻</span></button><button class="btn secondary" data-action="title">タイトルへ <span>←</span></button>`;
  else if(type==="restart")html=`<h2>やり直す？</h2><p>このステージの矢印をすべて元に戻します。</p><button class="btn primary" data-action="restart">やり直す <span>↻</span></button><button class="btn secondary" data-action="close">キャンセル</button>`;
- $("dialog").innerHTML=html;$("overlay").classList.add("open");menuIndex=0;setMenuFocus(false);$("dialog").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>action(b.dataset.action)));if(animation&&!animation.pauseAt)animation.pauseAt=performance.now()
+ $("dialog").innerHTML=html;$("dialog").classList.toggle("common-pause-dialog",type==="pause"||type==="restart");$("overlay").classList.toggle("common-pause",type==="pause"||type==="restart");$("overlay").classList.add("open");menuIndex=0;setMenuFocus(false);$("dialog").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>action(b.dataset.action)));if(animation&&!animation.pauseAt)animation.pauseAt=performance.now()
 }
-let howFromPause=false;
-function closeModal(){if(animation?.pauseAt){animation.start+=performance.now()-animation.pauseAt;delete animation.pauseAt}modal="";$("overlay").classList.remove("open");document.querySelectorAll(".padfocus").forEach(e=>e.classList.remove("padfocus"))}
-function action(a){if(a==="close"){if(modal==="how"&&howFromPause){howFromPause=false;openModal("pause")}else closeModal()}if(a==="how"){howFromPause=true;openModal("how")}if(a==="restart")startLevel(false);if(a==="next"){stage++;startLevel(true)}if(a==="title"){closeModal();animation=null;showScreen("title");menuIndex=0}}
-$("startBtn").onclick=()=>{stage=1;startLevel(true)};$("howBtn").onclick=()=>{howFromPause=false;openModal("how")};$("pauseBtn").onclick=()=>openModal("pause");$("restartBtn").onclick=()=>openModal("restart");$("hintBtn").onclick=hint;$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent="音 "+(sound?"ON":"OFF")};
+let howFromPause=false,restartFromPause=false;
+let padConnected=false,hostPad=null,hostPadAt=-Infinity,homeHoldAt=null,homeSent=false;
+const inFrame=window.parent!==window;
+function parentHasHomeDock(){
+ try{return inFrame&&!document.fullscreenElement&&!document.webkitFullscreenElement&&!!window.parent.document.getElementById("game-home-dock")}catch{return false}
+}
+function tellLauncher(data){
+ if(!inFrame)return;
+ try{let origin=location.origin;try{origin=window.parent.location.origin}catch{if(document.referrer)origin=new URL(document.referrer).origin;else origin="*"}window.parent.postMessage(data,origin==="null"?"*":origin)}catch{}
+}
+function syncHomeButton(connected=padConnected,force=false){
+ const changed=padConnected!==connected;padConnected=connected;
+ const home=$("launcherHome"),ownedByParent=parentHasHomeDock();
+ home.hidden=connected||ownedByParent;
+ document.body.classList.toggle("home-key-space",!connected);
+ const pauseHome=$("dialog").querySelector?.('[data-action="launcher-home"]');
+ if(pauseHome)pauseHome.hidden=connected;
+ if(changed||force){tellLauncher({type:"shooden:gamepad-status",connected});requestAnimationFrame(resize)}
+}
+// The supplied launcher sends the first physical controller each animation frame.
+window.shoodenPauseHostPad=pad=>{hostPad=pad;hostPadAt=performance.now()};
+function returnToLauncher(){
+ if(homeSent)return;homeSent=true;
+ window.shoodenDisposeAudio();
+ if(inFrame){tellLauncher({type:"shooden:return-home"});return}
+ location.href=location.protocol==="file:"?"https://shoodenn.github.io/gamemodenaaaaa/index.html":new URL("index.html",location.href).href;
+}
+$("launcherHome").addEventListener("click",returnToLauncher);
+$("launcherHome").addEventListener("contextmenu",e=>e.preventDefault());
+document.addEventListener("pointerdown",e=>prepareAudio(e),{capture:true,passive:true});
+document.addEventListener("fullscreenchange",()=>syncHomeButton(padConnected,true));
+document.addEventListener("webkitfullscreenchange",()=>syncHomeButton(padConnected,true));
+window.addEventListener("gamepadconnected",()=>syncHomeButton(true,true));
+window.addEventListener("gamepaddisconnected",()=>{let p=readPads();if(!p.length){hostPad=null;hostPadAt=-Infinity;syncHomeButton(false,true)}});
+
+function closeModal(){if(animation?.pauseAt){animation.start+=performance.now()-animation.pauseAt;delete animation.pauseAt}modal="";$("overlay").classList.remove("open");document.querySelectorAll(".padfocus").forEach(e=>e.classList.remove("padfocus"));if(mode==="game")$("board").focus?.({preventScroll:true})}
+function action(a){if(a==="launcher-home"){returnToLauncher();return}if(a==="close"){if(modal==="restart"&&restartFromPause){restartFromPause=false;openModal("pause");return}if(modal==="how"&&howFromPause){howFromPause=false;openModal("pause")}else closeModal()}if(a==="how"){howFromPause=true;openModal("how")}if(a==="restart"){if(modal==="pause"){restartFromPause=true;openModal("restart");return}restartFromPause=false;startLevel(false);}if(a==="next"){stage++;startLevel(true)}if(a==="title"){closeModal();animation=null;showScreen("title");menuIndex=0}}
+$("startBtn").onclick=()=>{stage=1;startLevel(true)};$("howBtn").onclick=()=>{howFromPause=false;openModal("how")};$("pauseBtn").onclick=()=>openModal("pause");$("restartBtn").onclick=()=>{restartFromPause=false;openModal("restart")};$("hintBtn").onclick=hint;$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent="音 "+(sound?"ON":"OFF")};
 let menuIndex=0;
-function menuButtons(){return modal?Array.from($("dialog").querySelectorAll("button")):mode==="title"?[$("startBtn"),$("howBtn")]:[]}
-function setMenuFocus(visual=true){document.querySelectorAll(".padfocus").forEach(e=>e.classList.remove("padfocus"));let b=menuButtons();if(b.length){menuIndex=(menuIndex+b.length)%b.length;if(visual){b[menuIndex].classList.add("padfocus");b[menuIndex].scrollIntoView({block:"nearest",inline:"nearest"})}}}
+function menuButtons(){return modal?Array.from($("dialog").querySelectorAll("button")).filter(b=>!b.hidden&&!b.disabled):mode==="title"?[$("startBtn"),$("howBtn")]:[]}
+function setMenuFocus(visual=true){document.querySelectorAll(".padfocus").forEach(e=>e.classList.remove("padfocus"));let b=menuButtons();if(b.length){menuIndex=((menuIndex%b.length)+b.length)%b.length;if(visual){b[menuIndex].classList.add("padfocus");b[menuIndex].scrollIntoView({block:"nearest",inline:"nearest"})}}}
 function menuMove(d){menuIndex+=d;setMenuFocus(true)}
-function confirm(){let b=menuButtons();if(b.length){b[(menuIndex+b.length)%b.length].click()}else if(mode==="game"){showSelect=true;fire(selected)}}
-function back(){if(modal){if(modal==="clear")return;if(modal==="how"&&howFromPause){howFromPause=false;openModal("pause")}else closeModal()}else if(mode==="game")openModal("pause")}
+function confirm(){let b=menuButtons();if(b.length){b[((menuIndex%b.length)+b.length)%b.length].click()}else if(mode==="game"){showSelect=true;fire(selected)}}
+function back(){if(modal){if(modal==="clear")return;if(modal==="restart"&&restartFromPause){restartFromPause=false;openModal("pause");return}if(modal==="how"&&howFromPause){howFromPause=false;openModal("pause")}else closeModal()}else if(mode==="game")openModal("pause")}
 function control(cmd){if(cmd==="back"){back();return}if(cmd==="start"){if(mode==="game"&&!modal)openModal("pause");else if(modal==="pause")closeModal();else confirm();return}if(cmd==="confirm"){confirm();return}if(modal||mode==="title"){if(cmd==="up"||cmd==="left")menuMove(-1);if(cmd==="down"||cmd==="right")menuMove(1);return}if(cmd==="hint"){hint();return}if(cmd==="prev"||cmd==="next"){cycle(cmd==="prev"?-1:1);return}if(cmd==="up")navigate(0,-1);if(cmd==="down")navigate(0,1);if(cmd==="left")navigate(-1,0);if(cmd==="right")navigate(1,0)}
-document.addEventListener("keydown",e=>{let k=e.key.toLowerCase(),map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right",enter:"confirm"," ":"confirm",escape:"back",h:"hint",p:"start"};if(k==="tab"&&mode==="game"&&!modal){e.preventDefault();cycle(e.shiftKey?-1:1);return}if(map[k]){if((k==="enter"||k===" ")&&e.target.tagName==="BUTTON"&&!e.target.classList.contains("padfocus"))return;e.preventDefault();if(!e.repeat||["up","down","left","right"].includes(map[k]))control(map[k])}});
-let padState={},nextRepeat=0,lastPadDir="",padName="";
-function pollPad(now){let pads=[];try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{}let p=pads[0];if(!p){if(padName){padName="";$("padTag").textContent="🎮 コントローラー待機中"}padState={};lastPadDir="";return}
- if(p.id!==padName){padName=p.id;$("padTag").textContent="🎮 接続中"}
- const pressed=i=>!!p.buttons[i]?.pressed;let dx=p.axes[0]||0,dy=p.axes[1]||0,dir=pressed(12)?"up":pressed(13)?"down":pressed(14)?"left":pressed(15)?"right":Math.abs(dx)>.55||Math.abs(dy)>.55?(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up")):"";
+document.addEventListener("keydown",e=>{if(e.code==="Home"){e.preventDefault();returnToLauncher();return}prepareAudio(e);let k=e.key.toLowerCase(),map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right",enter:"confirm"," ":"confirm",escape:"back",h:"hint",p:"start"};if(k==="tab"&&mode==="game"&&!modal){e.preventDefault();cycle(e.shiftKey?-1:1);return}if(map[k]){if((k==="enter"||k===" ")&&e.target.tagName==="BUTTON"&&!e.target.classList.contains("padfocus"))return;e.preventDefault();if(!e.repeat||["up","down","left","right"].includes(map[k]))control(map[k])}});
+let padState={},nextRepeat=0,lastPadDir="",padName="",padIdentity="";
+function readPads(){try{return Array.from((navigator.getGamepads||navigator.webkitGetGamepads)?.call(navigator)||[]).filter(p=>p&&p.connected!==false)}catch{return []}}
+function pollPad(now){
+ const pads=readPads();let p=pads[0]||((now-hostPadAt<350)?hostPad:null);
+ if(!p){if(padName||padConnected){padName="";padIdentity="";$("padTag").textContent="🎮 コントローラー待機中";syncHomeButton(false,true)}padState={};lastPadDir="";homeHoldAt=null;return}
+ const identity=String(p.index??0)+":"+String(p.id||"pad");
+ const pressed=i=>!!(p.buttons?.[i]?.pressed||p.buttons?.[i]?.value>.5);
+ const buttons={0:"confirm",1:"back",3:"hint",9:"start",4:"prev",5:"next"};
+ if(identity!==padIdentity){padIdentity=identity;padName=p.id||"pad";$("padTag").textContent="🎮 接続中";syncHomeButton(true,true);for(const i of [0,1,3,4,5,8,9,16])padState[i]=pressed(+i);homeHoldAt=null;lastPadDir="";return}
+ if(!padConnected)syncHomeButton(true,true);
+ if((pressed(8)&&!padState[8])||(pressed(16)&&!padState[16])){returnToLauncher();return}
+ padState[8]=pressed(8);padState[16]=pressed(16);
+ if(pressed(10)&&pressed(11)){if(homeHoldAt===null)homeHoldAt=now;else if(now-homeHoldAt>=650){returnToLauncher();return}}else homeHoldAt=null;
+ let dx=p.axes?.[0]||0,dy=p.axes?.[1]||0,dir=pressed(12)?"up":pressed(13)?"down":pressed(14)?"left":pressed(15)?"right":Math.abs(dx)>.55||Math.abs(dy)>.55?(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up")):"";
  if(dir){if(dir!==lastPadDir||now>nextRepeat){control(dir);nextRepeat=now+(dir!==lastPadDir?290:125)}}lastPadDir=dir;
- const buttons={0:"confirm",1:"back",3:"hint",9:"start",4:"prev",5:"next"};for(let i in buttons){let cur=pressed(+i);if(cur&&!padState[i])control(buttons[i]);padState[i]=cur}
+ for(const i in buttons){let cur=pressed(+i);if(cur&&!padState[i])control(buttons[i]);padState[i]=cur}
 }
 function tick(now){pollPad(now);if(mode==="game"){if(animation&&!modal){let a=animation,t=clamp((now-a.start)/a.duration,0,1);a.shift=a.ok?a.amount*(t<.15?(.15*Math.pow(t/.15,1.5)):t):a.amount*Math.sin(t*Math.PI);if(t===1){if(a.ok){arrows=arrows.filter(x=>x.id!==a.id);let old=original.find(x=>x.id===a.id)?.p.at(-1);selected=arrows.slice().sort((x,y)=>{let px=x.p.at(-1),py=y.p.at(-1);return Math.hypot(px[0]-old[0],px[1]-old[1])-Math.hypot(py[0]-old[0],py[1]-old[1])})[0]?.id??null;updateHUD();status("いいぞ！ 残り "+arrows.length+" 本。","good");if(!arrows.length){animation=null;beep("clear");openModal("clear")}}else status("先に邪魔な矢印を逃がそう。","warn");animation=null}}
  if(toastUntil&&now>toastUntil){$("toast").className="toast";toastUntil=0}paint($("board"),arrows,W,H,true)}requestAnimationFrame(tick)}
-const preview=makeLevel(23,19,1);const ro=new ResizeObserver(resize);ro.observe($("boardSpace"));ro.observe($("preview"));window.addEventListener("resize",resize);window.addEventListener("orientationchange",()=>setTimeout(resize,150));requestAnimationFrame(()=>{resize();requestAnimationFrame(tick)});
+const preview=makeLevel(23,19,1);syncHomeButton(!!readPads().length,true);const ro=new ResizeObserver(resize);ro.observe($("boardSpace"));ro.observe($("preview"));window.addEventListener("resize",resize);window.addEventListener("orientationchange",()=>setTimeout(resize,150));requestAnimationFrame(()=>{resize();requestAnimationFrame(tick)});
 </script></body></html>
