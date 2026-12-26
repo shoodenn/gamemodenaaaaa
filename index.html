@@ -287,6 +287,50 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 #common-pause-card p{font-size:10px;line-height:1.5;color:#a8bfd3;margin:14px 0 0;white-space:normal;font-weight:400}
 @media(max-height:280px){#common-pause-card{padding:12px}#common-pause-card h2{margin-bottom:10px;font-size:19px}#common-pause-card button{min-height:36px}#common-pause-card p{margin-top:9px}}
 
+/* 既存のアイコン幅・縦横別サイズは変更しない。追加タイトルは横スクロールの中だけに収める。 */
+.rail{width:100%;max-width:100%;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.rail .tile{flex-shrink:0}
+.rail .tile-title{max-height:var(--rail-title-height,none);overflow:hidden}
+.detail-size-slot{position:relative}
+.detail-size-slot>#selected-title,.detail-size-slot>#selected-description{position:absolute;inset:0;overflow:auto;scrollbar-width:thin}
+/* HD 16:9 固定キャンバス。元の1280×720時のタイル幅（15%=192px）を維持。 */
+#viewport{background:#080e1b}
+#viewport .shell{
+ --pad:66.56px;position:absolute;display:flex;flex-direction:column;
+ width:1280px;height:720px;min-height:720px;max-height:720px;
+ transform-origin:top left;overflow:hidden;isolation:isolate;
+}
+#viewport .shell .topbar{display:flex;flex-wrap:nowrap;gap:16px;min-height:65px;padding:10px var(--pad);flex:0 0 auto}
+#viewport .shell .brand{gap:13px}
+#viewport .shell .brand-mark{width:39px;height:39px;flex-basis:39px;font-size:24px;border-radius:12px}
+#viewport .shell h1{font-size:30px}
+#viewport .shell .top-actions{gap:12px}
+#viewport .shell .fullscreen{min-height:43px;padding:5px 9px;font-size:11px}
+#viewport .shell .fullscreen-mark{font-size:22px}
+#viewport .shell .status{flex-direction:row;align-items:center;gap:10px}
+#viewport .shell #clock{font-size:18px}
+#viewport .shell .device-strip{order:0;flex-wrap:wrap}
+#viewport .shell main{width:100%;flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding:13px 0 12px}
+#viewport .shell .section-heading{margin:0 var(--pad) 8px}
+#viewport .shell .rail{width:100%;max-width:100%;flex:0 0 auto;gap:23px;padding:9px var(--pad) 12px}
+#viewport .shell .tile{flex:0 0 192px;gap:10px}
+#viewport .shell .tile-art{border-radius:15px}
+#viewport .shell .tile-title{font-size:14.72px}
+#viewport .shell .detail{flex:1 1 0;min-height:0;margin:12px var(--pad) 0;padding:16px 30px;gap:26px;border-radius:24px}
+#viewport .shell .detail-content{max-width:none;min-width:0;flex:1 1 0}
+#viewport .shell .kind{font-size:11px;margin-bottom:7px}
+#viewport .shell :is(#selected-title,.detail-title-measure){font-size:38px;line-height:1.18;margin-bottom:5px}
+#viewport .shell :is(#selected-description,.detail-description-measure){font-size:15px;line-height:1.4;margin-bottom:8px}
+#viewport .shell .preview{width:180px;max-height:100%;object-fit:contain;border-radius:18px}
+#viewport .shell .open{font-size:15px;min-height:40px;padding:7px 24px}
+#viewport .shell .footer{flex:0 0 auto;padding:10px var(--pad)}
+#viewport .shell .touch-controls{flex:0 0 105px;min-height:105px;padding:5px var(--pad) 8px;flex-direction:row;justify-content:space-between;align-items:center;border-left:0;border-top:1px solid var(--line)}
+#viewport .shell .dpad{width:90px;height:90px;gap:3px}
+#viewport .shell .touch-button{font-size:17px;border-radius:8px}
+#viewport .shell .action-buttons .touch-button{width:62px;height:62px;font-size:22px}
+#viewport .shell .action-buttons .touch-button span{font-size:11px}
+#viewport .shell.gamepad-mode .touch-controls{display:none!important}
+#viewport .shell.gamepad-mode .footer{display:flex}
 </style>
 </head>
 <body>
@@ -384,7 +428,10 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 'use strict';
 const $=id=>document.getElementById(id);
 const tiles=Array.from(document.querySelectorAll('.tile'));
-for(const tile of tiles){
+ // Measure only the original six cards, whose sizes were supplied by the user.
+ // New games can grow the scrollable list, not the reserved launcher layout.
+ const layoutReferenceTiles=tiles.slice(0,6);
+ for(const tile of layoutReferenceTiles){
  const title=document.createElement('h2'),description=document.createElement('p');
  title.className='detail-title-measure detail-measure';
  description.className='detail-description-measure detail-measure';
@@ -455,6 +502,11 @@ function syncGameHomeDock(parentConnected=!!getConnectedPads().length){
 const gameHomeHold=new Map();
 const wiredGameDocuments=new WeakSet();
 let fitScale=1,fitQueued=false;
+ function lockRailTitleHeight(){
+  rail.style.removeProperty('--rail-title-height');
+  let max=0;for(const tile of layoutReferenceTiles){const label=tile.querySelector('.tile-title');if(label)max=Math.max(max,label.offsetHeight)}
+  if(max>0)rail.style.setProperty('--rail-title-height',Math.ceil(max)+'px');
+ }
 // ブラウザのアドレスバー・ウィンドウサイズ・画面回転にも追従。
 // レイアウトの自然な実寸を測り、縦横どちらも収まるまで縮小する。
 function fitViewport(){
@@ -473,20 +525,16 @@ function fitViewport(){
  const safe={top:px(computed?.paddingTop),right:px(computed?.paddingRight),bottom:px(computed?.paddingBottom),left:px(computed?.paddingLeft)};
  const width=Math.max(1,fullWidth-safe.left-safe.right);
  const height=Math.max(1,fullHeight-safe.top-safe.bottom);
- let scale=1;
- for(let i=0;i<12;i++){
-  shell.style.width=(width/scale)+'px';
-  shell.style.minHeight=(height/scale)+'px';
-  shell.style.transform='scale('+scale+')';
-  const requiredWidth=Math.max(shell.offsetWidth,shell.scrollWidth);
-  const requiredHeight=Math.max(shell.offsetHeight,shell.scrollHeight);
-  if(requiredWidth*scale<=width+1&&requiredHeight*scale<=height+1)break;
-  scale*=Math.min(1,width/requiredWidth/scale,height/requiredHeight/scale)*.994;
- }
+ // Fit the entire HD plane into the safe rectangle, with letterboxing on both axes.
+ // 1280×720 reference geometry never depends on the number of games.
+ const hdWidth=1280,hdHeight=720;
+ const scale=Math.min(width/hdWidth,height/hdHeight);
  fitScale=scale;
- shell.style.width=(width/scale)+'px';
- shell.style.minHeight=(height/scale)+'px';
+ shell.style.width=hdWidth+'px';shell.style.height=hdHeight+'px';shell.style.minHeight=hdHeight+'px';
+ shell.style.left=(safe.left+(width-hdWidth*scale)/2)+'px';
+ shell.style.top=(safe.top+(height-hdHeight*scale)/2)+'px';
  shell.style.transform='scale('+scale+')';
+ lockRailTitleHeight();
  revealSelected(false,true);
 }
 function scheduleFit(){
@@ -496,11 +544,16 @@ function scheduleFit(){
 }
 function revealSelected(smooth=true,force=false){
  const tile=tiles[selected];if(!tile)return;
- const a=tile.getBoundingClientRect(),b=rail.getBoundingClientRect();
- if(a.left<b.left+6||a.right>b.right-6){
-  const distance=(a.left+a.width/2)-(b.left+b.width/2);
-  rail.scrollTo({left:rail.scrollLeft+distance/fitScale,behavior:smooth&&!reduced?'smooth':'instant'});
- }
+  const a=tile.getBoundingClientRect(),b=rail.getBoundingClientRect(),scale=Math.max(.01,fitScale);
+  const max=Math.max(0,rail.scrollWidth-rail.clientWidth);if(!max)return;
+  const left=(a.left-b.left)/scale,right=(a.right-b.left)/scale,visible=rail.clientWidth;
+  // Scroll just far enough to show the selected icon. Clamp to the actual rail extent.
+  let destination=rail.scrollLeft;
+  if(right-left>visible-12)destination+=(left+right-visible)/2;
+  else if(left<6)destination+=left-6;
+  else if(right>visible-6)destination+=right-visible+6;
+  destination=Math.max(0,Math.min(max,destination));
+  if(Math.abs(destination-rail.scrollLeft)>.5)rail.scrollTo({left:destination,behavior:smooth&&!reduced?'smooth':'auto'});
 }
 window.addEventListener('resize',scheduleFit);
 window.addEventListener('orientationchange',()=>{
@@ -837,7 +890,7 @@ function input(action,focus=true){
  }
  effect('move');
  if(action==='left'||action==='right'){
-  if(zone==='fullscreen')zone='rail';
+  zone='rail';
   select(selected+(action==='right'?1:-1),{focus});
  }
  else if(action==='down'){zone=zone==='fullscreen'?'rail':'open';select(selected,{focus});}
@@ -849,7 +902,7 @@ function input(action,focus=true){
  }
 }
 tiles.forEach((tile,i)=>{
- tile.addEventListener('focus',()=>{zone='rail';select(i);});
+ tile.addEventListener('focus',()=>{const changed=zone!=='rail'||selected!==i;zone='rail';if(changed)select(i);});
  tile.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!launching){if(i!==selected&&(soundReady||audioContext?.state==='running'))effect('move');zone='rail';select(i,{scroll:false});}});
  tile.addEventListener('click',e=>{zone='rail';select(i,{scroll:false});remember();if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();activate();}});
 });
