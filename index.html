@@ -342,6 +342,19 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
  flex:0 0 auto;border-radius:50%;font-size:24px}
 #viewport #touchControls .action-buttons .touch-button span{font-size:12px}
 @media(max-height:300px){#viewport #touchControls:not([hidden]){gap:7px;justify-content:flex-start;padding-top:7px}}
+/* 縦画面だけは独立タッチパネルを下へ。HD表示部は上の空き領域で等比フィット。 */
+#viewport #touchControls[data-layout="bottom"]:not([hidden]){
+ flex-direction:row;justify-content:space-between;align-items:center;
+ gap:8px;padding:9px 14px;border-left:0;border-top:1px solid var(--line);
+}
+#viewport #touchControls[data-layout="bottom"] .dpad{
+ width:var(--touch-dpad-size,146px);height:var(--touch-dpad-size,146px);
+}
+#viewport #touchControls[data-layout="bottom"] .action-buttons{width:auto;gap:8px}
+#viewport #touchControls[data-layout="bottom"] .action-buttons .touch-button{
+ width:var(--touch-action-size,73px);height:var(--touch-action-size,73px);
+}
+
 #viewport .shell.gamepad-mode .footer{display:flex}
 </style>
 </head>
@@ -547,21 +560,32 @@ function fitViewport(){
  // Reserve a separate, unscaled touch panel at the right. Only the game display is 16:9.
  const showTouch=!!touchControls&&!shell.classList.contains('gamepad-mode')&&window.matchMedia('(pointer:coarse), (any-pointer:coarse), (max-width:700px)').matches;
  const gap=showTouch?8:0;
- const panelWidth=showTouch?Math.max(1,Math.min(220,Math.floor(width*.46),Math.max(156,Math.round(width*.24)))):0;
- const gameWidth=Math.max(1,width-panelWidth-gap);
+ const bottomLayout=showTouch&&fullHeight>fullWidth;
+ // 横画面はこれまでの右パネル幅を維持。縦画面のみ下の高さを確保。
+ const panelWidth=showTouch?(bottomLayout?width:Math.max(1,Math.min(220,Math.floor(width*.46),Math.max(156,Math.round(width*.24))))):0;
+ const panelHeight=showTouch?(bottomLayout?Math.max(1,Math.min(Math.floor(height*.48),Math.max(164,Math.min(212,Math.round(width*.45)+24)))):height):0;
+ const gameWidth=Math.max(1,width-(showTouch&&!bottomLayout?panelWidth+gap:0));
+ const gameHeight=Math.max(1,height-(bottomLayout?panelHeight+gap:0));
  if(touchControls){
   touchControls.hidden=!showTouch;
+  touchControls.dataset.layout=bottomLayout?'bottom':'right';
   touchControls.style.setProperty('--touch-panel-width',panelWidth+'px');
-  touchControls.style.left=(safe.left+gameWidth+gap)+'px';
-  touchControls.style.top=safe.top+'px';
+  if(bottomLayout){
+   const dpad=Math.max(56,Math.min(174,Math.floor(panelWidth*.40),panelHeight-20));
+   const actionSize=Math.max(32,Math.min(82,Math.floor((panelWidth-dpad-38)/2),panelHeight-20));
+   touchControls.style.setProperty('--touch-dpad-size',dpad+'px');
+   touchControls.style.setProperty('--touch-action-size',actionSize+'px');
+  }
+  touchControls.style.left=(safe.left+(bottomLayout?0:gameWidth+gap))+'px';
+  touchControls.style.top=(safe.top+(bottomLayout?gameHeight+gap:0))+'px';
   touchControls.style.width=panelWidth+'px';
-  touchControls.style.height=height+'px';
+  touchControls.style.height=panelHeight+'px';
  }
- const scale=Math.min(gameWidth/hdWidth,height/hdHeight);
+ const scale=Math.min(gameWidth/hdWidth,gameHeight/hdHeight);
  fitScale=scale;
  shell.style.width=hdWidth+'px';shell.style.height=hdHeight+'px';shell.style.minHeight=hdHeight+'px';
  shell.style.left=(safe.left+(gameWidth-hdWidth*scale)/2)+'px';
- shell.style.top=(safe.top+(height-hdHeight*scale)/2)+'px';
+ shell.style.top=(safe.top+(gameHeight-hdHeight*scale)/2)+'px';
  shell.style.transform='scale('+scale+')';
  lockRailTitleHeight();
  revealSelected(false,true);
