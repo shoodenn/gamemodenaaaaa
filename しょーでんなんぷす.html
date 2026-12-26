@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#edf4f2">
+<title>しょーでんなんぷす</title>
+<style>
+:root{--ink:#183a37;--muted:#647e79;--accent:#087e71;--line:#c9dbd7;--bg:#edf4f2;--paper:#fff;--error:#bb3b3b}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic",Meiryo,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh}button,select{font:inherit;color:inherit}button{cursor:pointer;border:0}button:focus-visible,select:focus-visible{outline:3px solid #f0ab49;outline-offset:3px}
+main{max-width:980px;margin:auto;padding:36px 24px 48px}header{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:30px}h1{font-size:clamp(32px,5vw,48px);line-height:1.1;margin:0;letter-spacing:.03em}header p{margin:8px 0 0;color:var(--muted);font-size:14px}.tag{font-size:13px;letter-spacing:.16em;color:var(--accent);font-weight:700}
+.layout{display:grid;grid-template-columns:minmax(0,520px) minmax(220px,1fr);gap:32px;align-items:start}.board-panel,.controls{background:var(--paper);border:1px solid #d6e4e0;border-radius:18px;padding:22px;box-shadow:0 8px 30px #2648480a}
+.stats{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;gap:10px}.stat{display:flex;flex-direction:column;gap:3px}.stat span{font-size:12px;color:var(--muted);font-weight:600}.stat strong{font-size:20px;font-variant-numeric:tabular-nums}.stat:last-child{text-align:right}
+#board{width:100%;aspect-ratio:1;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));grid-template-rows:repeat(9,minmax(0,1fr));border:2px solid var(--ink);background:var(--ink);overflow:hidden;border-radius:5px}
+.cell{min-width:0;min-height:0;padding:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:#fff;display:grid;place-items:center;position:relative;font-size:clamp(16px,4.8vw,28px);font-weight:500;color:var(--accent);line-height:1;touch-action:manipulation}
+.cell:nth-child(9n){border-right:0}.cell:nth-child(n+73){border-bottom:0}.cell.block-right{border-right:2px solid var(--ink)}.cell.block-bottom{border-bottom:2px solid var(--ink)}.cell.given{font-weight:700;color:var(--ink)}.cell.related{background:#e9f3f0}.cell.same{background:#c8e4dd}.cell.selected{background:#9bd3c6;box-shadow:inset 0 0 0 2px var(--accent);z-index:1}.cell.wrong{color:var(--error);background:#ffe8e4}.cell.selected.wrong{box-shadow:inset 0 0 0 2px var(--error)}.cell.given.wrong{color:var(--ink)}
+.notes{position:absolute;inset:3px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);align-items:center;text-align:center;font-size:clamp(7px,1.6vw,12px);color:#567b72;font-weight:600}
+#message{margin:15px 0 0;min-height:42px;font-size:14px;line-height:1.5;color:var(--muted)}#message.success{color:var(--accent);font-weight:700}#message.alert{color:var(--error)}
+.controls h2{font-size:15px;margin:0 0 12px;color:var(--muted)}.difficulty{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;padding:4px;background:#ecf2f0;border-radius:10px;margin-bottom:14px}.difficulty button{padding:9px 3px;background:transparent;border-radius:7px;font-size:14px;font-weight:650}.difficulty button[aria-pressed=true]{background:#fff;box-shadow:0 1px 4px #0001;color:var(--accent)}.primary{background:var(--accent);color:white;padding:13px;border-radius:10px;width:100%;font-weight:700}.primary:hover{background:#066c61}.separator{border-top:1px solid #e1ebe8;margin:22px 0}.numpad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.num{height:57px;border-radius:10px;background:#edf5f2;color:var(--accent);font-size:26px;line-height:1;font-weight:650;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.num small{font-size:10px;color:var(--muted);font-weight:500}.num:hover,.tool:hover{background:#dceee7}.num.done{opacity:.4}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-top:12px}.tool{border:1px solid #d9e7e1;background:white;border-radius:9px;min-height:46px;font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:5px}.tool[aria-pressed=true]{background:#d2ebe5;border-color:var(--accent);color:#045e54}.tool:disabled{opacity:.45;cursor:default}.icon{font-size:18px}.help{font-size:13px;line-height:1.7;color:var(--muted);margin-top:16px}.footer{font-size:12px;color:var(--muted);text-align:center;margin-top:24px}.footer a{color:var(--accent)}
+@media(max-width:760px){main{max-width:560px;padding:22px 12px 24px}header{margin-bottom:17px;padding:0 5px}.layout{grid-template-columns:1fr;gap:12px}.board-panel,.controls{padding:12px;border-radius:12px}.stats{margin-bottom:9px}.stat span{font-size:11px}.stat strong{font-size:18px}.controls{display:flex;flex-direction:column}.controls .separator{margin:14px 0}.numpad{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px}.num{height:48px;font-size:22px;border-radius:7px}.tools{grid-template-columns:repeat(4,1fr);gap:5px}.tool{font-size:12px;min-height:42px;gap:3px}.icon{font-size:16px}#message{min-height:21px;margin-top:9px}.difficulty{margin-bottom:10px}.help{margin:10px 0 0}.controls h2{margin-bottom:8px}.footer{margin-top:12px}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .12s}}
+
+[hidden]{display:none!important}
+:root{--safe-top:env(safe-area-inset-top,0px);--safe-bottom:env(safe-area-inset-bottom,0px)}
+body{overscroll-behavior:none}
+main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bottom))}
+.title-screen{max-width:920px;margin:auto;min-height:calc(100dvh - 64px);display:grid;grid-template-columns:1.1fr .9fr;align-items:center;gap:clamp(28px,6vw,78px)}
+.title-art{position:relative;overflow:hidden;background:#103d37;color:#f2fff6;border-radius:22px;padding:clamp(24px,5vw,48px);min-height:340px;display:flex;flex-direction:column;justify-content:space-between;box-shadow:0 18px 40px #163e3625}
+.title-art::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 75% 20%,#42bf9e46,transparent 56%);pointer-events:none}
+.title-art h1{position:relative;font-size:clamp(30px,5vw,53px);letter-spacing:.025em;line-height:1.2;margin:14px 0 8px;white-space:normal}
+.title-art .tag{color:#8be2c9;position:relative;font-size:13px}
+.title-art p{position:relative;color:#cdeee5;font-size:15px;line-height:1.6;margin:0}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);width:clamp(116px,24vw,186px);gap:3px;margin-top:30px;align-self:flex-end;transform:rotate(-5deg)}
+.mini-grid span{aspect-ratio:1;border:1px solid #85d4bc80;background:#ffffff0d;display:grid;place-items:center;font-size:clamp(17px,4vw,28px);font-weight:700;border-radius:5px}
+.mini-grid .filled{background:#81d9be;color:#103d37;border-color:#81d9be}
+.title-menu{display:grid;gap:14px;align-content:center}
+.title-menu h2,.dialog h2{margin:0 0 8px;font-size:22px}
+.title-menu p,.dialog p{margin:0;color:var(--muted);line-height:1.55;font-size:14px}
+.menu-button{background:white;border:1px solid #c7ddd5;border-radius:12px;padding:15px 18px;min-height:50px;font-weight:700;text-align:center;box-shadow:0 3px 9px #163e3608}
+.menu-button.primary{background:var(--accent);border-color:var(--accent);color:white;text-align:center;font-size:17px}
+.menu-button:hover{background:#d7eee6}.menu-button.primary:hover{background:#066c61}
+.menu-button.padfocus,.difficulty button.padfocus{outline:3px solid #e9a33d;outline-offset:3px}
+.title-menu .difficulty{margin:0}
+.status-pill{display:flex;align-items:center;gap:8px;font-size:12px;color:#51746c;padding:10px 0;line-height:1.4}
+.status-dot{width:9px;height:9px;border-radius:50%;display:inline-block;background:#a8bcb6;flex:none}
+.status-dot.connected{background:#087e71;box-shadow:0 0 0 3px #c5e9df}
+#game-screen header{margin:0 0 14px}
+.game-brand{display:flex;flex-direction:column;gap:3px}
+.game-brand strong{font-size:clamp(18px,3vw,27px);letter-spacing:.025em}
+.game-brand small{color:var(--muted);font-size:12px}
+.game-header-actions{display:flex;align-items:center;gap:9px}
+#pause-btn{background:#fff;border:1px solid #c7ddd5;padding:10px 14px;border-radius:10px;font-weight:650;white-space:nowrap}
+#game-screen .layout{grid-template-columns:minmax(0,520px) minmax(235px,1fr)}
+#game-screen .controls{min-width:0}
+.gamepad-input{background:#e3f1ec;border-radius:11px;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.gamepad-input span{font-size:13px;color:var(--muted);font-weight:600}
+.gamepad-input strong{font-size:25px;color:var(--accent)}
+.num.pad-selected{outline:2px solid #d88b24;outline-offset:-2px;background:#fff0d5;color:#79521c}
+.control-tip{margin:10px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.game-actions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.game-actions .primary{width:auto;flex:1;font-size:14px;min-height:42px}
+.level-label{font-size:13px;color:var(--muted);font-weight:650;white-space:nowrap}
+.overlay{position:fixed;inset:0;z-index:10;background:#143b36b3;display:flex;align-items:center;justify-content:center;padding:max(14px,var(--safe-top)) 14px max(14px,var(--safe-bottom));backdrop-filter:blur(4px)}
+.dialog{background:#fff;border-radius:18px;width:min(100%,500px);max-height:100%;overflow:auto;padding:24px;box-shadow:0 18px 50px #0003;display:grid;gap:12px;overscroll-behavior:contain}
+.dialog h2{margin:0}.dialog .menu-button{width:100%}.dialog .difficulty{margin:0}.dialog ul{margin:4px 0;padding-left:20px;font-size:14px;line-height:1.65}
+.control-table{display:grid;grid-template-columns:1fr 1.2fr;gap:0;border:1px solid #d6e4e0;border-radius:10px;overflow:hidden;font-size:13px}
+.control-table span{padding:8px 10px;border-bottom:1px solid #e4eeea;line-height:1.4}.control-table span:nth-child(odd){font-weight:700;background:#f1f7f4}.control-table span:nth-last-child(-n+2){border-bottom:0}
+#clear-dialog{text-align:center}.clear-score{font-weight:800;font-size:30px;color:var(--accent)}
+#board{touch-action:manipulation}
+@media(max-width:760px) and (orientation:portrait){
+ main{max-width:560px;padding:12px 9px max(14px,var(--safe-bottom))}
+ .title-screen{grid-template-columns:1fr;gap:20px;min-height:calc(100dvh - 32px);align-content:center}
+ .title-art{min-height:270px;padding:26px 22px}.title-art h1{font-size:clamp(29px,8.3vw,45px)}
+ .mini-grid{width:110px;margin-top:15px}.title-menu{gap:12px;padding:0 6px}
+ #game-screen .layout{grid-template-columns:1fr;gap:9px}
+ #game-screen header{margin-bottom:9px}
+ .board-panel,.controls{padding:10px}
+ #game-screen .controls{display:block}
+ .gamepad-input{padding:3px 9px;margin-bottom:8px}
+ .gamepad-input strong{font-size:20px}
+ .game-actions{margin:0 0 8px}
+ .game-actions .primary{padding:7px;min-height:35px}
+ #message{min-height:20px;font-size:12px}
+ .control-tip{font-size:11px;margin:7px 0 0}
+ .game-header-actions .status-pill span:not(.status-dot){display:none}
+ .game-header-actions .status-pill{padding:0}
+}
+@media(orientation:landscape) and (max-height:600px){
+ main{max-width:1050px;padding:max(5px,var(--safe-top)) max(10px,env(safe-area-inset-right,0px)) max(6px,var(--safe-bottom)) max(10px,env(safe-area-inset-left,0px))}
+ .title-screen{min-height:calc(100dvh - 14px);gap:24px;grid-template-columns:1fr 1fr}
+ .title-art{min-height:0;padding:18px 22px;height:calc(100dvh - 28px);max-height:360px}
+ .title-art h1{font-size:clamp(24px,4.3vw,42px);margin:10px 0 4px}.mini-grid{width:min(105px,28vh);margin-top:6px}
+ .title-menu{gap:8px}.title-menu h2{font-size:19px}.menu-button{min-height:38px;padding:9px 12px}.title-menu .status-pill{padding:4px 0}
+ #game-screen header{height:36px;margin:0 0 4px}.game-brand strong{font-size:17px}.game-brand small{display:none}#pause-btn{padding:5px 10px;font-size:12px}
+ #game-screen .layout{grid-template-columns:minmax(0,min(48vw,calc(100dvh - 75px))) minmax(0,1fr);gap:12px;justify-content:center;align-items:start}
+ .board-panel,.controls{padding:6px;border-radius:10px}.board-panel{background:transparent;border:0;box-shadow:none;padding:0;display:flex;flex-direction:column}
+ .stats{margin:0 0 4px}.stat{flex-direction:row;align-items:center;gap:4px}.stat span{font-size:10px}.stat strong{font-size:13px}
+ #board{width:min(100%,calc(100dvh - 104px));align-self:center}.cell{font-size:clamp(13px,4.55vh,23px)}.notes{font-size:clamp(7px,1.8vh,10px);inset:1px}
+ #message{margin:3px 0 0;min-height:15px;font-size:10px;line-height:1.2}
+ #game-screen .controls{display:block}
+ .game-actions{margin-bottom:5px}.game-actions .primary{min-height:29px;padding:5px;font-size:12px}
+ .gamepad-input{margin:0 0 5px;padding:3px 9px}.gamepad-input strong{font-size:18px}.gamepad-input span{font-size:11px}
+ .numpad{grid-template-columns:repeat(3,1fr);gap:4px}.num{height:clamp(30px,11.5dvh,47px);font-size:20px}.num small{font-size:9px}
+ .tools{grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}.tool{min-height:32px;font-size:11px;gap:2px}.icon{font-size:13px}
+ .control-tip{margin:5px 0 0;font-size:10px;line-height:1.25}
+ .game-header-actions .status-pill{padding:0}
+ .dialog{padding:14px 18px;gap:8px;max-height:100%}.dialog h2{font-size:19px}.dialog .menu-button{min-height:34px;padding:7px}
+}
+@media(max-width:350px) and (orientation:portrait){.tool{font-size:11px}.num{font-size:18px;height:43px}.title-art h1{font-size:27px}}
+
+#help-screen .dialog{position:relative;gap:16px;max-width:570px;scroll-padding:15px}
+.rule-section{display:grid;gap:9px}
+.rule-section h3{font-size:17px;margin:2px 0 0;color:var(--ink);border-bottom:1px solid #d6e4e0;padding-bottom:6px}
+.rule-section h4{font-size:14px;margin:0 0 4px;color:var(--ink)}
+.rule-section p{font-size:14px;line-height:1.65}
+.rule-list{display:grid;gap:7px}
+.rule-item{display:grid;grid-template-columns:65px 1fr;gap:12px;align-items:center;background:#f0f6f3;border-radius:10px;padding:9px}
+.rule-grid{width:65px;aspect-ratio:1;display:grid;grid-template-columns:repeat(9,1fr);grid-template-rows:repeat(9,1fr);border:1px solid #395e54;background:white;overflow:hidden}
+.rule-grid i{display:block;border-right:1px solid #d1ddd7;border-bottom:1px solid #d1ddd7}
+.rule-grid i.marked{background:#77cbb4}
+.rule-grid i.edge-r{border-right:1px solid #395e54}.rule-grid i.edge-b{border-bottom:1px solid #395e54}
+.rule-section .rule-important{background:#e3f1ec;padding:10px;border-radius:8px;color:#275d4e}
+.rule-example{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));border:2px solid #395e54;border-radius:4px;overflow:hidden;max-width:420px}
+.rule-example span{aspect-ratio:1;display:grid;place-items:center;border-right:1px solid #c9dbd7;font-weight:700;font-size:clamp(16px,4vw,23px)}
+.rule-example span:nth-child(3n){border-right:2px solid #395e54}.rule-example span:last-child{border:0}
+.rule-example .answer-example{background:#9bd3c6;color:#087e71}
+.rule-section ol{margin:4px 0;padding-left:22px;font-size:14px;line-height:1.7;color:var(--ink)}
+.rule-section ul{margin:4px 0}
+#close-help{position:sticky;bottom:0;z-index:2;box-shadow:0 -5px 12px #fff,0 3px 10px #163e361a}
+
+#help-screen .dialog{display:flex;flex-direction:column;gap:10px;overflow:hidden;max-height:100%;max-width:570px}
+#help-title{flex:none;margin:0}
+.help-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:4px;border-radius:10px;background:#e7f0ec;flex:none}
+.help-tabs button{padding:10px 6px;min-height:40px;background:transparent;border-radius:7px;font-size:14px;font-weight:700}
+.help-tabs button[aria-pressed=true]{background:white;color:var(--accent);box-shadow:0 1px 5px #183a371c}
+.help-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain;flex:1;padding:2px 5px 8px 0;scrollbar-gutter:stable}
+.help-content{display:grid;gap:18px}
+.help-nav-tip{font-size:11px!important;color:var(--muted);flex:none;margin:0!important}
+#close-help{position:static;flex:none;box-shadow:none}
+.controller-table{border:1px solid #d6e4e0;border-radius:10px;overflow:hidden;font-size:12px}
+.controller-row{display:grid;grid-template-columns:1fr 1fr 1.45fr;align-items:stretch}
+.controller-row span{display:flex;align-items:center;padding:8px 6px;border-bottom:1px solid #d6e4e0;line-height:1.45;overflow-wrap:anywhere}
+.controller-row span+span{border-left:1px solid #e4eeea}
+.controller-row span:nth-child(-n+2){font-weight:700}
+.controller-head{background:#e3f1ec;color:var(--ink);font-weight:700}
+.controller-row:last-child span{border-bottom:none}
+@media(orientation:landscape) and (max-height:600px){
+ #help-screen .dialog{gap:5px;padding:9px 14px;width:min(100%,660px)}
+ .help-tabs button{min-height:29px;padding:5px 8px}
+ #help-screen #close-help{min-height:30px;padding:5px 8px;font-size:14px}
+ .help-nav-tip{font-size:10px!important}
+ .title-menu{gap:6px}
+}
+</style>
+</head>
+<body>
+
+<main>
+<section id="title-screen" class="title-screen" aria-label="タイトル画面">
+ <div class="title-art">
+   <div><div class="tag">SUDOKU PUZZLE</div><h1>しょーでんなんぷす</h1><p>数字をひらめきでつなぐ、9×9のパズル。</p></div>
+   <div class="mini-grid" aria-hidden="true"><span>2</span><span class="filled">9</span><span>4</span><span>7</span><span></span><span>1</span><span></span><span>3</span><span class="filled">8</span></div>
+ </div>
+ <div class="title-menu">
+   <h2>難易度を選択</h2>
+   <div class="difficulty" role="group" aria-label="難易度">
+   <button class="menunav" data-level="easy" aria-pressed="true">初級</button><button class="menunav" data-level="medium" aria-pressed="false">中級</button><button class="menunav" data-level="hard" aria-pressed="false">上級</button></div>
+   <button class="menu-button primary menunav" id="start">ゲームスタート</button>
+   <button class="menu-button menunav" id="howto">遊び方</button>
+   <button class="menu-button menunav" id="controls-help">操作方法</button>
+   <div class="status-pill"><i class="status-dot"></i><span class="pad-status">コントローラーのボタンを押して接続</span></div>
+ </div>
+</section>
+<section id="game-screen" hidden aria-label="ゲーム画面">
+<header><div class="game-brand"><strong>しょーでんなんぷす</strong><small>数独パズル</small></div><div class="game-header-actions"><div class="status-pill"><i class="status-dot"></i><span class="pad-status"></span></div><button id="pause-btn" type="button">Ⅱ メニュー</button></div></header>
+<div class="layout">
+<section class="board-panel" aria-label="ゲーム盤面">
+  <div class="stats"><div class="stat"><span>経過時間</span><strong id="time">00:00</strong></div><div class="stat"><span>残りマス</span><strong id="remaining">--</strong></div><div class="stat"><span>ミス</span><strong id="mistakes">0</strong></div></div>
+  <div id="board" role="group" aria-label="9行9列の数独"></div>
+  <p id="message" role="status" aria-live="polite">マスを選んで数字を入力してください。</p>
+</section>
+<aside class="controls" aria-label="操作パネル">
+  <div class="game-actions"><span class="level-label">難易度：<b id="level-text">初級</b></span><button class="primary" id="new">新しいゲーム</button></div>
+  <div class="gamepad-input" aria-label="コントローラーの入力数字"><span>L1 / LB</span><strong id="input-number">1</strong><span>R1 / RB</span></div>
+  <div class="numpad" id="numpad"></div>
+  <div class="tools">
+    <button class="tool" id="undo" title="元に戻す (Ctrl+Z)"><span class="icon" aria-hidden="true">↶</span>戻す</button>
+    <button class="tool" id="erase"><span class="icon" aria-hidden="true">⌫</span>消す</button>
+    <button class="tool" id="note" aria-pressed="false"><span class="icon" aria-hidden="true">✎</span>メモ</button>
+    <button class="tool" id="hint"><span class="icon" aria-hidden="true">☆</span>ヒント</button>
+  </div>
+  <p class="control-tip">方向キーで移動 ・ L1/R1で数字選択 ・ ×/Aで入力</p>
+</aside>
+</div>
+</section>
+</main>
+<div id="help-screen" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="help-title">
+ <div class="dialog">
+  <h2 id="help-title">遊び方・操作方法</h2>
+  <div class="help-tabs" role="group" aria-label="説明の切り替え">
+    <button type="button" id="rules-tab" aria-pressed="true">遊び方・ルール</button>
+    <button type="button" id="controls-tab" aria-pressed="false">操作方法</button>
+  </div>
+  <div id="help-scroll" class="help-scroll" tabindex="0">
+  <div id="rules-content" class="help-content">
+  <div class="rule-section">
+   <h3>ナンプスの基本ルール</h3>
+   <p>ナンプス（数独・ナンバープレース）は、9×9の81マスに数字を入れるパズルです。最初から入っている数字は変更せず、空白に1〜9の数字を入れて、すべてのマスを完成させます。</p>
+   <div class="rule-list">
+<div class="rule-item"><div class="rule-grid" aria-hidden="true"><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class="marked"></i><i class="marked"></i><i class="marked edge-r"></i><i class="marked"></i><i class="marked"></i><i class="marked edge-r"></i><i class="marked"></i><i class="marked"></i><i class="marked"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i></div><div><h4>横のルール</h4><p>横1列（9マス）に1〜9を1回ずつ入れます。</p></div></div><div class="rule-item"><div class="rule-grid" aria-hidden="true"><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class="marked"></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class="marked"></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class="marked edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class="marked"></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class="marked"></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class="marked edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class="marked"></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class="marked"></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class="marked"></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i></div><div><h4>縦のルール</h4><p>縦1列（9マス）にも1〜9を1回ずつ入れます。</p></div></div><div class="rule-item"><div class="rule-grid" aria-hidden="true"><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-r edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class="marked"></i><i class="marked"></i><i class="marked edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class="marked"></i><i class="marked"></i><i class="marked edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-r edge-b"></i><i class="marked edge-b"></i><i class="marked edge-b"></i><i class="marked edge-r edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=" edge-b"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=" edge-r"></i><i class=""></i><i class=""></i><i class=""></i></div><div><h4>ブロックのルール</h4><p>太線で区切られた3×3の9マスにも1〜9を1回ずつ入れます。</p></div></div>
+   </div>
+   <p class="rule-important">同じ横列、同じ縦列、同じ3×3ブロックに、同じ数字を2回入れることはできません。この3つのルールを同時に守りましょう。斜めの重複は気にしなくて大丈夫です。</p>
+  </div>
+  <div class="rule-section">
+   <h3>数字の見つけ方</h3>
+   <p>例えば、ある横列に1〜8までの数字が入っていて、空白が1マスだけなら、残りの数字は9です。</p>
+   <div class="rule-example" aria-label="1、2、3、4、5、6、7、8、空白。空白に9が入る。">
+    <span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span class="answer-example">9</span>
+   </div>
+   <ol><li>空白のマスを1つ選びます。</li><li>同じ横・縦・ブロックにある数字を候補から除きます。</li><li>候補が1つだけになったら、その数字を入力します。</li><li>候補が複数あるときはメモして、ほかのマスから解きましょう。</li></ol>
+  </div>
+  <div class="rule-section">
+   <h3>ゲームの便利な機能</h3>
+   <ul><li><b>メモ：</b>空白のマスに複数の候補数字を書けます。</li><li><b>ヒント：</b>選んだ未完成のマスなどに正しい数字を入れます。</li><li><b>消す・戻す：</b>入力した数字やメモを消したり、直前の操作を取り消したりできます。</li><li><b>ミス：</b>正解と違う数字は赤く表示され、ミス回数に加算されます。</li><li><b>クリア：</b>81マスすべてを正しく埋めるとクリアです。時間やミス、ヒント回数を確認できます。</li></ul>
+   <p>最初は初級がおすすめ。数字の候補を絞り込むことに慣れたら、中級・上級に挑戦しましょう。</p>
+  </div>
+  </div>
+  <div id="controls-content" class="help-content" hidden>
+  <section class="rule-section">
+   <h3>スマホ・タッチ操作</h3>
+   <ol><li>数字を入れたい空白マスをタップします。</li><li>画面の1〜9の数字ボタンをタップして入力します。</li><li>「メモ」を押すと候補を入力できます。「消す」「戻す」「ヒント」もタップで操作できます。</li></ol>
+  </section>
+  <section class="rule-section">
+   <h3>PS4・PS5・Backbone コントローラー</h3>
+   <p>Bluetoothや有線でコントローラーを接続し、ブラウザでボタンを押して認識させてください。</p>
+   <div class="controller-table" role="table" aria-label="コントローラー操作">
+     <div class="controller-row controller-head" role="row"><span role="columnheader">PS4 / PS5</span><span role="columnheader">Backbone</span><span role="columnheader">操作</span></div>
+     <div class="controller-row" role="row"><span role="cell">方向キー / 左スティック</span><span role="cell">方向キー / 左スティック</span><span role="cell">マス移動・メニュー選択</span></div>
+     <div class="controller-row" role="row"><span role="cell">L1 / R1</span><span role="cell">LB / RB</span><span role="cell">数字を切り替える</span></div>
+     <div class="controller-row" role="row"><span role="cell">×</span><span role="cell">A</span><span role="cell">数字入力・決定</span></div>
+     <div class="controller-row" role="row"><span role="cell">○</span><span role="cell">B</span><span role="cell">消去・戻る</span></div>
+     <div class="controller-row" role="row"><span role="cell">□</span><span role="cell">X</span><span role="cell">メモ切り替え</span></div>
+     <div class="controller-row" role="row"><span role="cell">△</span><span role="cell">Y</span><span role="cell">ヒント</span></div>
+     <div class="controller-row" role="row"><span role="cell">L2</span><span role="cell">LT</span><span role="cell">取り消し</span></div>
+     <div class="controller-row" role="row"><span role="cell">OPTIONS</span><span role="cell">Menu</span><span role="cell">ポーズ・再開</span></div>
+   </div>
+   <p>BackboneはABXY配列の表記です。PlayStation配列のモデルはPS4・PS5と同じボタン表記をご覧ください。</p>
+  </section>
+  <section class="rule-section">
+   <h3>パソコン・キーボード操作</h3>
+   <div class="control-table">
+    <span>↑ ↓ ← →</span><span>マス移動・メニュー選択</span>
+    <span>1〜9</span><span>数字入力</span>
+    <span>Delete / Backspace / 0</span><span>消去</span>
+    <span>N</span><span>メモ切り替え</span>
+    <span>Ctrl + Z / Command + Z</span><span>取り消し</span>
+    <span>Esc</span><span>ポーズ・戻る</span>
+   </div>
+  </section>
+  </div>
+  </div>
+  <p class="help-nav-tip">方向キー：左右で説明切替・上下でスクロール　× / A：戻る</p>
+  <button id="close-help" class="menu-button primary menunav">戻る</button>
+ </div>
+</div>
+<div id="pause-screen" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="pause-title">
+ <div class="dialog">
+  <h2 id="pause-title">ポーズ</h2>
+  <p>ゲームを一時停止しています。</p>
+  <button id="resume" class="menu-button primary menunav">ゲームに戻る</button>
+  <button id="restart" class="menu-button menunav">新しいゲーム</button>
+  <button id="pause-help" class="menu-button menunav">遊び方</button>
+  <button id="pause-controls" class="menu-button menunav">操作方法</button>
+  <button id="go-title" class="menu-button menunav">タイトルに戻る</button>
+ </div>
+</div>
+<div id="clear-screen" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="clear-title">
+ <div id="clear-dialog" class="dialog">
+  <h2 id="clear-title">クリアおめでとう！</h2>
+  <div class="clear-score" id="clear-time">00:00</div>
+  <p id="clear-info"></p>
+  <button id="clear-new" class="menu-button primary menunav">もう一度遊ぶ</button>
+  <button id="clear-title-btn" class="menu-button menunav">タイトルに戻る</button>
+ </div>
+</div>
+<script>
+"use strict";
+// 【問題生成】完成盤面を作り、解が一つだけになる範囲で数字を取り除く。
+const SIZE=81, RANGE=[1,2,3,4,5,6,7,8,9];
+const row=i=>Math.floor(i/9), col=i=>i%9;
+const block=i=>Math.floor(row(i)/3)*3+Math.floor(col(i)/3);
+const peers=Array.from({length:SIZE},(_,i)=>Array.from({length:SIZE},(_,j)=>j).filter(j=>j!==i&&(row(i)===row(j)||col(i)===col(j)||block(i)===block(j))));
+function shuffled(items){const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function candidates(grid,i){const used=new Set(peers[i].map(j=>grid[j]));return RANGE.filter(n=>!used.has(n))}
+function chooseEmpty(grid){let index=-1, options=[];for(let i=0;i<SIZE;i++){if(grid[i])continue;const opts=candidates(grid,i);if(index===-1||opts.length<options.length){index=i;options=opts;if(options.length<=1)break}}return {index,options}}
+function fillGrid(grid){const {index,options}=chooseEmpty(grid);if(index===-1)return true;for(const n of shuffled(options)){grid[index]=n;if(fillGrid(grid))return true;grid[index]=0}return false}
+function countSolutions(grid,limit=2){const {index,options}=chooseEmpty(grid);if(index===-1)return 1;let total=0;for(const n of options){grid[index]=n;total+=countSolutions(grid,limit-total);grid[index]=0;if(total>=limit)break}return total}
+const levels={easy:36,medium:46,hard:52};
+function makePuzzle(level){const answer=Array(SIZE).fill(0);fillGrid(answer);const puzzle=answer.slice();let removed=0;for(const i of shuffled(Array.from({length:SIZE},(_,i)=>i))){const old=puzzle[i];puzzle[i]=0;if(countSolutions(puzzle,2)===1){removed++;if(removed>=levels[level])break}else puzzle[i]=old}return {puzzle,answer}}
+ 
+// 【ゲーム状態】
+const $=id=>document.getElementById(id);
+let puzzle=[],answer=[],values=[],notes=[],selected=-1,history=[],mistakes=0,hints=0,level="easy",noteMode=false,finished=false,started=Date.now(),elapsed=0,pausedAt=0,inputNumber=1,scene="title",helpReturn="title",menuIndex=0,padActive=false;
+const board=$("board"), cells=[];
+for(let i=0;i<SIZE;i++){const b=document.createElement("button");b.type="button";b.className="cell";b.dataset.index=i;if(col(i)===2||col(i)===5)b.classList.add("block-right");if(row(i)===2||row(i)===5)b.classList.add("block-bottom");b.addEventListener("click",()=>selectCell(i));board.append(b);cells.push(b)}
+const numButtons=[];
+for(const n of RANGE){const button=document.createElement("button");button.className="num";button.type="button";button.innerHTML=n+"<small></small>";button.addEventListener("click",()=>{inputNumber=n;enter(n);render()});$("numpad").append(button);numButtons.push(button)}
+function say(message,kind=""){$("message").textContent=message;$("message").className=kind}
+function formatTime(seconds){return String(Math.floor(seconds/60)).padStart(2,"0")+":"+String(seconds%60).padStart(2,"0")}
+function render(){
+ const current=values[selected];
+ for(let i=0;i<SIZE;i++){
+   const b=cells[i], value=values[i];
+   b.classList.toggle("given",!!puzzle[i]);b.classList.toggle("selected",i===selected);b.classList.toggle("related",selected!==-1&&peers[selected].includes(i));b.classList.toggle("same",!!current&&current===value);b.classList.toggle("wrong",!!value&&value!==answer[i]);
+   b.setAttribute("aria-label",`${row(i)+1}行 ${col(i)+1}列 ${value||"空白"}${puzzle[i]?" 固定":""}`);
+   b.setAttribute("aria-pressed",String(i===selected));b.tabIndex=i===(selected===-1?0:selected)?0:-1;
+   if(value)b.textContent=value;else if(notes[i].size){const grid=document.createElement("span");grid.className="notes";for(const n of RANGE){const s=document.createElement("span");s.textContent=notes[i].has(n)?n:"";grid.append(s)}b.replaceChildren(grid)}else b.textContent="";
+ }
+ for(const n of RANGE){const left=9-values.filter((v,i)=>v===n&&v===answer[i]).length;numButtons[n-1].querySelector("small").textContent="残 "+left;numButtons[n-1].classList.toggle("done",left===0);numButtons[n-1].classList.toggle("pad-selected",inputNumber===n)}
+ $("remaining").textContent=values.filter((v,i)=>v!==answer[i]).length;
+ $("mistakes").textContent=mistakes;$("undo").disabled=finished||history.length===0;$("erase").disabled=finished;$("hint").disabled=finished;$("note").disabled=finished;$("note").setAttribute("aria-pressed",String(noteMode));
+ $("time").textContent=formatTime(elapsed);$("input-number").textContent=inputNumber;$("level-text").textContent=({easy:"初級",medium:"中級",hard:"上級"})[level];
+}
+function selectCell(i){selected=i;render()}
+function saveState(){history.push({values:values.slice(),notes:notes.map(s=>new Set(s)),selected})}
+function checkWin(){if(values.every((v,i)=>v===answer[i])){elapsed=Math.floor((Date.now()-started)/1000);finished=true;say("クリアおめでとうございます！ "+formatTime(elapsed)+" ／ ヒント "+hints+"回","success");$("clear-time").textContent=formatTime(elapsed);$("clear-info").textContent="ミス "+mistakes+"回 ・ ヒント "+hints+"回";showScene("clear")}}
+function enter(n){
+ if(finished)return;
+ if(selected<0){say("先にマスを選んでください。");return}
+ if(puzzle[selected]){say("最初から入っている数字は変更できません。");return}
+ const i=selected;
+ if(noteMode){if(values[i]){say("メモは空白のマスに入力できます。");return}saveState();notes[i].has(n)?notes[i].delete(n):notes[i].add(n);say("メモモード：数字の候補を記録できます。")}
+ else {if(values[i]===n)return;saveState();values[i]=n;notes[i].clear();if(n!==answer[i]){mistakes++;say("その数字は正しくありません。別の数字を考えてみよう。","alert")}else{for(const j of peers[i])notes[j].delete(n);say("いい調子です。");checkWin()}}
+ render();
+}
+function erase(){if(finished||selected<0||puzzle[selected])return;if(!values[selected]&&!notes[selected].size)return;saveState();values[selected]=0;notes[selected].clear();say("選択したマスを消しました。");render()}
+function undo(){if(finished||!history.length)return;const last=history.pop();values=last.values;notes=last.notes;selected=last.selected;say("直前の操作を取り消しました。");render()}
+function toggleNote(){if(finished)return;noteMode=!noteMode;say(noteMode?"メモモード：数字の候補を記録できます。":"通常入力モードに戻りました。");render()}
+function hint(){if(finished)return;let i=selected;if(i<0||puzzle[i]||values[i]===answer[i])i=values.findIndex((v,j)=>v!==answer[j]);if(i<0)return;saveState();selected=i;values[i]=answer[i];notes[i].clear();for(const j of peers[i])notes[j].delete(answer[i]);hints++;say("ヒント：正しい数字は "+answer[i]+" です。");checkWin();render()}
+function startGame(){const result=makePuzzle(level);puzzle=result.puzzle;answer=result.answer;values=puzzle.slice();notes=Array.from({length:SIZE},()=>new Set());selected=values.findIndex(v=>v===0);history=[];mistakes=0;hints=0;noteMode=false;finished=false;started=Date.now();elapsed=0;pausedAt=0;inputNumber=1;showScene("game");say("マスを選んで数字を入力してください。");render()}
+
+// 【画面切り替え・ポーズ】
+const menuDefaults={title:3,help:0,pause:0,clear:0};
+function menuItems(){return Array.from($(scene+"-screen").querySelectorAll(".menunav")).filter(b=>!b.disabled)}
+function highlightMenu(focus=false){document.querySelectorAll(".padfocus").forEach(b=>b.classList.remove("padfocus"));if(scene==="game")return;const items=menuItems();if(!items.length)return;menuIndex=(menuIndex+items.length)%items.length;if(padActive||focus){items[menuIndex].classList.add("padfocus");if(focus)items[menuIndex].focus({preventScroll:true})}}
+function showScene(next){
+ scene=next;const gameVisible=["game","pause","clear"].includes(next)||(next==="help"&&helpReturn==="pause");
+ $("title-screen").hidden=gameVisible;
+ $("game-screen").hidden=!gameVisible;
+ for(const name of ["help","pause","clear"])$(name+"-screen").hidden=next!==name;
+ $("title-screen").inert=next!=="title";$("game-screen").inert=next!=="game";
+ menuIndex=menuDefaults[next]||0;
+ if(next==="help"){$("help-scroll").scrollTop=0;highlightMenu(false)}else highlightMenu(padActive);
+}
+function setLevel(next){level=next;document.querySelectorAll("[data-level]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.level===level)))}
+function pauseGame(){if(scene!=="game"||finished)return;pausedAt=Date.now();elapsed=Math.floor((pausedAt-started)/1000);$("time").textContent=formatTime(elapsed);showScene("pause")}
+function resumeGame(){if(scene!=="pause")return;if(pausedAt)started+=Date.now()-pausedAt;pausedAt=0;showScene("game")}
+let helpTab="rules";
+function setHelpTab(tab){helpTab=tab;const rules=tab==="rules";$("rules-content").hidden=!rules;$("controls-content").hidden=rules;$("rules-tab").setAttribute("aria-pressed",String(rules));$("controls-tab").setAttribute("aria-pressed",String(!rules));$("help-scroll").scrollTop=0}
+function openHelp(tab="rules"){helpReturn=scene==="pause"?"pause":"title";setHelpTab(tab);showScene("help")}
+function back(){if(scene==="help")showScene(helpReturn);else if(scene==="pause")resumeGame();else if(scene==="game")pauseGame();else if(scene==="clear")showScene("title")}
+function activateMenu(){if(scene==="game")return;const b=menuItems()[menuIndex];if(b)b.click()}
+function menuMove(dx,dy){
+ if(scene==="help"){if(dx)setHelpTab(helpTab==="rules"?"controls":"rules");if(dy)$("help-scroll").scrollBy({top:dy*100,behavior:"auto"});return}
+ const items=menuItems();if(!items.length)return;
+ if(scene==="title"){
+  if(dx){if(menuIndex<=2)menuIndex=(menuIndex+dx+3)%3}
+  else if(dy>0)menuIndex=menuIndex<=2?3:menuIndex===items.length-1?["easy","medium","hard"].indexOf(level):menuIndex+1;
+  else if(dy<0)menuIndex=menuIndex<=2?items.length-1:menuIndex===3?["easy","medium","hard"].indexOf(level):menuIndex-1;
+ }else if(dy||dx)menuIndex=(menuIndex+(dy||dx)+items.length)%items.length;
+ highlightMenu(true);
+}
+function moveCell(dx,dy,focus=false){if(scene!=="game")return;let i=selected<0?0:selected;selectCell(((row(i)+dy+9)%9)*9+(col(i)+dx+9)%9);if(focus)cells[selected].focus({preventScroll:true})}
+function stepNumber(direction){inputNumber=((inputNumber-1+direction+9)%9)+1;render()}
+$("start").addEventListener("click",startGame);
+$("new").addEventListener("click",()=>{pauseGame();say("「新しいゲーム」で現在の問題を終了します。")});
+$("undo").addEventListener("click",undo);$("erase").addEventListener("click",erase);$("note").addEventListener("click",toggleNote);$("hint").addEventListener("click",hint);
+$("howto").addEventListener("click",()=>openHelp("rules"));$("pause-help").addEventListener("click",()=>openHelp("rules"));
+$("controls-help").addEventListener("click",()=>openHelp("controls"));$("pause-controls").addEventListener("click",()=>openHelp("controls"));
+$("rules-tab").addEventListener("click",()=>setHelpTab("rules"));$("controls-tab").addEventListener("click",()=>setHelpTab("controls"));$("close-help").addEventListener("click",back);
+$("pause-btn").addEventListener("click",pauseGame);$("resume").addEventListener("click",resumeGame);$("restart").addEventListener("click",startGame);$("go-title").addEventListener("click",()=>showScene("title"));
+$("clear-new").addEventListener("click",startGame);$("clear-title-btn").addEventListener("click",()=>showScene("title"));
+document.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>{setLevel(b.dataset.level);menuIndex=["easy","medium","hard"].indexOf(level);highlightMenu(padActive)}));
+document.addEventListener("keydown",e=>{
+ if(e.key==="Escape"){e.preventDefault();back();return}
+ const moves={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ if(scene!=="game"){
+  if(moves[e.key]){e.preventDefault();menuMove(...moves[e.key]);return}
+  if(e.key==="Enter"&&document.activeElement===document.body){e.preventDefault();activateMenu()}
+  return;
+ }
+ if(e.ctrlKey||e.metaKey){if(e.key.toLowerCase()==="z"){e.preventDefault();undo()}return}
+ if(/^[1-9]$/.test(e.key)){e.preventDefault();inputNumber=Number(e.key);enter(inputNumber);render();return}
+ if(["Backspace","Delete","0"].includes(e.key)){e.preventDefault();erase();return}
+ if(e.key.toLowerCase()==="n"){e.preventDefault();toggleNote();return}
+ if(moves[e.key]){e.preventDefault();moveCell(...moves[e.key],true);return}
+ if(e.key==="["||e.key==="]"){e.preventDefault();stepNumber(e.key==="["?-1:1)}
+});
+setInterval(()=>{if(scene==="game"&&!finished){elapsed=Math.floor((Date.now()-started)/1000);$("time").textContent=formatTime(elapsed)}},250);
+
+// 【Gamepad API】Standard mapping: DualShock 4 / DualSense / Backbone.
+// ボタンは押した瞬間だけ処理。方向キー・左スティックは長押しリピート。
+let activePadIndex=null,previousButtons=[],repeatDir="",nextRepeatAt=0,lastPadStatus="";
+function setPadStatus(connected,message){if(lastPadStatus===message)return;lastPadStatus=message;document.querySelectorAll(".pad-status").forEach(el=>el.textContent=message);document.querySelectorAll(".status-dot").forEach(el=>el.classList.toggle("connected",connected))}
+function pressed(pad,i){const b=pad.buttons[i];return !!(b&&(b.pressed||b.value>0.65))}
+function readDirection(pad){const x=pad.axes[0]||0,y=pad.axes[1]||0;if(pressed(pad,12))return"up";if(pressed(pad,13))return"down";if(pressed(pad,14))return"left";if(pressed(pad,15))return"right";if(Math.max(Math.abs(x),Math.abs(y))<0.48)return"";return Math.abs(x)>Math.abs(y)?(x<0?"left":"right"):(y<0?"up":"down")}
+function doDirection(dir){const delta={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[dir];if(!delta)return;if(scene==="game")moveCell(...delta);else menuMove(...delta)}
+function handlePadButton(i){
+ padActive=true;
+ if(i===9){if(scene==="title")activateMenu();else back();return}
+ if(scene!=="game"){if(i===0)activateMenu();else if(i===1)back();return}
+ if(i===0)enter(inputNumber);else if(i===1)erase();else if(i===2)toggleNote();else if(i===3)hint();else if(i===4)stepNumber(-1);else if(i===5)stepNumber(1);else if(i===6)undo();
+}
+function processPad(pad,now){
+ const buttons=Array.from(pad.buttons,(_,i)=>pressed(pad,i));
+ if(activePadIndex!==pad.index){activePadIndex=pad.index;previousButtons=[];repeatDir="";nextRepeatAt=0}
+ const dir=readDirection(pad);
+ if(dir){if(dir!==repeatDir||now>=nextRepeatAt){padActive=true;doDirection(dir);nextRepeatAt=now+(dir!==repeatDir?330:110)}}else nextRepeatAt=0;
+ repeatDir=dir;
+ for(const i of [9,0,1,2,3,4,5,6])if(buttons[i]&&!previousButtons[i]){handlePadButton(i);break}
+ previousButtons=buttons;
+}
+function pollGamepad(now){
+ try{
+  const pads=typeof navigator.getGamepads==="function"?Array.from(navigator.getGamepads()).filter(p=>p&&p.connected):[];
+  if(pads.length){const isUsed=p=>Array.from(p.buttons).some((_,i)=>pressed(p,i))||!!readDirection(p);
+   let pad=pads.find(p=>p.index===activePadIndex);const other=pads.find(p=>p.index!==activePadIndex&&isUsed(p));if(other&&(!pad||!isUsed(pad)))pad=other;if(!pad)pad=pads[0];
+   setPadStatus(true,pad.mapping==="standard"?"コントローラー接続済み":"接続済み（標準外の配列）");processPad(pad,now);
+  }else{activePadIndex=null;previousButtons=[];repeatDir="";padActive=false;setPadStatus(false,typeof navigator.getGamepads==="function"?"コントローラーのボタンを押して接続":"このブラウザはゲームパッド非対応")}
+ }catch(err){setPadStatus(false,"コントローラーを利用できない環境です")}
+ requestAnimationFrame(pollGamepad);
+}
+showScene("title");
+requestAnimationFrame(pollGamepad);
+</script>
+</body>
+</html>
