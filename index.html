@@ -64,8 +64,8 @@ main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:cent
 .detail:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 88% 48%,var(--glow,#375d8f),transparent 62%);opacity:.76;transition:background .25s;pointer-events:none}
 .detail-content{max-width:70%;position:relative;z-index:1}
 .kind{display:inline-flex;gap:6px;align-items:center;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:9px}
-#selected-title{margin:0 0 12px;font-size:clamp(23px,3.7vw,52px);line-height:1.18;overflow-wrap:anywhere}
-#selected-description{margin:0 0 20px;color:#c6d6e8;font-size:clamp(12px,1.35vw,16px);line-height:1.65}
+:is(#selected-title,.detail-title-measure){margin:0 0 12px;font-size:clamp(23px,3.7vw,52px);line-height:1.18;overflow-wrap:anywhere}
+:is(#selected-description,.detail-description-measure){margin:0 0 20px;color:#c6d6e8;font-size:clamp(12px,1.35vw,16px);line-height:1.65}
 .open{display:inline-flex;align-items:center;justify-content:center;gap:13px;background:#e3f4ff;color:#142638;border:2px solid transparent;padding:10px 24px;border-radius:10px;font-weight:750;font-size:15px;min-height:45px;box-shadow:0 7px 20px #0003}
 .open[data-focused=true],.open:focus-visible{outline:3px solid #7be4ff;outline-offset:4px}
 .open:hover{background:#fff}
@@ -100,8 +100,8 @@ kbd{font:inherit;font-weight:700;color:#e3f1ff;background:#a5c9ff17;border:1px s
  .detail{min-height:0;flex:1;align-items:center;margin-top:10px;padding:20px;gap:12px;border-radius:18px}
  .detail-content{max-width:100%;flex:1;min-width:0}
  .preview{width:clamp(66px,23vw,115px);border-radius:12px}
- #selected-title{font-size:clamp(21px,6.2vw,30px);margin-bottom:9px}
- #selected-description{font-size:12px;margin-bottom:15px}
+ :is(#selected-title,.detail-title-measure){font-size:clamp(21px,6.2vw,30px);margin-bottom:9px}
+ :is(#selected-description,.detail-description-measure){font-size:12px;margin-bottom:15px}
  .open{font-size:13px;padding:9px 14px;min-height:42px}
  .touch-controls{min-height:200px;padding-top:15px;padding-bottom:20px}
 }
@@ -111,7 +111,7 @@ kbd{font:inherit;font-weight:700;color:#e3f1ff;background:#a5c9ff17;border:1px s
  main{padding-top:10px;padding-bottom:10px;justify-content:flex-start}.section-heading{margin-bottom:4px}
  .rail{padding-top:5px;padding-bottom:6px;gap:12px}.tile{flex-basis:88px;gap:4px}.tile-art{border-radius:10px}.tile-title{font-size:10px}
  .detail{margin-top:5px;padding:12px 18px;border-radius:15px;min-height:115px;gap:12px}.detail-content{max-width:80%}.kind{margin-bottom:3px;font-size:9px}
- #selected-title{font-size:21px;margin-bottom:4px}#selected-description{font-size:11px;margin-bottom:7px}.open{font-size:12px;padding:5px 14px;min-height:31px}
+ :is(#selected-title,.detail-title-measure){font-size:21px;margin-bottom:4px}:is(#selected-description,.detail-description-measure){font-size:11px;margin-bottom:7px}.open{font-size:12px;padding:5px 14px;min-height:31px}
  .preview{width:80px;border-radius:10px}
  .touch-controls{padding-top:8px;padding-bottom:12px}.dpad{width:96px;height:96px;gap:2px}.touch-button{font-size:15px;border-radius:6px}.action-buttons .touch-button{width:54px;height:54px;font-size:19px}
 }
@@ -130,7 +130,7 @@ html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavio
 main{flex:1 0 auto;min-width:0}
 .detail{flex-shrink:0;min-width:0}
 .detail-content{min-width:0}
-#selected-description{overflow-wrap:anywhere}
+:is(#selected-description,.detail-description-measure){overflow-wrap:anywhere}
 .rail{min-width:0}
 @media (max-width:700px) and (orientation:portrait){
  .detail{flex:1 0 auto;min-height:0;padding:clamp(13px,3.6vw,20px)}
@@ -150,7 +150,7 @@ main{flex:1 0 auto;min-width:0}
  .rail{padding:5px var(--pad) 7px;gap:10px}
  .tile{flex-basis:clamp(64px,12vw,88px);gap:3px}
  .detail{min-height:0;padding:9px 12px;flex:1 0 auto;margin-top:5px}
- #selected-title{font-size:clamp(16px,3vw,21px)}
+ :is(#selected-title,.detail-title-measure){font-size:clamp(16px,3vw,21px)}
  .preview{width:clamp(53px,12vw,80px)}
  .touch-controls{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;border-top:0;border-left:1px solid var(--line);padding:10px;min-width:110px}
  .dpad{width:102px;height:102px}
@@ -245,39 +245,48 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 }
 #game-home{width:auto;height:23px;padding:2px 7px;gap:4px;font-size:9px;border-radius:6px}
 #game-home .home-glyph{width:12px;height:12px;flex-basis:12px}
-/* プレイヤー1～5とBluetooth電池残量 */
-.device-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 var(--pad) 12px;flex-shrink:0}
-.device-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#a5c9ff0b;color:var(--muted);font-size:11px;line-height:1.2}
-.device-card strong,.device-card .device-state{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.device-card strong{color:#c9d9ee;font-weight:650}
-.device-card[data-connected=true]{border-color:#80e8c06b;background:#80e8c011}
-.device-card[data-connected=true] strong{color:#a5f6d7}
+/* 接続中のプレイヤーだけをヘッダー右側に小さく表示 */
+.device-strip{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-left:auto;flex:0 0 auto;max-width:100%;flex-wrap:wrap}
+.device-strip[hidden],.device-card[hidden],.pad-status[hidden]{display:none!important}
+.device-card{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:2px 0;border:0;background:transparent;color:var(--muted);font-size:10px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.device-card strong{font-weight:700;color:var(--ink)}
+.device-card .device-glyph{font-size:13px;line-height:1}
+.device-card .device-state{min-width:4ch;text-align:right;color:#c9d9ee}
 .device-card[data-low=true] .device-state{color:#ffbe8b}
 .device-card:disabled{cursor:default;opacity:1}
-.device-card:not(:disabled):hover{background:#a5c9ff21}
-@media(max-width:700px){.device-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:8px}.device-card{padding:5px 6px;font-size:10px}}
-@media(max-height:500px) and (orientation:landscape){.device-strip{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:5px}.device-card{padding:4px 5px;font-size:9px}}
+.device-card:not(:disabled):hover{color:var(--accent)}
+@media(max-width:900px){.topbar{flex-wrap:wrap;row-gap:4px}.device-strip{order:2;gap:6px;flex-wrap:wrap;margin-left:auto}.device-card{font-size:9px}.device-card .device-glyph{font-size:12px}}
+/* ゲームの切替で詳細欄の行数・ボタン幅・一覧の高さが変化しないよう、全タイトルの最大サイズを予約。 */
+.detail-content{flex:1 1 0;max-width:none;min-width:0}
+.detail-content .kind{white-space:nowrap}
+.detail-size-slot{display:grid;min-width:0}
+.detail-size-slot>*{grid-area:1/1;min-width:0}
+.detail-measure{visibility:hidden;pointer-events:none}
+.open-label-wrap{display:inline-grid;align-items:center}
+.open-label-wrap>* ,.open-label-wrap::after{grid-area:1/1}
+.open-label-wrap::after{content:"ゲームを起動";visibility:hidden;white-space:nowrap}
+.tile-title:before{content:"";display:block;width:14px;height:3px;margin:0 0 6px;background:transparent}
 </style>
 </head>
 <body>
 <div id="viewport"><div class="shell" id="shell">
  <header class="topbar">
   <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><h1>しょーでんゲームズ</h1></div>
+  <div class="device-strip" id="device-strip" aria-label="接続中のプレイヤーとBluetooth機器の電池残量" hidden>
+   <button class="device-card" type="button" data-device-slot="0" hidden disabled><strong>1</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="1" hidden disabled><strong>2</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="2" hidden disabled><strong>3</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="3" hidden disabled><strong>4</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="4" hidden disabled><strong>5</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="5" hidden><span class="device-glyph" aria-hidden="true">🎧</span><span class="device-state">--%</span></button>
+  </div>
   <div class="top-actions">
-   <div class="status" id="status"><span class="pad-status"><span class="dot"></span><span id="pad-text">未接続</span></span><time id="clock"></time></div>
+   <div class="status" id="status"><span class="pad-status" hidden><span class="dot"></span><span id="pad-text">未接続</span></span><time id="clock"></time></div>
    <button class="fullscreen sound-test" id="sound-test" type="button" aria-label="操作音を確認・有効化" title="操作音を鳴らす"><span class="fullscreen-mark" aria-hidden="true">♫</span><span>音確認</span></button>
    <button class="fullscreen" id="fullscreen" type="button" aria-label="全画面にする" aria-pressed="false"><span class="fullscreen-mark" id="fullscreen-mark" aria-hidden="true">⛶</span><span id="fullscreen-label">全画面</span></button>
   </div>
  </header>
  <main>
-   <section class="device-strip" id="device-strip" aria-label="プレイヤー1～5とBluetooth機器の電池残量">
-    <button class="device-card" type="button" data-device-slot="0" disabled><strong>プレイヤー 1</strong><span class="device-state">未接続</span></button>
-    <button class="device-card" type="button" data-device-slot="1" disabled><strong>プレイヤー 2</strong><span class="device-state">未接続</span></button>
-    <button class="device-card" type="button" data-device-slot="2" disabled><strong>プレイヤー 3</strong><span class="device-state">未接続</span></button>
-    <button class="device-card" type="button" data-device-slot="3" disabled><strong>プレイヤー 4</strong><span class="device-state">未接続</span></button>
-    <button class="device-card" type="button" data-device-slot="4" disabled><strong>プレイヤー 5</strong><span class="device-state">未接続</span></button>
-    <button class="device-card" type="button" data-device-slot="5"><strong>イヤホン / ヘッドセット</strong><span class="device-state">電池確認</span></button>
-   </section>
    <div class="section-heading"><h2>ホーム</h2><span class="item-count" id="count"></span></div>
    <nav class="rail" id="rail" aria-label="SNSとゲームタイトル">
     <a class="tile" href="https://x.com/tF9IIOylmBimfLh" data-kind="x" data-description="しょーでんのXを開く" aria-label="しょーでんのX" tabindex="0" aria-current="true">
@@ -308,9 +317,9 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
    <section class="detail" id="detail" aria-label="選択中のタイトル">
     <div class="detail-content">
      <div class="kind" id="kind">SNS</div>
-     <h2 id="selected-title" aria-live="polite">しょーでんのX</h2>
-     <p id="selected-description">しょーでんのXを開く</p>
-     <a class="open" id="open" href="https://x.com/tF9IIOylmBimfLh"><span id="open-label">開く</span><span aria-hidden="true">›</span></a>
+     <div class="detail-size-slot" id="title-size-slot"><h2 id="selected-title" aria-live="polite">しょーでんのX</h2></div>
+     <div class="detail-size-slot" id="description-size-slot"><p id="selected-description">しょーでんのXを開く</p></div>
+     <a class="open" id="open" href="https://x.com/tF9IIOylmBimfLh"><span class="open-label-wrap"><span id="open-label">開く</span></span><span aria-hidden="true">›</span></a>
     </div>
     <img class="preview" id="preview" alt="" draggable="false">
    </section>
@@ -342,6 +351,15 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 'use strict';
 const $=id=>document.getElementById(id);
 const tiles=Array.from(document.querySelectorAll('.tile'));
+for(const tile of tiles){
+ const title=document.createElement('h2'),description=document.createElement('p');
+ title.className='detail-title-measure detail-measure';
+ description.className='detail-description-measure detail-measure';
+ title.textContent=tile.querySelector('.tile-title').textContent;
+ description.textContent=tile.dataset.description;
+ title.setAttribute('aria-hidden','true');description.setAttribute('aria-hidden','true');
+ $('title-size-slot').appendChild(title);$('description-size-slot').appendChild(description);
+}
 const rail=$('rail'),open=$('open'),fullscreen=$('fullscreen');
 const viewport=$('viewport'),shell=$('shell');
 const gameHost=$('game-session'),gameSlot=$('game-frame-slot');
@@ -584,7 +602,6 @@ function select(index,opts={}){
  fullscreen.dataset.focused=String(zone==='fullscreen');
  if(opts.focus){(zone==='fullscreen'?fullscreen:zone==='open'?open:tile).focus({preventScroll:true});}
  if(opts.scroll!==false)revealSelected(!opts.instant);
- scheduleFit();
 }
 // 同じDocumentにゲームを表示するため、ホームに戻っても音声の許可とコンテキストが失われにくい。
 function resumeHomeAudio(){
@@ -840,18 +857,22 @@ const deviceCards=Array.from(document.querySelectorAll('[data-device-slot]'));
 const batteryLinks=Array.from({length:6},()=>({device:null,characteristic:null,level:null,busy:false,generation:0,error:false,onDisconnect:null}));
 const bluetoothSupported=typeof navigator.bluetooth?.requestDevice==='function';
 function renderDevices(){
+ let layoutChanged=false,anyVisible=false;
  for(let i=0;i<deviceCards.length;i++){
   const card=deviceCards[i],entry=batteryLinks[i],player=i<5?playerSlots[i]:null;
   const connected=i<5?!!player:!!entry.device?.gatt?.connected;
   const available=i===5||!!player;
+  const visible=i<5?!!player:connected;
+  anyVisible=anyVisible||visible;
+  if(card.hidden===visible){card.hidden=!visible;layoutChanged=true;}
   const label=i<5?'プレイヤー '+(i+1):'イヤホン / ヘッドセット';
   let state,info;
-  if(!available){state='未接続';info=label+'：未接続';}
-  else if(!bluetoothSupported){state=i<5?'接続・電池取得不可':'電池取得非対応';info=label+'：このブラウザでは機器の電池取得に対応していません。';}
-  else if(entry.busy){state='電池取得中…';info=label+'の電池残量を取得しています。';}
-  else if(entry.level!==null){state='電池 '+entry.level+'%';info=label+'：'+(entry.device?.name||'選択した機器')+' '+entry.level+'%。押すと電池測定の接続を解除します。';}
-  else if(entry.error){state=i<5?'接続・電池取得不可':'電池取得不可';info=label+'：電池残量を取得できません。押して別の機器を選択できます。';}
-  else{state=i<5?'接続・電池確認':'電池確認・選択';info=label+'：押して同じBluetooth機器を選択すると対応機器のみ電池を表示します。';}
+  if(!available){state='--%';info=label+'：未接続';}
+  else if(!bluetoothSupported){state='--%';info=label+'：このブラウザでは機器の電池取得に対応していません。';}
+  else if(entry.busy){state='…';info=label+'の電池残量を取得しています。';}
+  else if(entry.level!==null){state=entry.level+'%';info=label+'：'+(entry.device?.name||'選択した機器')+' '+entry.level+'%。押すと電池測定の接続を解除します。';}
+  else if(entry.error){state='--%';info=label+'：電池残量を取得できません。押して別の機器を選択できます。';}
+  else{state='--%';info=label+'：押して同じBluetooth機器を選択すると対応機器のみ電池を表示します。';}
   if(player)info+=' コントローラー：'+player.id;
   const text=card.querySelector('.device-state');
   if(text.textContent!==state)text.textContent=state;
@@ -861,6 +882,9 @@ function renderDevices(){
   if(card.dataset.connected!==String(connected))card.dataset.connected=String(connected);
   const low=String(entry.level!==null&&entry.level<=20);if(card.dataset.low!==low)card.dataset.low=low;
  }
+ const strip=$('device-strip');
+ if(strip.hidden===anyVisible){strip.hidden=!anyVisible;layoutChanged=true;}
+ if(layoutChanged)scheduleFit();
 }
 function clearBattery(slot,failed=false){
  const e=batteryLinks[slot];
@@ -919,6 +943,20 @@ async function chooseBattery(slot){
  }
 }
 deviceCards.forEach((card,i)=>card.addEventListener('click',()=>chooseBattery(i)));
+if(bluetoothSupported){
+ soundTest.title='操作音を鳴らす／イヤホンの電池確認：右クリック・長押し・Shift+クリック';
+ soundTest.setAttribute('aria-label','操作音を確認・有効化（イヤホン電池確認：長押しまたはShift+クリック）');
+ let soundHeldAt=0;
+ soundTest.addEventListener('pointerdown',e=>{if(e.isPrimary)soundHeldAt=Date.now();});
+ soundTest.addEventListener('pointerup',e=>{
+  if(e.isPrimary&&e.pointerType!=='mouse'&&soundHeldAt&&Date.now()-soundHeldAt>=550){
+   e.preventDefault();chooseBattery(5);
+  }
+  soundHeldAt=0;
+ });
+ soundTest.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType!=='touch')chooseBattery(5);});
+ soundTest.addEventListener('click',e=>{if(e.shiftKey)chooseBattery(5);});
+}
 window.addEventListener('gamepaddisconnected',event=>{
  const i=playerSlots.findIndex(p=>p?.index===event.gamepad.index);
  if(i>=0){clearBattery(i);playerSlots[i]=null;previous.delete(event.gamepad.index);gameHomeHold.delete(event.gamepad.index);renderDevices();}
