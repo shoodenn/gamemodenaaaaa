@@ -64,6 +64,11 @@ body.home-key-space .screen{padding-bottom:max(32px,calc(env(safe-area-inset-bot
 .common-pause-dialog .pause-hint{font-size:10px;line-height:1.5;color:#a8bfd3;margin:14px 0 0;white-space:normal;font-weight:400}
 @media(max-height:280px){.dialog.common-pause-dialog{padding:12px}.common-pause-dialog h2{margin-bottom:10px;font-size:19px}.common-pause-dialog .btn{min-height:36px}.common-pause-dialog .pause-hint{margin-top:9px}}
 
+/* ゲーム画面から個別ゲームのタイトルに戻る。ホームとは別のボタン。 */
+#gameTitleBtn{white-space:nowrap}
+#gameTitleBtn.padfocus{outline:3px solid #a87908!important;outline-offset:2px;background:#f6cf43;color:#202119;border-color:#a87908}
+@media(max-width:440px) and (orientation:portrait){.game-top{flex-wrap:wrap}.game-brand{flex:1 1 auto}.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-actions .iconbtn{padding:7px 7px}}
+@media(max-height:520px) and (orientation:landscape){.top-actions{flex-wrap:wrap}.top-actions #gameTitleBtn{flex-basis:100%}}
 </style>
 </head>
 <body>
@@ -72,7 +77,7 @@ body.home-key-space .screen{padding-bottom:max(32px,calc(env(safe-area-inset-bot
  <div class="title-preview"><div class="preview-top"><span>ARROW PUZZLE</span><strong>◆ GOLD BOSS</strong></div><canvas id="preview" aria-hidden="true"></canvas><div class="preview-bottom"><span>→ 外へ逃がせ！</span><span>← → ↑ ↓</span></div></div></div>
 </section>
 <section id="gameScreen" class="screen" aria-label="ゲーム画面">
- <header class="game-top"><div class="game-brand">しょーでん <b>矢印ぶっかー</b></div><div class="top-actions"><button class="iconbtn" id="soundBtn" aria-label="効果音切り替え">音 ON</button><button class="iconbtn" id="pauseBtn">ポーズ</button></div></header>
+ <header class="game-top"><div class="game-brand">しょーでん <b>矢印ぶっかー</b></div><div class="top-actions"><button class="iconbtn" id="soundBtn" aria-label="効果音切り替え">音 ON</button><button class="iconbtn" id="pauseBtn">ポーズ</button><button class="iconbtn" id="gameTitleBtn" title="タイトルに戻る（上方向で盤面から選択、L1/R1でも切り替え）">タイトルに戻る</button></div></header>
  <div class="hud"><div class="stat"><small>ステージ</small><strong id="stageLabel">01</strong></div><div class="stat"><small>残り矢印</small><strong><em id="remain">0</em><span id="total">/0</span></strong></div><div class="progress-box"><div class="progress-caption"><span>クリアまで</span><span id="percent">0%</span></div><div class="progress-bg"><div class="progress-fill" id="progress"></div></div></div><div class="boss-status" id="bossStatus"><i></i> 金のボス</div></div>
  <div class="board-space" id="boardSpace"><div class="board-frame" id="frame"><canvas id="board" tabindex="0" aria-label="矢印パズル盤面。方向キーで矢印を選択、Enterで発射"></canvas><div class="toast" id="toast" role="status"></div></div></div>
  <footer class="game-foot"><div class="message" id="message" aria-live="polite">矢印をタップして外に逃がそう！</div><div class="gamepad-tag" id="padTag">🎮 コントローラー待機中</div><div class="foot-actions"><button class="iconbtn" id="restartBtn">やり直す</button><button class="iconbtn hint" id="hintBtn">ヒント</button></div></footer>
@@ -88,6 +93,30 @@ const copy=x=>JSON.parse(JSON.stringify(x));
 const DIR=[[1,0],[0,1],[-1,0],[0,-1]], rand=n=>Math.floor(Math.random()*n), key=(x,y)=>x+","+y;
 const mix=(a,b,t)=>a+(b-a)*t, clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){let j=rand(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+let titleSelected=false;
+let aimActive=false,aimX=0,aimY=0,aimLastTime=0,aimEdgeTime=0;
+function aimAtSelected(){
+ const a=arrows.find(a=>a.id===selected);const point=a?.p.at(-1)||[(W-1)/2,(H-1)/2];
+ aimX=point[0];aimY=point[1];aimActive=true;aimEdgeTime=0;showSelect=!!a;hover=null;
+}
+function updateAimTarget(){
+ if(!aimActive||titleSelected||animation||modal||mode!=="game")return;
+ const target=nearest(view.ox+aimX*view.cell,view.oy+aimY*view.cell,1.25);
+ selected=target;showSelect=target!==null;hover=null;
+}
+function moveAim(dx,dy,dt){
+ if(mode!=="game"||modal||animation)return;
+ const mag=Math.hypot(dx,dy),dead=.19;if(mag<=dead){aimEdgeTime=0;return}
+ if(titleSelected){if(dy>.3){setTitleFocus(false);aimActive=true;aimY=0;status("左スティックで照準を合わせ、× / A で発射！")}else return}
+ if(!aimActive)aimAtSelected();
+ const strength=clamp((mag-dead)/(1-dead),0,1),speed=3+14*strength;
+ const atTop=aimY<=.025;
+ aimX=clamp(aimX+(dx/mag)*speed*strength*dt,0,W-1);
+ aimY=clamp(aimY+(dy/mag)*speed*strength*dt,0,H-1);
+ if(atTop&&dy<-.65&&Math.abs(dx)<.55){aimEdgeTime+=dt;if(aimEdgeTime>.32){setTitleFocus(true);aimEdgeTime=0;return}}else aimEdgeTime=0;
+ updateAimTarget();
+}
+
 let W=23,H=19,stage=1,arrows=[],original=[],totalCount=0,misses=0,hints=0,selected=null,mode="title",modal="",animation=null,hover=null,showSelect=false,highlight=null,highlightUntil=0,sound=true,ac=null,toastUntil=0,view={cell:1,ox:0,oy:0,w:0,h:0},last=0;
 function inside(x,y,w=W,h=H){return x>=0&&y>=0&&x<w&&y<h}
 function occupied(list){const m=new Map();for(const a of list)for(const [x,y] of a.p)m.set(key(x,y),a.id);return m}
@@ -150,13 +179,20 @@ function paint(canvas,list,w,h,main=false){
  for(const a of list)if(!a.boss&&!(main&&animation&&animation.id===a.id))draw(a);
  for(const a of list)if(a.boss&&!(main&&animation&&animation.id===a.id))draw(a);
  if(main&&animation){let a=list.find(a=>a.id===animation.id);if(a)draw(a)}
+ // Big, high-contrast controller crosshair; only the center chooses a target.
+ if(main&&aimActive&&mode==="game"&&!modal&&!titleSelected){
+  const x=ox+aimX*cell,y=oy+aimY*cell,r=clamp(cell*1.5,27,43),c=selected===null?"#ffffff":"#82e7ff";
+  ctx.save();ctx.lineJoin="round";ctx.lineCap="round";
+  const shape=()=>{ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);for(const [dx,dy] of DIR){ctx.moveTo(x+dx*(r-10),y+dy*(r-10));ctx.lineTo(x+dx*(r+8),y+dy*(r+8));ctx.moveTo(x+dx*5,y+dy*5);ctx.lineTo(x+dx*11,y+dy*11)}};
+  shape();ctx.strokeStyle="#101b2b";ctx.lineWidth=6;ctx.stroke();shape();ctx.strokeStyle=c;ctx.lineWidth=3;ctx.stroke();ctx.beginPath();ctx.arc(x,y,2.7,0,Math.PI*2);ctx.fillStyle="#102238";ctx.fill();ctx.restore();
+ }
 }
 function resize(){if(mode==="game"){let b=$("boardSpace").getBoundingClientRect(),ratio=W/H,ww=Math.min(b.width,b.height*ratio,1050),hh=ww/ratio;ww=Math.max(1,ww-2);hh=Math.max(1,hh-2);$("frame").style.width=ww+"px";$("frame").style.height=hh+"px";$("board").style.width=ww+"px";$("board").style.height=hh+"px";paint($("board"),arrows,W,H,true)}else paint($("preview"),preview,23,19)}
 function status(msg,style=""){let el=$("message");el.textContent=msg;el.className="message "+style}
 function notify(msg,bad=false){let t=$("toast");t.textContent=msg;t.className="toast show"+(bad?" bad":"");toastUntil=performance.now()+1000}
 function updateHUD(){let rem=arrows.length,done=totalCount-rem,pct=Math.round(done/Math.max(1,totalCount)*100);$("remain").textContent=rem;$("total").textContent="/"+totalCount;$("stageLabel").textContent=String(stage).padStart(2,"0");$("percent").textContent=pct+"%";$("progress").style.width=pct+"%";$("bossStatus").innerHTML=arrows.some(a=>a.boss)?"<i></i> 金のボス":"✓ ボス脱出"}
-function showScreen(which){mode=which;$("titleScreen").classList.toggle("active",which==="title");$("gameScreen").classList.toggle("active",which==="game");requestAnimationFrame(resize)}
-function startLevel(newStage=true){closeModal();if(newStage){W=23+Math.min(6,Math.floor((stage-1)/2)*2);H=19+Math.min(4,Math.floor((stage-1)/2)*2);original=makeLevel(W,H,stage)}arrows=copy(original);totalCount=arrows.length;misses=0;hints=0;animation=null;hover=null;highlight=null;selected=arrows.at(-1)?.id;showSelect=false;showScreen("game");updateHUD();status("矢印をタップして外に逃がそう！");requestAnimationFrame(resize)}
+function showScreen(which){setTitleFocus(false);mode=which;if(which==="title")aimActive=false;else if(padConnected)aimAtSelected();$("titleScreen").classList.toggle("active",which==="title");$("gameScreen").classList.toggle("active",which==="game");requestAnimationFrame(resize)}
+function startLevel(newStage=true){closeModal();if(newStage){W=23+Math.min(6,Math.floor((stage-1)/2)*2);H=19+Math.min(4,Math.floor((stage-1)/2)*2);original=makeLevel(W,H,stage)}arrows=copy(original);totalCount=arrows.length;misses=0;hints=0;animation=null;hover=null;highlight=null;selected=arrows.at(-1)?.id;showSelect=false;showScreen("game");updateHUD();status(padConnected?"左スティックで照準を合わせ、× / A で発射！":"矢印をタップして外に逃がそう！");requestAnimationFrame(resize)}
 // Share the launcher's unlocked sound context and its disposable output bus.
 let audioOutput=null,sharedAudio=false;
 function prepareAudio(event){
@@ -177,18 +213,29 @@ function beep(kind){
  else {let osc=ac.createOscillator();osc.type="triangle";osc.frequency.setValueAtTime(kind==="bump"?155:660,t);osc.frequency.exponentialRampToValueAtTime(kind==="bump"?85:1000,t+.16);g.gain.setValueAtTime(.065,t);g.gain.exponentialRampToValueAtTime(.001,t+.19);osc.connect(g);osc.start(t);osc.stop(t+.2)}
  }catch{}
 }
-function fire(id){if(mode!=="game"||modal||animation||id===null)return;let a=arrows.find(a=>a.id===id);if(!a)return;selected=id;highlight=null;let result=trace(a);let now=performance.now();if(result.ok){let amount=result.distance+a.p.length+.65;animation={id,ok:true,start:now,duration:Math.min(1050,Math.max(260,amount*27)),amount,shift:0};beep("go");status(a.boss?"金のボスが脱出するぞ！":"シュッ！ 矢印を脱出中…","good")}else{misses++;animation={id,ok:false,start:now,duration:350+Math.min(250,result.distance*22),amount:Math.max(.15,result.distance-.78),shift:0,hit:result.hit};beep("bump");status("ぶっかー！ ほかの矢印が邪魔している！","warn");notify("ぶつかった！",true)}}
-function nearest(px,py){let x=(px-view.ox)/view.cell,y=(py-view.oy)/view.cell,best=null,dist=.79;for(let a of arrows){for(let i=0;i<a.p.length-1;i++){let [x1,y1]=a.p[i],[x2,y2]=a.p[i+1],dx=x2-x1,dy=y2-y1,t=clamp((x-x1)*dx+(y-y1)*dy,0,1),d=Math.hypot(x-x1-t*dx,y-y1-t*dy);if(d<dist){dist=d;best=a.id}}}return best}
+function fire(id){if(mode!=="game"||modal||animation||id===null)return;setTitleFocus(false);let a=arrows.find(a=>a.id===id);if(!a)return;selected=id;highlight=null;let result=trace(a);let now=performance.now();if(result.ok){let amount=result.distance+a.p.length+.65;animation={id,ok:true,start:now,duration:Math.min(1050,Math.max(260,amount*27)),amount,shift:0};beep("go");status(a.boss?"金のボスが脱出するぞ！":"シュッ！ 矢印を脱出中…","good")}else{misses++;animation={id,ok:false,start:now,duration:350+Math.min(250,result.distance*22),amount:Math.max(.15,result.distance-.78),shift:0,hit:result.hit};beep("bump");status("ぶっかー！ ほかの矢印が邪魔している！","warn");notify("ぶつかった！",true)}}
+function nearest(px,py,radius=.79){let x=(px-view.ox)/view.cell,y=(py-view.oy)/view.cell,best=null,dist=radius;for(let a of arrows){for(let i=0;i<a.p.length-1;i++){let [x1,y1]=a.p[i],[x2,y2]=a.p[i+1],dx=x2-x1,dy=y2-y1,t=clamp((x-x1)*dx+(y-y1)*dy,0,1),d=Math.hypot(x-x1-t*dx,y-y1-t*dy);if(d<dist){dist=d;best=a.id}}}return best}
 function point(e){let b=$("board").getBoundingClientRect();return nearest(e.clientX-b.left,e.clientY-b.top)}
-$("board").addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;e.preventDefault();showSelect=false;hover=null;fire(point(e))});
-$("board").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&!animation){hover=point(e);showSelect=false}});$("board").addEventListener("pointerleave",()=>hover=null);
-function navigate(dx,dy){if(animation||!arrows.length)return;showSelect=true;hover=null;let a=arrows.find(a=>a.id===selected);if(!a){selected=arrows[0].id;return}let [x,y]=a.p.at(-1),best=null,score=Infinity;for(const b of arrows){if(b===a)continue;let [u,v]=b.p.at(-1),rx=u-x,ry=v-y,forward=rx*dx+ry*dy,side=Math.abs(rx*dy-ry*dx);if(forward<=0)continue;let s=Math.hypot(rx,ry)+side*1.65;if(s<score){score=s;best=b}}if(!best){let sorted=arrows.filter(b=>b!==a).sort((b,c)=>{let pb=b.p.at(-1),pc=c.p.at(-1);return (pb[0]*dx+pb[1]*dy)-(pc[0]*dx+pc[1]*dy)||Math.abs((pb[0]-x)*dy-(pb[1]-y)*dx)-Math.abs((pc[0]-x)*dy-(pc[1]-y)*dx)});best=sorted[0]}if(best)selected=best.id}
-function cycle(dir=1){if(!arrows.length)return;showSelect=true;hover=null;let i=arrows.findIndex(a=>a.id===selected);selected=arrows[(i+dir+arrows.length)%arrows.length].id}
-function hint(){if(animation||modal)return;let a=arrows.find(a=>!a.boss&&trace(a).ok)||arrows.find(a=>trace(a).ok);if(a){hints++;highlight=a.id;highlightUntil=performance.now()+4500;selected=a.id;showSelect=true;status("緑色の矢印は外へ逃がせるよ！","good");notify("緑の矢印に注目！")}}
+$("board").addEventListener("pointerdown",e=>{if(e.button!==0&&e.pointerType==="mouse")return;e.preventDefault();aimActive=false;setTitleFocus(false);showSelect=false;hover=null;fire(point(e))});
+$("board").addEventListener("pointermove",e=>{if(e.pointerType==="mouse"&&!animation){aimActive=false;setTitleFocus(false);hover=point(e);showSelect=false}});$("board").addEventListener("pointerleave",()=>hover=null);
+function setTitleFocus(selectedTitle){
+ titleSelected=!!selectedTitle;$("gameTitleBtn").classList.toggle("padfocus",titleSelected);
+ if(titleSelected){showSelect=false;hover=null;status("タイトルに戻る　× / A または Enter で決定");}
+}
+function navigate(dx,dy){if(animation||!arrows.length)return;
+ if(titleSelected){if(dy<0)return;setTitleFocus(false);selected=arrows.slice().sort((a,b)=>a.p.at(-1)[1]-b.p.at(-1)[1])[0].id;showSelect=true;status("矢印を選択して発射しよう！");return}
+ showSelect=true;hover=null;let a=arrows.find(a=>a.id===selected);if(!a){selected=arrows[0].id;return}let [x,y]=a.p.at(-1),best=null,score=Infinity;for(const b of arrows){if(b===a)continue;let [u,v]=b.p.at(-1),rx=u-x,ry=v-y,forward=rx*dx+ry*dy,side=Math.abs(rx*dy-ry*dx);if(forward<=0)continue;let s=Math.hypot(rx,ry)+side*1.65;if(s<score){score=s;best=b}}if(!best&&dy<0){setTitleFocus(true);return}if(!best){let sorted=arrows.filter(b=>b!==a).sort((b,c)=>{let pb=b.p.at(-1),pc=c.p.at(-1);return (pb[0]*dx+pb[1]*dy)-(pc[0]*dx+pc[1]*dy)||Math.abs((pb[0]-x)*dy-(pb[1]-y)*dx)-Math.abs((pc[0]-x)*dy-(pc[1]-y)*dx)});best=sorted[0]}if(best)selected=best.id}
+function cycle(dir=1){if(!arrows.length||animation)return;hover=null;
+ let ids=[...arrows.map(a=>a.id),"title"];let i=titleSelected?ids.length-1:ids.indexOf(selected);
+ let next=ids[((i+dir)%ids.length+ids.length)%ids.length];if(next==="title"){setTitleFocus(true);return}
+ setTitleFocus(false);selected=next;showSelect=true;status("矢印を選択して発射しよう！");
+}
+function hint(){if(animation||modal)return;setTitleFocus(false);let a=arrows.find(a=>!a.boss&&trace(a).ok)||arrows.find(a=>trace(a).ok);if(a){hints++;highlight=a.id;highlightUntil=performance.now()+4500;selected=a.id;showSelect=true;if(padConnected)aimAtSelected();status("緑色の矢印は外へ逃がせるよ！","good");notify("緑の矢印に注目！")}}
 function openModal(type){
+ setTitleFocus(false);
  if(type==="pause"&&launcherOwnsPause()){try{if(window.parent.shoodenRequestPause(window))return}catch{}}
- modal=type;let html="";if(type==="how"){html=`<h2>遊び方</h2><div class="rules-list"><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M8 30H24V13H53" stroke="#181910" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="m52 7 12 6-12 6" fill="#181910"/></svg></div><div><b>① 進める矢印を選ぶ</b><p>矢印の先が向く方向に、盤面の外まで道が空いていれば、シューッと進んで消える！</p></div></div><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M7 30H22V18H39" stroke="#c64731" stroke-width="4" fill="none"/><path d="m37 12 11 6-11 6" fill="#c64731"/><path d="M54 4V35" stroke="#181910" stroke-width="5" stroke-linecap="round"/></svg></div><div><b>② ぶつかったら動けない</b><p>途中に別の矢印があるとぶつかって元に戻る。邪魔な矢印を先に消そう。</p></div></div><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M8 29H25V9H42V25H55" stroke="#f1cb44" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="M8 29H25V9H42V25H55" stroke="#a97808" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="m54 18 12 7-12 7" fill="#a97808"/></svg></div><div><b>③ 金のボスも消してクリア</b><p>中央の金色の矢印も同じルール。すべての矢印を外に逃がせばステージクリア！</p></div></div></div><h3 style="margin:0;font-size:15px">操作方法</h3><div class="control-grid"><div class="control-card"><b>スマホ・タブレット</b><p>矢印のどこでもタップ。縦・横画面に対応。</p></div><div class="control-card"><b>マウス</b><p>矢印をクリックして発射。</p></div><div class="control-card"><b>キーボード</b><p>方向キー／WASDで選択、Enter／Spaceで発射。Tabで順番に選択。H: ヒント、Esc: ポーズ、Home: ホーム。</p></div><div class="control-card"><b>PS4・PS5・Backbone</b><p>十字キー／左スティックで選択、×／Aで発射、○／Bで戻る。△／Y: ヒント、Options／Menu: ポーズ。SHARE／Create／View または L3＋R3の長押し: ホーム。</p></div></div><button class="btn primary" data-action="close">戻る <span>←</span></button>`}
- else if(type==="pause")html=`<h2>ポーズ</h2><button class="btn" data-action="close" data-selected="true">再開</button><button class="btn" data-action="launcher-home" data-selected="false">ホームに戻る</button><p class="pause-hint">↑↓ / 左スティック　× / A 決定　○ / B 戻る</p>`;
+ modal=type;let html="";if(type==="how"){html=`<h2>遊び方</h2><div class="rules-list"><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M8 30H24V13H53" stroke="#181910" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="m52 7 12 6-12 6" fill="#181910"/></svg></div><div><b>① 進める矢印を選ぶ</b><p>矢印の先が向く方向に、盤面の外まで道が空いていれば、シューッと進んで消える！</p></div></div><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M7 30H22V18H39" stroke="#c64731" stroke-width="4" fill="none"/><path d="m37 12 11 6-11 6" fill="#c64731"/><path d="M54 4V35" stroke="#181910" stroke-width="5" stroke-linecap="round"/></svg></div><div><b>② ぶつかったら動けない</b><p>途中に別の矢印があるとぶつかって元に戻る。邪魔な矢印を先に消そう。</p></div></div><div class="rule"><div class="rule-icon"><svg viewBox="0 0 70 40"><path d="M8 29H25V9H42V25H55" stroke="#f1cb44" stroke-width="9" fill="none" stroke-linejoin="round"/><path d="M8 29H25V9H42V25H55" stroke="#a97808" stroke-width="4" fill="none" stroke-linejoin="round"/><path d="m54 18 12 7-12 7" fill="#a97808"/></svg></div><div><b>③ 金のボスも消してクリア</b><p>中央の金色の矢印も同じルール。すべての矢印を外に逃がせばステージクリア！</p></div></div></div><h3 style="margin:0;font-size:15px">操作方法</h3><div class="control-grid"><div class="control-card"><b>スマホ・タブレット</b><p>矢印のどこでもタップ。縦・横画面に対応。</p></div><div class="control-card"><b>マウス</b><p>矢印をクリックして発射。</p></div><div class="control-card"><b>キーボード</b><p>方向キー／WASDで選択、Enter／Spaceで発射。Tabで矢印とタイトルボタンを順番に選択。上端で上方向もタイトルボタンへ。H: ヒント、Esc: ポーズ、Home: ホーム。</p></div><div class="control-card"><b>PS4・PS5・Backbone</b><p>左スティックで大きな照準を自由に動かし、×／Aで狙った矢印を発射。十字キーで矢印を移動選択、○／Bで戻る。照準を上端からさらに上へ動かすか、L1／R1でタイトルボタンを選択。△／Y: ヒント、Options／Menu: ポーズ。SHARE／Create／View または L3＋R3の長押し: ホーム。</p></div></div><button class="btn primary" data-action="close">戻る <span>←</span></button>`}
+ else if(type==="pause")html=`<h2>ポーズ</h2><button class="btn" data-action="close" data-selected="true">再開</button><button class="btn" data-action="title" data-selected="false">タイトルに戻る</button><button class="btn" data-action="launcher-home" data-selected="false">ホームに戻る</button><p class="pause-hint">↑↓ / 左スティック　× / A 決定　○ / B 戻る</p>`;
  else if(type==="clear")html=`<div class="clear-mark">◆</div><h2>ぶっかー！ クリア！</h2><p>黒い矢印も金のボスも、すべて脱出成功！</p><div class="clear-details"><div><small>ステージ</small><b>${stage}</b></div><div><small>消した矢印</small><b>${totalCount} 本</b></div><div><small>衝突</small><b>${misses} 回</b></div></div><button class="btn primary" data-action="next">次のステージ <span>→</span></button><button class="btn secondary" data-action="restart">もう一度 <span>↻</span></button><button class="btn secondary" data-action="title">タイトルへ <span>←</span></button>`;
  else if(type==="restart")html=`<h2>やり直す？</h2><p>このステージの矢印をすべて元に戻します。</p><button class="btn primary" data-action="restart">やり直す <span>↻</span></button><button class="btn secondary" data-action="close">キャンセル</button>`;
  $("dialog").innerHTML=html;$("dialog").classList.toggle("common-pause-dialog",type==="pause");$("overlay").classList.toggle("common-pause",type==="pause");$("overlay").classList.add("open");menuIndex=0;setMenuFocus(false);$("dialog").querySelectorAll("button").forEach(b=>b.addEventListener("click",()=>action(b.dataset.action)));if(animation&&!animation.pauseAt)animation.pauseAt=performance.now()
@@ -201,7 +248,7 @@ window.shoodenSetPaused=paused=>{
  if(paused){
   if(hostPaused)return true;
   if(modal)return false;
-  hostPaused=true;modal="host-pause";if(animation&&!animation.pauseAt)animation.pauseAt=performance.now();
+  setTitleFocus(false);hostPaused=true;modal="host-pause";if(animation&&!animation.pauseAt)animation.pauseAt=performance.now();
   hover=null;return true;
  }
  if(!hostPaused)return true;
@@ -217,7 +264,7 @@ function tellLauncher(data){
  try{let origin=location.origin;try{origin=window.parent.location.origin}catch{if(document.referrer)origin=new URL(document.referrer).origin;else origin="*"}window.parent.postMessage(data,origin==="null"?"*":origin)}catch{}
 }
 function syncHomeButton(connected=padConnected,force=false){
- const changed=padConnected!==connected;padConnected=connected;
+ const changed=padConnected!==connected;padConnected=connected;if(!connected){aimActive=false;aimLastTime=0;aimEdgeTime=0}else if(changed&&mode==="game")aimAtSelected();
  const home=$("launcherHome"),ownedByParent=parentHasHomeDock();
  home.hidden=connected||ownedByParent;
  document.body.classList.toggle("home-key-space",!connected);
@@ -241,19 +288,25 @@ window.addEventListener("gamepadconnected",()=>syncHomeButton(true,true));
 window.addEventListener("gamepaddisconnected",()=>{let p=readPads();if(!p.length){hostPad=null;hostPadAt=-Infinity;syncHomeButton(false,true)}});
 
 function closeModal(){if(animation?.pauseAt){animation.start+=performance.now()-animation.pauseAt;delete animation.pauseAt}modal="";$("overlay").classList.remove("open");document.querySelectorAll(".padfocus").forEach(e=>e.classList.remove("padfocus"));if(mode==="game")$("board").focus?.({preventScroll:true})}
-function action(a){if(a==="launcher-home"){returnToLauncher();return}if(a==="close"){if(modal==="restart"&&restartFromPause){restartFromPause=false;openModal("pause");return}if(modal==="how"&&howFromPause){howFromPause=false;openModal("pause")}else closeModal()}if(a==="how"){howFromPause=true;openModal("how")}if(a==="restart"){if(modal==="pause"){restartFromPause=true;openModal("restart");return}restartFromPause=false;startLevel(false);}if(a==="next"){stage++;startLevel(true)}if(a==="title"){closeModal();animation=null;showScreen("title");menuIndex=0}}
+function returnToGameTitle(){
+ hostPaused=false;animation=null;hover=null;highlight=null;setTitleFocus(false);closeModal();showScreen("title");menuIndex=0;$("startBtn").focus?.({preventScroll:true});
+}
+window.shoodenReturnToTitle=returnToGameTitle;
+$("gameTitleBtn").addEventListener("click",returnToGameTitle);
+function action(a){if(a==="launcher-home"){returnToLauncher();return}if(a==="close"){if(modal==="restart"&&restartFromPause){restartFromPause=false;openModal("pause");return}if(modal==="how"&&howFromPause){howFromPause=false;openModal("pause")}else closeModal()}if(a==="how"){howFromPause=true;openModal("how")}if(a==="restart"){if(modal==="pause"){restartFromPause=true;openModal("restart");return}restartFromPause=false;startLevel(false);}if(a==="next"){stage++;startLevel(true)}if(a==="title")returnToGameTitle()}
 $("startBtn").onclick=()=>{stage=1;startLevel(true)};$("howBtn").onclick=()=>{howFromPause=false;openModal("how")};$("pauseBtn").onclick=()=>openModal("pause");$("restartBtn").onclick=()=>{restartFromPause=false;openModal("restart")};$("hintBtn").onclick=hint;$("soundBtn").onclick=()=>{sound=!sound;$("soundBtn").textContent="音 "+(sound?"ON":"OFF")};
 let menuIndex=0;
 function menuButtons(){return hostPaused?[]:modal?Array.from($("dialog").querySelectorAll("button")).filter(b=>!b.hidden&&!b.disabled):mode==="title"?[$("startBtn"),$("howBtn")]:[]}
 function setMenuFocus(visual=true){document.querySelectorAll(".padfocus").forEach(e=>e.classList.remove("padfocus"));let b=menuButtons();if(b.length){menuIndex=((menuIndex%b.length)+b.length)%b.length;if(visual){b[menuIndex].classList.add("padfocus");if(modal==="pause")b.forEach((btn,i)=>btn.dataset.selected=String(i===menuIndex));b[menuIndex].scrollIntoView({block:"nearest",inline:"nearest"})}}}
 function menuMove(d){menuIndex+=d;setMenuFocus(true)}
-function confirm(){let b=menuButtons();if(b.length){b[((menuIndex%b.length)+b.length)%b.length].click()}else if(mode==="game"){showSelect=true;fire(selected)}}
+function confirm(){let b=menuButtons();if(b.length){b[((menuIndex%b.length)+b.length)%b.length].click()}else if(mode==="game"){if(titleSelected){returnToGameTitle();return}if(aimActive){updateAimTarget();if(selected===null){status("照準の中心を矢印に合わせてね！");return}}showSelect=true;fire(selected)}}
 function back(){if(modal){if(modal==="clear")return;if(modal==="restart"&&restartFromPause){restartFromPause=false;openModal("pause");return}if(modal==="how"&&howFromPause){howFromPause=false;openModal("pause")}else closeModal()}else if(mode==="game")openModal("pause")}
-function control(cmd){if(hostPaused)return;if(cmd==="back"){back();return}if(cmd==="start"){if(!modal)openModal("pause");else if(modal==="pause")closeModal();else confirm();return}if(cmd==="confirm"){confirm();return}if(modal||mode==="title"){if(cmd==="up"||cmd==="left")menuMove(-1);if(cmd==="down"||cmd==="right")menuMove(1);return}if(cmd==="hint"){hint();return}if(cmd==="prev"||cmd==="next"){cycle(cmd==="prev"?-1:1);return}if(cmd==="up")navigate(0,-1);if(cmd==="down")navigate(0,1);if(cmd==="left")navigate(-1,0);if(cmd==="right")navigate(1,0)}
+function control(cmd){if(hostPaused)return;if(cmd==="back"){back();return}if(cmd==="start"){if(!modal)openModal("pause");else if(modal==="pause")closeModal();else confirm();return}if(cmd==="confirm"){confirm();return}if(modal||mode==="title"){if(cmd==="up"||cmd==="left")menuMove(-1);if(cmd==="down"||cmd==="right")menuMove(1);return}if(cmd==="hint"){hint();return}if(cmd==="prev"||cmd==="next"){cycle(cmd==="prev"?-1:1);if(padConnected&&!titleSelected)aimAtSelected();return}if(cmd==="up")navigate(0,-1);if(cmd==="down")navigate(0,1);if(cmd==="left")navigate(-1,0);if(cmd==="right")navigate(1,0);if(padConnected&&!titleSelected&&["up","down","left","right"].includes(cmd))aimAtSelected()}
 document.addEventListener("keydown",e=>{if(hostPaused){e.preventDefault();return}if(e.code==="Home"){e.preventDefault();returnToLauncher();return}prepareAudio(e);let k=e.key.toLowerCase(),map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right",enter:"confirm"," ":"confirm",escape:"back",h:"hint",p:"start"};if(k==="tab"&&mode==="game"&&!modal){e.preventDefault();cycle(e.shiftKey?-1:1);return}if(map[k]){if((k==="enter"||k===" ")&&e.target.tagName==="BUTTON"&&!e.target.classList.contains("padfocus"))return;e.preventDefault();if(!e.repeat||["up","down","left","right"].includes(map[k]))control(map[k])}});
 let padState={},nextRepeat=0,lastPadDir="",padName="",padIdentity="";
 function readPads(){try{return Array.from((navigator.getGamepads||navigator.webkitGetGamepads)?.call(navigator)||[]).filter(p=>p&&p.connected!==false)}catch{return []}}
 function pollPad(now){
+ const dt=aimLastTime?clamp((now-aimLastTime)/1000,0,.05):1/60;aimLastTime=now;
  const pads=readPads();let p=pads[0]||((now-hostPadAt<350)?hostPad:null);
  if(!p){if(padName||padConnected){padName="";padIdentity="";$("padTag").textContent="🎮 コントローラー待機中";syncHomeButton(false,true)}padState={};lastPadDir="";homeHoldAt=null;return}
  const identity=String(p.index??0)+":"+String(p.id||"pad");
@@ -268,11 +321,13 @@ function pollPad(now){
  if((pressed(8)&&!padState[8])||(pressed(16)&&!padState[16])){returnToLauncher();return}
  padState[8]=pressed(8);padState[16]=pressed(16);
  if(pressed(10)&&pressed(11)){if(homeHoldAt===null)homeHoldAt=now;else if(now-homeHoldAt>=650){returnToLauncher();return}}else homeHoldAt=null;
- let dx=p.axes?.[0]||0,dy=p.axes?.[1]||0,dir=pressed(12)?"up":pressed(13)?"down":pressed(14)?"left":pressed(15)?"right":Math.abs(dx)>.55||Math.abs(dy)>.55?(Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up")):"";
+ let dx=p.axes?.[0]||0,dy=p.axes?.[1]||0,dir=pressed(12)?"up":pressed(13)?"down":pressed(14)?"left":pressed(15)?"right":"";
+ if(mode==="game"&&!modal){if(!dir)moveAim(dx,dy,dt)}
+ else if(!dir&&(Math.abs(dx)>.55||Math.abs(dy)>.55))dir=Math.abs(dx)>Math.abs(dy)?(dx>0?"right":"left"):(dy>0?"down":"up");
  if(dir){if(dir!==lastPadDir||now>nextRepeat){control(dir);nextRepeat=now+(dir!==lastPadDir?290:125)}}lastPadDir=dir;
  for(const i in buttons){let cur=pressed(+i);if(cur&&!padState[i])control(buttons[i]);padState[i]=cur}
 }
 function tick(now){pollPad(now);if(mode==="game"){if(animation&&!modal){let a=animation,t=clamp((now-a.start)/a.duration,0,1);a.shift=a.ok?a.amount*(t<.15?(.15*Math.pow(t/.15,1.5)):t):a.amount*Math.sin(t*Math.PI);if(t===1){if(a.ok){arrows=arrows.filter(x=>x.id!==a.id);let old=original.find(x=>x.id===a.id)?.p.at(-1);selected=arrows.slice().sort((x,y)=>{let px=x.p.at(-1),py=y.p.at(-1);return Math.hypot(px[0]-old[0],px[1]-old[1])-Math.hypot(py[0]-old[0],py[1]-old[1])})[0]?.id??null;updateHUD();status("いいぞ！ 残り "+arrows.length+" 本。","good");if(!arrows.length){animation=null;beep("clear");openModal("clear")}}else status("先に邪魔な矢印を逃がそう。","warn");animation=null}}
- if(toastUntil&&now>toastUntil){$("toast").className="toast";toastUntil=0}paint($("board"),arrows,W,H,true)}requestAnimationFrame(tick)}
+ if(toastUntil&&now>toastUntil){$("toast").className="toast";toastUntil=0}updateAimTarget();paint($("board"),arrows,W,H,true)}requestAnimationFrame(tick)}
 const preview=makeLevel(23,19,1);syncHomeButton(!!readPads().length,true);const ro=new ResizeObserver(resize);ro.observe($("boardSpace"));ro.observe($("preview"));window.addEventListener("resize",resize);window.addEventListener("orientationchange",()=>setTimeout(resize,150));requestAnimationFrame(()=>{resize();requestAnimationFrame(tick)});
 </script></body></html>
