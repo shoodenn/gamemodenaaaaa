@@ -312,7 +312,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 #viewport .shell .device-strip{order:0;flex-wrap:wrap}
 #viewport .shell main{width:100%;flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding:13px 0 12px}
 #viewport .shell .section-heading{margin:0 var(--pad) 8px}
-#viewport .shell .rail{width:100%;max-width:100%;flex:0 0 auto;gap:23px;padding:9px var(--pad) 12px}
+#viewport .shell .rail{width:100%;max-width:100%;flex:0 0 auto;gap:23px;padding:9px var(--pad) 12px;padding-inline-start:128px;scroll-padding-inline:128px var(--pad)}
 #viewport .shell .tile{flex:0 0 192px;gap:10px}
 #viewport .shell .tile-art{border-radius:15px}
 #viewport .shell .tile-title{font-size:14.72px}
@@ -324,12 +324,24 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 #viewport .shell .preview{width:180px;max-height:100%;object-fit:contain;border-radius:18px}
 #viewport .shell .open{font-size:15px;min-height:40px;padding:7px 24px}
 #viewport .shell .footer{flex:0 0 auto;padding:10px var(--pad)}
-#viewport .shell .touch-controls{flex:0 0 105px;min-height:105px;padding:5px var(--pad) 8px;flex-direction:row;justify-content:space-between;align-items:center;border-left:0;border-top:1px solid var(--line)}
-#viewport .shell .dpad{width:90px;height:90px;gap:3px}
-#viewport .shell .touch-button{font-size:17px;border-radius:8px}
-#viewport .shell .action-buttons .touch-button{width:62px;height:62px;font-size:22px}
-#viewport .shell .action-buttons .touch-button span{font-size:11px}
-#viewport .shell.gamepad-mode .touch-controls{display:none!important}
+/* タッチコントローラーはHD画面の外、右側。画面と一緒に縮小しない。 */
+#viewport #touchControls[hidden]{display:none!important}
+#viewport #touchControls:not([hidden]){position:absolute;display:flex;box-sizing:border-box;
+ flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:8px;
+ border-top:0;border-left:1px solid var(--line);background:#0a1126;
+ overflow:auto;transform:none;min-width:0;min-height:0}
+#viewport #touchControls .dpad{
+ width:clamp(88px,calc(var(--touch-panel-width,180px) - 20px),184px);
+ height:clamp(88px,calc(var(--touch-panel-width,180px) - 20px),184px);
+ flex:0 0 auto;gap:3px}
+#viewport #touchControls .touch-button{font-size:22px;border-radius:10px}
+#viewport #touchControls .action-buttons{display:flex;flex:0 0 auto;gap:8px;align-items:center;justify-content:center;width:100%}
+#viewport #touchControls .action-buttons .touch-button{
+ width:clamp(40px,calc((var(--touch-panel-width,180px) - 28px)/2),88px);
+ height:clamp(40px,calc((var(--touch-panel-width,180px) - 28px)/2),88px);
+ flex:0 0 auto;border-radius:50%;font-size:24px}
+#viewport #touchControls .action-buttons .touch-button span{font-size:12px}
+@media(max-height:300px){#viewport #touchControls:not([hidden]){gap:7px;justify-content:flex-start;padding-top:7px}}
 #viewport .shell.gamepad-mode .footer{display:flex}
 </style>
 </head>
@@ -397,7 +409,8 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
    <span>しょーでん制作</span>
    <div class="hints" id="hints"><span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span></div>
  </footer>
- <section class="touch-controls" aria-label="タッチコントローラー">
+ </div><!-- HDゲーム表示部分のみ -->
+ <section class="touch-controls" id="touchControls" aria-label="タッチコントローラー" hidden>
    <div class="dpad">
     <button class="touch-button up" type="button" data-action="up" aria-label="上">▲</button>
     <button class="touch-button left" type="button" data-action="left" aria-label="左">◀</button>
@@ -410,7 +423,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
     <button class="touch-button confirm" data-action="confirm" type="button" aria-label="決定">✓<span>決定</span></button>
    </div>
  </section>
-</div></div>
+</div>
 <div class="notice" id="notice" role="status" hidden></div>
 <section class="game-session" id="game-session" aria-label="ゲームプレイ画面" hidden>
  <div id="game-frame-slot"></div>
@@ -441,7 +454,7 @@ const tiles=Array.from(document.querySelectorAll('.tile'));
  $('title-size-slot').appendChild(title);$('description-size-slot').appendChild(description);
 }
 const rail=$('rail'),open=$('open'),fullscreen=$('fullscreen');
-const viewport=$('viewport'),shell=$('shell');
+const viewport=$('viewport'),shell=$('shell'),touchControls=$('touchControls');
 const gameHost=$('game-session'),gameSlot=$('game-frame-slot');
 let gameSession=null,gameFrame=null,gameHomeUrl='',homePadLocked=false;
 let childPadConnected=false,gameAudioBus=null;
@@ -512,8 +525,10 @@ let fitScale=1,fitQueued=false;
 function fitViewport(){
  if(!viewport||!shell)return;
  const vv=window.visualViewport;
- const fullWidth=Math.floor(document.documentElement.clientWidth||window.innerWidth||1);
- const fullHeight=Math.floor(vv&&(!vv.scale||Math.abs(vv.scale-1)<.01)?vv.height:(window.innerHeight||document.documentElement.clientHeight||1));
+ const layoutWidth=document.documentElement.clientWidth||window.innerWidth||1;
+ const visualAtNormal=vv&&(!vv.scale||Math.abs(vv.scale-1)<.01);
+ const fullWidth=Math.floor(visualAtNormal&&vv.width>0?Math.min(layoutWidth,vv.width):layoutWidth);
+ const fullHeight=Math.floor(visualAtNormal&&vv.height>0?vv.height:(window.innerHeight||document.documentElement.clientHeight||1));
  if(fullWidth<1||fullHeight<1)return;
  viewport.style.width=fullWidth+'px';viewport.style.height=fullHeight+'px';
  if(gameHost){gameHost.style.width=fullWidth+'px';gameHost.style.height=fullHeight+'px';}
@@ -522,16 +537,30 @@ function fitViewport(){
  // ブラウザが返す四辺のセーフエリアを引いた領域だけで拡大縮小する。
  const computed=window.getComputedStyle?.(viewport);
  const px=value=>Math.max(0,Math.ceil(parseFloat(value)||0));
- const safe={top:px(computed?.paddingTop),right:px(computed?.paddingRight),bottom:px(computed?.paddingBottom),left:px(computed?.paddingLeft)};
+ const inset=v=>{const n=px(v);return n>0?n+2:0}; // 2pxの余裕を報告された切り欠きから追加
+ const safe={top:inset(computed?.paddingTop),right:inset(computed?.paddingRight),bottom:inset(computed?.paddingBottom),left:inset(computed?.paddingLeft)};
  const width=Math.max(1,fullWidth-safe.left-safe.right);
  const height=Math.max(1,fullHeight-safe.top-safe.bottom);
  // Fit the entire HD plane into the safe rectangle, with letterboxing on both axes.
  // 1280×720 reference geometry never depends on the number of games.
  const hdWidth=1280,hdHeight=720;
- const scale=Math.min(width/hdWidth,height/hdHeight);
+ // Reserve a separate, unscaled touch panel at the right. Only the game display is 16:9.
+ const showTouch=!!touchControls&&!shell.classList.contains('gamepad-mode')&&window.matchMedia('(pointer:coarse), (any-pointer:coarse), (max-width:700px)').matches;
+ const gap=showTouch?8:0;
+ const panelWidth=showTouch?Math.max(1,Math.min(220,Math.floor(width*.46),Math.max(156,Math.round(width*.24)))):0;
+ const gameWidth=Math.max(1,width-panelWidth-gap);
+ if(touchControls){
+  touchControls.hidden=!showTouch;
+  touchControls.style.setProperty('--touch-panel-width',panelWidth+'px');
+  touchControls.style.left=(safe.left+gameWidth+gap)+'px';
+  touchControls.style.top=safe.top+'px';
+  touchControls.style.width=panelWidth+'px';
+  touchControls.style.height=height+'px';
+ }
+ const scale=Math.min(gameWidth/hdWidth,height/hdHeight);
  fitScale=scale;
  shell.style.width=hdWidth+'px';shell.style.height=hdHeight+'px';shell.style.minHeight=hdHeight+'px';
- shell.style.left=(safe.left+(width-hdWidth*scale)/2)+'px';
+ shell.style.left=(safe.left+(gameWidth-hdWidth*scale)/2)+'px';
  shell.style.top=(safe.top+(height-hdHeight*scale)/2)+'px';
  shell.style.transform='scale('+scale+')';
  lockRailTitleHeight();
@@ -546,6 +575,12 @@ function revealSelected(smooth=true,force=false){
  const tile=tiles[selected];if(!tile)return;
   const a=tile.getBoundingClientRect(),b=rail.getBoundingClientRect(),scale=Math.max(.01,fitScale);
   const max=Math.max(0,rail.scrollWidth-rail.clientWidth);if(!max)return;
+  // Xへ戻ったときは開始の余白まで復元。最後のカードも終端の余白まで見せる。
+  if(selected===0||selected===tiles.length-1){
+   const endpoint=selected===0?0:max;
+   if(Math.abs(rail.scrollLeft-endpoint)>.5)rail.scrollTo({left:endpoint,behavior:smooth&&!reduced?'smooth':'auto'});
+   return;
+  }
   const left=(a.left-b.left)/scale,right=(a.right-b.left)/scale,visible=rail.clientWidth;
   // Scroll just far enough to show the selected icon. Clamp to the actual rail extent.
   let destination=rail.scrollLeft;
@@ -973,25 +1008,17 @@ function updateClock(){const now=new Date();$('clock').textContent=new Intl.Date
 updateClock();setInterval(updateClock,15000);
 // 標準 Gamepad API: DualSense / DUALSHOCK 4 / Backbone（ブラウザが標準配列として認識する場合）
 let previous=new Map(),activeDirection='',nextRepeat=0,lastStatus='';
-let physicalMode=false,modeRevision=0;
-// 新規接続や実際のボタン入力で、タッチコントローラーを隠す。
-// タッチ時は接続を維持したまま、タッチ操作用のレイアウトへ戻す。
+let physicalMode=false;
+// 接続状態だけでタッチパネルの表示を決める。タップでは復活させない。
 function setPhysicalMode(active){
- modeRevision++;
+ active=!!active;
  if(physicalMode===active)return;
  physicalMode=active;
  shell.classList.toggle('gamepad-mode',active);
+ if(active&&touchControls)touchControls.hidden=true;
  scheduleFit();
 }
-function revealTouchControls(event){
- if(!physicalMode)return;
- if(event.type==='pointerup'&&event.pointerType!=='touch'&&event.pointerType!=='pen')return;
- const revision=modeRevision;
- // タップのクリック処理を先に通す。ゲームアイコンの直接タップもそのまま有効。
- setTimeout(()=>{if(revision===modeRevision)setPhysicalMode(false);},0);
-}
-document.addEventListener('pointerup',revealTouchControls,{passive:true});
-document.addEventListener('touchend',revealTouchControls,{passive:true});
+window.addEventListener('gamepadconnected',()=>setPhysicalMode(true));
 // Gamepad APIで取得できる最大5台を固定のプレイヤー枠へ割り当てる。
 // Bluetoothの電池残量は標準Battery Serviceを公開する機器のみ、ユーザーが選択して取得する。
 const playerSlots=Array(5).fill(null);
@@ -1100,6 +1127,7 @@ if(bluetoothSupported){
  soundTest.addEventListener('click',e=>{if(e.shiftKey)chooseBattery(5);});
 }
 window.addEventListener('gamepaddisconnected',event=>{
+ setPhysicalMode(getConnectedPads().some(p=>p.index!==event.gamepad.index));
  const i=playerSlots.findIndex(p=>p?.index===event.gamepad.index);
  if(i>=0){clearBattery(i);playerSlots[i]=null;previous.delete(event.gamepad.index);gameHomeHold.delete(event.gamepad.index);renderDevices();}
 });
@@ -1121,7 +1149,7 @@ const pressed=(pad,i)=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i
 function poll(t){
  const pads=assignPlayers(getConnectedPads());
  syncGameHomeDock(pads.length>0);
- if(!pads.length&&physicalMode)setPhysicalMode(false);
+ if(physicalMode!==!!pads.length)setPhysicalMode(!!pads.length);
  const label=pads.length?pads.length+'/5台 接続':'未接続';
  if(lastStatus!==label){lastStatus=label;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!pads.length);$('hints').innerHTML=pads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>× / A</kbd> 決定</span><span><kbd>○ / B</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
  let direction='',homeRequested=false;
@@ -1145,10 +1173,6 @@ function poll(t){
      else if(t-gameHomeHold.get(p.index)>=650)homeRequested=true;
     }else gameHomeHold.delete(p.index);
    }
-   // 全ボタンを監視（×/A、○/B、方向キー、肩ボタンなど）。スティックの新規入力も対応。
-   if(gameSession===null&&(!old||(!document.hidden&&(buttons.some((v,i)=>v&&!old.buttons[i])||axes.some((v,i)=>v!==0&&v!==old.axes[i]))))){
-    setPhysicalMode(true);
-   }
    if(gameSession===null&&old&&!document.hidden&&!homePadLocked){if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
    const x=p.axes[0]||0,y=p.axes[1]||0;
    if(!direction){
@@ -1170,7 +1194,7 @@ function poll(t){
  requestAnimationFrame(poll);
 }
 window.addEventListener('pageshow',()=>{launching=false;let n=0;try{n=Number(sessionStorage.getItem('shooden-selected')||0);}catch{}zone='rail';select(Number.isFinite(n)?n:0,{instant:true});syncFullscreen();restoreHomeAudio();});
-select(0,{scroll:false});syncFullscreen();fitViewport();requestAnimationFrame(poll);
+select(0,{scroll:false});syncFullscreen();setPhysicalMode(!!getConnectedPads().length);fitViewport();requestAnimationFrame(poll);
 try{if(Number.isInteger(history.state?.shoodenGame))showGame(history.state.shoodenGame,false);}catch{}
 // 既存のホーム画面Webアプリでは端末・iOSによってコントローラーが検出されないことがある。
 if(isAppleMobile()&&isStandalone()){
