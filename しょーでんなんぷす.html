@@ -210,6 +210,19 @@ main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bo
 }
 #game-help{border:1px solid #c7ddd5;background:white;border-radius:10px;font-size:17px;font-weight:700;min-width:34px;min-height:34px;padding:5px 9px}
 @media(orientation:landscape) and (max-height:600px){#game-help{min-height:25px;padding:1px 7px}}
+
+/* ゲーム内のタイトル移動は、共通ポーズとは別に設置する。 */
+.game-actions .title-return{flex:1;width:auto;min-height:42px;padding:8px 5px;background:#fff;color:var(--accent);border:1px solid #c7ddd5;border-radius:10px;white-space:nowrap;font-size:13px;font-weight:700;touch-action:manipulation}
+.game-actions .primary{white-space:nowrap;padding-inline:7px}
+@media(max-width:760px) and (orientation:portrait){
+ .game-actions{gap:5px}
+ .game-actions .level-label,.game-actions .primary,.game-actions .title-return{font-size:12px}
+ .game-actions .title-return{min-height:35px;padding:5px 3px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ .game-actions{gap:4px}.game-actions .level-label{font-size:11px}
+ .game-actions .title-return{min-height:29px;padding:5px 3px;font-size:12px}
+}
 </style>
 </head>
 <body>
@@ -239,7 +252,7 @@ main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bo
   <p id="message" role="status" aria-live="polite">マスを選んで数字を入力してください。</p>
 </section>
 <aside class="controls" aria-label="操作パネル">
-  <div class="game-actions"><span class="level-label">難易度：<b id="level-text">初級</b></span><button class="primary" id="new">新しいゲーム</button></div>
+  <div class="game-actions"><span class="level-label">難易度：<b id="level-text">初級</b></span><button class="primary" id="new">新しいゲーム</button><button id="game-title" class="title-return" type="button">タイトルに戻る</button></div>
   <div class="gamepad-input" aria-label="コントローラーの入力数字"><span>L1 / LB</span><strong id="input-number">1</strong><span>R1 / RB</span></div>
   <div class="numpad" id="numpad"></div>
   <div class="tools">
@@ -248,7 +261,7 @@ main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bo
     <button class="tool" id="note" aria-pressed="false"><span class="icon" aria-hidden="true">✎</span>メモ</button>
     <button class="tool" id="hint"><span class="icon" aria-hidden="true">☆</span>ヒント</button>
   </div>
-  <p class="control-tip">方向キーで移動 ・ L1/R1で数字選択 ・ ×/Aで入力 ・ R2/RTで遊び方</p>
+  <p class="control-tip">方向キーで移動 ・ L1/R1で数字選択 ・ ×/Aで入力 ・ R2/RTで遊び方 ・ R3でタイトル</p>
 </aside>
 </div>
 </section>
@@ -303,7 +316,8 @@ main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bo
      <div class="controller-row" role="row"><span role="cell">△</span><span role="cell">Y</span><span role="cell">ヒント</span></div>
      <div class="controller-row" role="row"><span role="cell">L2</span><span role="cell">LT</span><span role="cell">取り消し</span></div>
      <div class="controller-row" role="row"><span role="cell">R2</span><span role="cell">RT</span><span role="cell">遊び方・操作方法</span></div>
-     <div class="controller-row" role="row"><span role="cell">OPTIONS</span><span role="cell">Menu</span><span role="cell">ポーズ・再開</span></div>
+     <div class="controller-row" role="row"><span role="cell">R3（右スティック押し込み）</span><span role="cell">右スティック押し込み</span><span role="cell">タイトルに戻る確認（離すと開く）</span></div>
+     <div class="controller-row" role="row"><span role="cell">OPTIONS</span><span role="cell">Menu / START</span><span role="cell">タイトル・ゲーム中の共通ポーズ／再開</span></div>
    </div>
    <p>BackboneはABXY配列の表記です。PlayStation配列のモデルはPS4・PS5と同じボタン表記をご覧ください。</p><p>しょーでんゲームズから起動した場合、ホームキー・SHARE / Create / Viewボタン、またはL3＋R3長押しでゲーム一覧に戻れます。</p>
   </section>
@@ -315,6 +329,7 @@ main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bo
     <span>Delete / Backspace / 0</span><span>消去</span>
     <span>N</span><span>メモ切り替え</span>
     <span>H</span><span>遊び方・操作方法</span>
+    <span>T</span><span>タイトルに戻る確認</span>
     <span>Ctrl + Z / Command + Z</span><span>取り消し</span>
     <span>Esc</span><span>ポーズ・戻る</span>
    </div>
@@ -333,6 +348,14 @@ main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bo
   <p class="pause-hint">↑↓ / 左スティック　× / A 決定　○ / B 戻る</p>
  </div>
 </dialog>
+<div id="title-confirm-screen" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="title-confirm-heading">
+ <div class="dialog">
+  <h2 id="title-confirm-heading">タイトルに戻りますか？</h2>
+  <p>現在の問題と途中経過は終了します。</p>
+  <button class="menu-button primary menunav" id="title-cancel" type="button">ゲームを続ける</button>
+  <button class="menu-button menunav" id="title-confirm" type="button">タイトルに戻る</button>
+ </div>
+</div>
 <div id="clear-screen" class="overlay" hidden role="dialog" aria-modal="true" aria-labelledby="clear-title">
  <div id="clear-dialog" class="dialog">
   <h2 id="clear-title">クリアおめでとう！</h2>
@@ -360,7 +383,7 @@ function makePuzzle(level){const answer=Array(SIZE).fill(0);fillGrid(answer);con
  
 // 【ゲーム状態】
 const $=id=>document.getElementById(id);
-let puzzle=[],answer=[],values=[],notes=[],selected=-1,history=[],mistakes=0,hints=0,level="easy",noteMode=false,finished=false,started=Date.now(),elapsed=0,pausedAt=0,inputNumber=1,scene="title",helpReturn="title",menuIndex=0,padActive=false;
+let puzzle=[],answer=[],values=[],notes=[],selected=-1,history=[],mistakes=0,hints=0,level="easy",noteMode=false,finished=false,started=Date.now(),elapsed=0,pausedAt=0,inputNumber=1,scene="title",helpReturn="title",pauseReturn="game",menuIndex=0,padActive=false;
 const board=$("board"), cells=[];
 for(let i=0;i<SIZE;i++){const b=document.createElement("button");b.type="button";b.className="cell";b.dataset.index=i;if(col(i)===2||col(i)===5)b.classList.add("block-right");if(row(i)===2||row(i)===5)b.classList.add("block-bottom");b.addEventListener("click",()=>selectCell(i));board.append(b);cells.push(b)}
 const numButtons=[];
@@ -400,7 +423,7 @@ function hint(){if(finished)return;let i=selected;if(i<0||puzzle[i]||values[i]==
 function startGame(){const result=makePuzzle(level);puzzle=result.puzzle;answer=result.answer;values=puzzle.slice();notes=Array.from({length:SIZE},()=>new Set());selected=values.findIndex(v=>v===0);history=[];mistakes=0;hints=0;noteMode=false;finished=false;started=Date.now();elapsed=0;pausedAt=0;inputNumber=1;showScene("game");say("マスを選んで数字を入力してください。");render()}
 
 // 【画面切り替え・ポーズ】
-const menuDefaults={title:3,help:0,pause:0,clear:0};
+const menuDefaults={title:3,help:0,pause:0,clear:0,"title-confirm":0};
 function screenFor(name){return $(name==="pause"?"shoden-pause":name+"-screen")}
 function menuItems(){return Array.from(screenFor(scene).querySelectorAll(".menunav")).filter(b=>!b.disabled&&!b.hidden)}
 function highlightMenu(focus=false){
@@ -413,9 +436,9 @@ function highlightMenu(focus=false){
  if(focus||scene==="pause"){item.focus({preventScroll:true});item.scrollIntoView?.({block:"nearest",inline:"nearest",behavior:"instant"})}
 }
 function showScene(next){
- scene=next;const gameVisible=["game","pause","clear"].includes(next)||(next==="help"&&helpReturn==="game");
+ scene=next;const gameVisible=["game","clear","title-confirm"].includes(next)||(next==="pause"&&pauseReturn==="game")||(next==="help"&&helpReturn==="game");
  $("title-screen").hidden=gameVisible;$("game-screen").hidden=!gameVisible;
- for(const name of ["help","clear"])screenFor(name).hidden=next!==name;
+ for(const name of ["help","clear","title-confirm"])screenFor(name).hidden=next!==name;
  const dlg=screenFor("pause");
  if(next==="pause"){dlg.hidden=false;if(!dlg.open){if(typeof dlg.showModal==="function")dlg.showModal();else dlg.setAttribute("open","")}}
  else{if(dlg.open&&typeof dlg.close==="function")dlg.close();else dlg.removeAttribute?.("open");dlg.hidden=true}
@@ -425,8 +448,10 @@ function showScene(next){
 }
 function setLevel(next){level=next;document.querySelectorAll("[data-level]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.level===level)))}
 function stopClock(){pausedAt=Date.now();elapsed=Math.floor((pausedAt-started)/1000);$("time").textContent=formatTime(elapsed)}
-function pauseGame(){if(scene!=="game"||finished)return;stopClock();showScene("pause")}
-function resumeGame(){if(scene!=="pause"&&!(scene==="help"&&helpReturn==="game"))return;if(pausedAt)started+=Date.now()-pausedAt;pausedAt=0;showScene("game")}
+function pauseGame(){if(scene==="title"){pauseReturn="title";showScene("pause");return}if(scene!=="game"||finished)return;pauseReturn="game";stopClock();showScene("pause")}
+function resumeGame(){if(scene==="pause"&&pauseReturn==="title"){showScene("title");return}if(scene!=="pause"&&scene!=="title-confirm"&&!(scene==="help"&&helpReturn==="game"))return;if(pausedAt)started+=Date.now()-pausedAt;pausedAt=0;showScene("game")}
+function openTitleConfirm(){if(scene!=="game"||finished)return;stopClock();showScene("title-confirm")}
+function quitToTitle(){if(scene==="title-confirm")showScene("title")}
 function quitHome(){
  if(hostedGame){returnToGameHub();return}
  // 公開ページの単独起動も共通ホームへ。ローカルHTMLでは単体のタイトルに戻る。
@@ -441,7 +466,7 @@ function jumpHelp(part){
 function openHelp(){helpReturn=scene==="game"?"game":"title";if(helpReturn==="game")stopClock();showScene("help")}
 function back(){
  if(scene==="help"){if(helpReturn==="game")resumeGame();else showScene("title")}
- else if(scene==="pause")resumeGame();else if(scene==="game")pauseGame();else if(scene==="clear")showScene("title");
+ else if(scene==="pause"||scene==="title-confirm")resumeGame();else if(scene==="game")pauseGame();else if(scene==="clear")showScene("title");
 }
 function activateMenu(){if(scene==="game")return;const b=menuItems()[menuIndex];if(b)b.click()}
 function menuMove(dx,dy){
@@ -458,6 +483,7 @@ function moveCell(dx,dy,focus=false){if(scene!=="game")return;let i=selected<0?0
 function stepNumber(direction){inputNumber=((inputNumber-1+direction+9)%9)+1;render()}
 $("start").addEventListener("click",startGame);
 $("new").addEventListener("click",startGame);
+$("game-title").addEventListener("click",openTitleConfirm);$("title-cancel").addEventListener("click",resumeGame);$("title-confirm").addEventListener("click",quitToTitle);
 $("undo").addEventListener("click",undo);$("erase").addEventListener("click",erase);$("note").addEventListener("click",toggleNote);$("hint").addEventListener("click",hint);
 $("howto").addEventListener("click",openHelp);$("game-help").addEventListener("click",openHelp);
 $("rules-tab").addEventListener("click",()=>jumpHelp("rules"));$("controls-tab").addEventListener("click",()=>jumpHelp("controls"));$("close-help").addEventListener("click",back);
@@ -480,6 +506,7 @@ document.addEventListener("keydown",e=>{
  if(["Backspace","Delete","0"].includes(e.key)){e.preventDefault();erase();return}
  if(e.key.toLowerCase()==="n"){e.preventDefault();toggleNote();return}
  if(e.key.toLowerCase()==="h"){e.preventDefault();openHelp();return}
+ if(e.key.toLowerCase()==="t"){e.preventDefault();openTitleConfirm();return}
  if(moves[e.key]){e.preventDefault();moveCell(...moves[e.key],true);return}
  if(e.key==="["||e.key==="]"){e.preventDefault();stepNumber(e.key==="["?-1:1)}
 });
@@ -492,20 +519,24 @@ let hostedGame=false,hostOrigin="";
 try{hostedGame=window.parent!==window&&typeof window.parent.shoodenGetGameAudio==="function";if(hostedGame)hostOrigin=window.parent.location.origin}catch{}
 function returnToGameHub(){if(hostedGame)window.parent.postMessage({type:"shooden:return-home"},hostOrigin)}
 if(hostedGame)document.querySelectorAll(".hub-return").forEach(b=>{b.hidden=false;b.addEventListener("click",returnToGameHub)});
-let activePadIndex=null,previousButtons=[],repeatDir="",nextRepeatAt=0,lastPadStatus="",lastHostPadAt=-Infinity,holdHomeAt=null,hostPadSeen=false;
+let activePadIndex=null,previousButtons=[],repeatDir="",nextRepeatAt=0,lastPadStatus="",lastHostPadAt=-Infinity,holdHomeAt=null,hostPadSeen=false,r3Solo=false;
 function setPadStatus(connected,message){if(lastPadStatus===message)return;lastPadStatus=message;if(hostedGame)window.parent.postMessage({type:"shooden:gamepad-status",connected},hostOrigin);document.querySelectorAll(".pad-status").forEach(el=>el.textContent=message);document.querySelectorAll(".status-dot").forEach(el=>el.classList.toggle("connected",connected))}
 function pressed(pad,i){const b=pad.buttons[i];return !!(b&&(b.pressed||b.value>0.65))}
 function readDirection(pad){const x=pad.axes[0]||0,y=pad.axes[1]||0;if(pressed(pad,12))return"up";if(pressed(pad,13))return"down";if(pressed(pad,14))return"left";if(pressed(pad,15))return"right";if(Math.max(Math.abs(x),Math.abs(y))<0.48)return"";return Math.abs(x)>Math.abs(y)?(x<0?"left":"right"):(y<0?"up":"down")}
 function doDirection(dir){const delta={left:[-1,0],right:[1,0],up:[0,-1],down:[0,1]}[dir];if(!delta)return;if(scene==="game")moveCell(...delta);else menuMove(...delta)}
 function handlePadButton(i){
  padActive=true;
- if(i===9){if(scene==="title")activateMenu();else back();return}
+ if(i===9){if(scene==="title"||scene==="game")pauseGame();else back();return}
  if(scene!=="game"){if(i===0)activateMenu();else if(i===1)back();return}
  if(i===0)enter(inputNumber);else if(i===1)erase();else if(i===2)toggleNote();else if(i===3)hint();else if(i===4)stepNumber(-1);else if(i===5)stepNumber(1);else if(i===6)undo();else if(i===7)openHelp();
 }
 function processPad(pad,now){
  const buttons=Array.from(pad.buttons,(_,i)=>pressed(pad,i));
- if(activePadIndex!==pad.index){activePadIndex=pad.index;previousButtons=[];repeatDir="";nextRepeatAt=0}
+ if(activePadIndex!==pad.index){activePadIndex=pad.index;previousButtons=[];repeatDir="";nextRepeatAt=0;r3Solo=false}
+ // R3単独は離した時にタイトル確認。L3+R3の共通ホーム操作とは競合させない。
+ if(buttons[11]&&!previousButtons[11])r3Solo=scene==="game"&&!buttons[10];
+ if(buttons[10])r3Solo=false;
+ if(previousButtons[11]&&!buttons[11]){const go=r3Solo&&scene==="game";r3Solo=false;if(go){padActive=true;openTitleConfirm();previousButtons=buttons;return}}
  if(hostedGame){
   if((buttons[8]&&!previousButtons[8])||(buttons[16]&&!previousButtons[16])){returnToGameHub();previousButtons=buttons;return}
   if(buttons[10]&&buttons[11]){if(holdHomeAt===null)holdHomeAt=now;else if(now-holdHomeAt>=650){holdHomeAt=null;returnToGameHub();return}}else holdHomeAt=null;
@@ -531,7 +562,7 @@ function pollGamepad(now){
   if(pads.length){const isUsed=p=>Array.from(p.buttons).some((_,i)=>pressed(p,i))||!!readDirection(p);
    let pad=pads.find(p=>p.index===activePadIndex);const other=pads.find(p=>p.index!==activePadIndex&&isUsed(p));if(other&&(!pad||!isUsed(pad)))pad=other;if(!pad)pad=pads[0];
    setPadStatus(true,pad.mapping==="standard"?"コントローラー接続済み":"接続済み（標準外の配列）");processPad(pad,now);
-  }else{activePadIndex=null;previousButtons=[];repeatDir="";padActive=false;setPadStatus(false,typeof navigator.getGamepads==="function"?"コントローラーのボタンを押して接続":"このブラウザはゲームパッド非対応")}
+  }else{activePadIndex=null;previousButtons=[];repeatDir="";r3Solo=false;padActive=false;setPadStatus(false,typeof navigator.getGamepads==="function"?"コントローラーのボタンを押して接続":"このブラウザはゲームパッド非対応")}
  }catch(err){setPadStatus(false,"コントローラーを利用できない環境です")}
  requestAnimationFrame(pollGamepad);
 }
