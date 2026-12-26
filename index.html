@@ -245,6 +245,18 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 }
 #game-home{width:auto;height:23px;padding:2px 7px;gap:4px;font-size:9px;border-radius:6px}
 #game-home .home-glyph{width:12px;height:12px;flex-basis:12px}
+/* プレイヤー1～5とBluetooth電池残量 */
+.device-strip{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:0 var(--pad) 12px;flex-shrink:0}
+.device-card{min-width:0;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;text-align:left;padding:7px 9px;border:1px solid var(--line);border-radius:9px;background:#a5c9ff0b;color:var(--muted);font-size:11px;line-height:1.2}
+.device-card strong,.device-card .device-state{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.device-card strong{color:#c9d9ee;font-weight:650}
+.device-card[data-connected=true]{border-color:#80e8c06b;background:#80e8c011}
+.device-card[data-connected=true] strong{color:#a5f6d7}
+.device-card[data-low=true] .device-state{color:#ffbe8b}
+.device-card:disabled{cursor:default;opacity:1}
+.device-card:not(:disabled):hover{background:#a5c9ff21}
+@media(max-width:700px){.device-strip{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin-bottom:8px}.device-card{padding:5px 6px;font-size:10px}}
+@media(max-height:500px) and (orientation:landscape){.device-strip{grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-bottom:5px}.device-card{padding:4px 5px;font-size:9px}}
 </style>
 </head>
 <body>
@@ -258,6 +270,14 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
   </div>
  </header>
  <main>
+   <section class="device-strip" id="device-strip" aria-label="プレイヤー1～5とBluetooth機器の電池残量">
+    <button class="device-card" type="button" data-device-slot="0" disabled><strong>プレイヤー 1</strong><span class="device-state">未接続</span></button>
+    <button class="device-card" type="button" data-device-slot="1" disabled><strong>プレイヤー 2</strong><span class="device-state">未接続</span></button>
+    <button class="device-card" type="button" data-device-slot="2" disabled><strong>プレイヤー 3</strong><span class="device-state">未接続</span></button>
+    <button class="device-card" type="button" data-device-slot="3" disabled><strong>プレイヤー 4</strong><span class="device-state">未接続</span></button>
+    <button class="device-card" type="button" data-device-slot="4" disabled><strong>プレイヤー 5</strong><span class="device-state">未接続</span></button>
+    <button class="device-card" type="button" data-device-slot="5"><strong>イヤホン / ヘッドセット</strong><span class="device-state">電池確認</span></button>
+   </section>
    <div class="section-heading"><h2>ホーム</h2><span class="item-count" id="count"></span></div>
    <nav class="rail" id="rail" aria-label="SNSとゲームタイトル">
     <a class="tile" href="https://x.com/tF9IIOylmBimfLh" data-kind="x" data-description="しょーでんのXを開く" aria-label="しょーでんのX" tabindex="0" aria-current="true">
@@ -735,7 +755,7 @@ document.addEventListener('keydown',e=>{
  if(gameSession!==null){if(e.key==='Escape'){e.preventDefault();returnFromGame();}return;}
  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select,[contenteditable=true]'))return;
  const action=keymap[e.key.toLowerCase()];if(!action)return;
- if((e.target===soundTest||e.target.closest('.touch-controls'))&&action==='confirm')return; // Enter on virtual buttons uses their native action
+ if((e.target===soundTest||e.target.closest('.touch-controls,.device-strip'))&&action==='confirm')return; // Enter on virtual buttons uses their native action
  e.preventDefault();
  if(e.repeat&&(action==='confirm'||action==='back'))return;
  input(action);
@@ -813,12 +833,116 @@ function revealTouchControls(event){
 }
 document.addEventListener('pointerup',revealTouchControls,{passive:true});
 document.addEventListener('touchend',revealTouchControls,{passive:true});
+// Gamepad APIで取得できる最大5台を固定のプレイヤー枠へ割り当てる。
+// Bluetoothの電池残量は標準Battery Serviceを公開する機器のみ、ユーザーが選択して取得する。
+const playerSlots=Array(5).fill(null);
+const deviceCards=Array.from(document.querySelectorAll('[data-device-slot]'));
+const batteryLinks=Array.from({length:6},()=>({device:null,characteristic:null,level:null,busy:false,generation:0,error:false,onDisconnect:null}));
+const bluetoothSupported=typeof navigator.bluetooth?.requestDevice==='function';
+function renderDevices(){
+ for(let i=0;i<deviceCards.length;i++){
+  const card=deviceCards[i],entry=batteryLinks[i],player=i<5?playerSlots[i]:null;
+  const connected=i<5?!!player:!!entry.device?.gatt?.connected;
+  const available=i===5||!!player;
+  const label=i<5?'プレイヤー '+(i+1):'イヤホン / ヘッドセット';
+  let state,info;
+  if(!available){state='未接続';info=label+'：未接続';}
+  else if(!bluetoothSupported){state=i<5?'接続・電池取得不可':'電池取得非対応';info=label+'：このブラウザでは機器の電池取得に対応していません。';}
+  else if(entry.busy){state='電池取得中…';info=label+'の電池残量を取得しています。';}
+  else if(entry.level!==null){state='電池 '+entry.level+'%';info=label+'：'+(entry.device?.name||'選択した機器')+' '+entry.level+'%。押すと電池測定の接続を解除します。';}
+  else if(entry.error){state=i<5?'接続・電池取得不可':'電池取得不可';info=label+'：電池残量を取得できません。押して別の機器を選択できます。';}
+  else{state=i<5?'接続・電池確認':'電池確認・選択';info=label+'：押して同じBluetooth機器を選択すると対応機器のみ電池を表示します。';}
+  if(player)info+=' コントローラー：'+player.id;
+  const text=card.querySelector('.device-state');
+  if(text.textContent!==state)text.textContent=state;
+  if(card.title!==info){card.title=info;card.setAttribute('aria-label',info);}
+  const disabled=!available||!bluetoothSupported||entry.busy;
+  if(card.disabled!==disabled)card.disabled=disabled;
+  if(card.dataset.connected!==String(connected))card.dataset.connected=String(connected);
+  const low=String(entry.level!==null&&entry.level<=20);if(card.dataset.low!==low)card.dataset.low=low;
+ }
+}
+function clearBattery(slot,failed=false){
+ const e=batteryLinks[slot];
+ e.generation++;
+ if(e.device&&e.onDisconnect)e.device.removeEventListener('gattserverdisconnected',e.onDisconnect);
+ try{if(e.device?.gatt?.connected)e.device.gatt.disconnect();}catch{}
+ e.device=null;e.characteristic=null;e.level=null;e.busy=false;e.error=failed;e.onDisconnect=null;
+}
+function assignPlayers(pads){
+ const byIndex=new Map(pads.map(p=>[p.index,p]));
+ for(let i=0;i<5;i++){
+  const old=playerSlots[i];
+  if(old&&(!byIndex.has(old.index)||byIndex.get(old.index).id!==old.id)){
+   clearBattery(i);previous.delete(old.index);gameHomeHold.delete(old.index);playerSlots[i]=null;
+  }
+ }
+ for(const pad of pads){
+  if(playerSlots.some(p=>p?.index===pad.index))continue;
+  const free=playerSlots.indexOf(null);if(free<0)break;
+  playerSlots[free]={index:pad.index,id:pad.id};
+ }
+ renderDevices();
+ return playerSlots.map(p=>p?byIndex.get(p.index):null).filter(Boolean);
+}
+async function chooseBattery(slot){
+ const e=batteryLinks[slot];
+ if(e.busy||!bluetoothSupported||(slot<5&&!playerSlots[slot]))return;
+ if(e.device){clearBattery(slot);renderDevices();return;}
+ e.busy=true;e.error=false;const token=++e.generation;renderDevices();
+ try{
+  const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});
+  if(e.generation!==token)return;
+  if(!device.gatt)throw Error('No GATT');
+  if(batteryLinks.some((other,i)=>i!==slot&&other.device?.id===device.id)){
+   clearBattery(slot,true);renderDevices();showNotice('このBluetooth機器は別のプレイヤー枠またはイヤホン枠で登録済みです。');return;
+  }
+  e.device=device;
+  e.onDisconnect=()=>{if(e.generation===token){clearBattery(slot,true);renderDevices();}};
+  device.addEventListener('gattserverdisconnected',e.onDisconnect);
+  const server=await device.gatt.connect();
+  if(e.generation!==token){if(!batteryLinks.some(b=>b.device?.id===device.id))device.gatt.disconnect();return;}
+  const service=await server.getPrimaryService('battery_service');
+  if(e.generation!==token)return;
+  const characteristic=await service.getCharacteristic('battery_level');
+  if(e.generation!==token)return;
+  e.characteristic=characteristic;
+  const value=await characteristic.readValue();
+  if(e.generation!==token)return;
+  const level=value.getUint8(0);if(level>100)throw Error('Invalid battery level');
+  e.level=level;e.busy=false;renderDevices();
+ }catch(error){
+  if(e.generation!==token)return;
+  const failed=!!e.device||error?.name!=='NotFoundError';
+  clearBattery(slot,failed);renderDevices();
+  if(failed)showNotice('この機器の電池残量を取得できません。標準Bluetooth電池サービスに対応する機器のみ表示できます。',6000);
+ }
+}
+deviceCards.forEach((card,i)=>card.addEventListener('click',()=>chooseBattery(i)));
+window.addEventListener('gamepaddisconnected',event=>{
+ const i=playerSlots.findIndex(p=>p?.index===event.gamepad.index);
+ if(i>=0){clearBattery(i);playerSlots[i]=null;previous.delete(event.gamepad.index);gameHomeHold.delete(event.gamepad.index);renderDevices();}
+});
+setInterval(async()=>{
+ for(let i=0;i<batteryLinks.length;i++){
+  const e=batteryLinks[i];
+  if(!e.characteristic||e.busy||!e.device?.gatt?.connected)continue;
+  const token=e.generation;
+  try{
+   const value=await e.characteristic.readValue();
+   if(e.generation!==token)continue;
+   const level=value.getUint8(0);if(level>100)throw Error('Invalid battery level');
+   e.level=level;renderDevices();
+  }catch{if(e.generation===token){clearBattery(i,true);renderDevices();}}
+ }
+},30000);
+renderDevices();
 const pressed=(pad,i)=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.5));
 function poll(t){
- const pads=getConnectedPads();
+ const pads=assignPlayers(getConnectedPads());
  syncGameHomeDock(pads.length>0);
  if(!pads.length&&physicalMode)setPhysicalMode(false);
- const label=pads.length?'コントローラー接続':'未接続';
+ const label=pads.length?pads.length+'/5台 接続':'未接続';
  if(lastStatus!==label){lastStatus=label;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!pads.length);$('hints').innerHTML=pads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>× / A</kbd> 決定</span><span><kbd>○ / B</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
  let direction='',homeRequested=false;
  const current=new Map();
