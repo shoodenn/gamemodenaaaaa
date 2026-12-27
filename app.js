@@ -3,10 +3,10 @@
 const library=window.ShoodenLibrary,store=document.body.dataset.app==='store',embedded=window.parent!==window;
 const $=id=>document.getElementById(id);
 const targetOrigin=location.origin==='null'?'*':location.origin;
-let ids=[],ready=false,busy=false,request=0,selected=null,modal=null,padMode=false,tabData=false;
+let ids=[],ready=false,busy=false,request=0,selected=null,modal=null,padMode=false,currentTab="general",prefs=ShoodenSettings.read().prefs,prefsBusy=false;
 const pending=new Map();
 window.addEventListener('message',e=>{
- if(e.source!==window.parent||e.origin!==location.origin||e.data?.type!=='shooden:library-result')return;
+ if(e.source!==window.parent||e.origin!==location.origin||!['shooden:library-result','shooden:settings-result'].includes(e.data?.type))return;
  const entry=pending.get(e.data.request);if(entry){pending.delete(e.data.request);clearTimeout(entry.timer);entry.resolve(e.data.state);}
 });
 function exchange(action,id){
@@ -16,6 +16,33 @@ function exchange(action,id){
   pending.set(n,{resolve,timer});parent.postMessage({type:'shooden:library',action,id,request:n},targetOrigin);
  });
 }
+function prefExchange(action,name,value){
+ if(!embedded)return Promise.resolve(action==='read'?ShoodenSettings.read():ShoodenSettings.change(action,name,value));
+ return new Promise(resolve=>{
+  const n=++request,timer=setTimeout(()=>{pending.delete(n);resolve({prefs,ok:false});},2500);
+  pending.set(n,{resolve,timer});parent.postMessage({type:'shooden:settings',action,name,value,request:n},targetOrigin);
+ });
+}
+const sounds={};
+function ui(kind,event){
+ const gain=ShoodenSettings.uiGain(prefs);if(gain<=0)return;
+ if(embedded){try{if(parent.shoodenUiSound?.(window,kind,event))return;}catch{}}
+ try{const a=sounds[kind]||(sounds[kind]=new Audio('./sounds/'+kind+'.wav'));a.volume=gain;a.currentTime=0;a.play()?.catch(()=>{});}catch{}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a[href]');if(b&&!b.disabled&&b.id!=='sound-preview')ui('confirm',e);},true);
+function applyPrefs(state){
+ prefs=state.prefs;
+ guide.textContent='方向キー / L　'+(prefs.swapConfirm?'○/B 決定　×/A 戻る':'×/A 決定　○/B 戻る')+'　START ポーズ';guide.title='START / OPTIONS / Menu ボタンでポーズ';
+ if(!embedded)document.documentElement.style.setProperty('--screen-dim',String(1-prefs.brightness/100));
+ for(const b of document.querySelectorAll('[data-toggle]')){b.textContent=prefs[b.dataset.toggle]?'オン':'オフ';b.setAttribute('aria-pressed',String(prefs[b.dataset.toggle]));}
+ for(const o of document.querySelectorAll('[data-value]'))o.textContent=prefs[o.dataset.value]+(o.dataset.value==='menuRepeat'?'ms':'%');
+}
+async function loadPrefs(){const state=await prefExchange('read');applyPrefs(state);if(!state.ok&&!store)say('設定を読み込めませんでした。',true);}
+async function updatePref(name,value){
+ if(prefsBusy)return;prefsBusy=true;
+ const state=await prefExchange('set',name,value);prefsBusy=false;applyPrefs(state);if(name==='swapConfirm'){armed=false;old='';}
+ say(state.ok?'設定を保存しました。':'設定を保存できませんでした。',!state.ok);
+}
 function say(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
 function home(e){if(embedded){e?.preventDefault();parent.postMessage({type:'shooden:return-home'},targetOrigin);}else if(!e)location.href='./index.html';}
 $('home').addEventListener('click',home);
@@ -24,11 +51,12 @@ const main=document.querySelector('main');
 const footer=document.createElement('footer');footer.className='app-footer';footer.textContent='しょーでん制作';
 const guide=document.createElement('span');guide.textContent='方向キー / Lスティック　　× / A 決定　　○ / B 戻る';footer.append(guide);document.body.append(footer);
 const overlay=document.createElement('section');overlay.className='app-overlay';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');document.body.append(overlay);
+if(!embedded){const d=document.createElement('div');d.className='app-dimmer';d.setAttribute('aria-hidden','true');document.body.append(d);}
 function controls(){const root=modal?overlay:document.body;return [...root.querySelectorAll('a[href],button:not(:disabled),input')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]')&&(!modal||overlay.contains(el)));}
 function focus(el,{scroll=true,dom=true}={}){
  if(!el||el.disabled)return;
  selected?.removeAttribute('data-pad-focus');selected=el;el.setAttribute('data-pad-focus','true');
- // A pad-selected input never summons the OS keyboard. Confirm opens our virtual keyboard.
+ // Directional selection does not summon the keyboard. Confirm focuses the native input.
  if(dom&&el.tagName!=='INPUT')el.focus({preventScroll:true});
  if(scroll)el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
 }
@@ -37,23 +65,23 @@ document.addEventListener('focusin',e=>{if(controls().includes(e.target))focus(e
 document.addEventListener('pointerdown',e=>{const el=e.target.closest('button,a,input');if(el&&controls().includes(el))focus(el,{scroll:false,dom:false});});
 function navigate(dir){
  const items=controls();if(!items.length)return;
- const current=active();if(!current){focus(items[0]);return;}
+ const current=active();if(!current){focus(items[0]);ui('move');return;}
  const a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
  let best=null,score=Infinity;const horiz=dir==='left'||dir==='right',sign=dir==='left'||dir==='up'?-1:1;
  for(const el of items){if(el===current)continue;const r=el.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
   const forward=(horiz?dx:dy)*sign,lateral=Math.abs(horiz?dy:dx);if(forward<5)continue;
   const val=forward+lateral*3+(lateral>forward*1.4?180:0);if(val<score){best=el;score=val;}
  }
- if(best){focus(best);return;}
- const idx=items.indexOf(current);focus(items[(idx+sign+items.length)%items.length]);
+ if(best){focus(best);ui('move');return;}
+ const idx=items.indexOf(current);const next=items[(idx+sign+items.length)%items.length];if(next!==current){focus(next);ui('move');}
 }
-function activate(){const el=active();if(!el){focus(controls()[0]);return;}if(el=== $('search'))openKeyboard();else el.click();}
+function activate(){const el=active();if(!el){focus(controls()[0]);return;}if(el=== $('search')){ui('confirm');openSearch();}else el.click();}
 function openModal(kind,origin){
  modal={kind,origin:origin||active()};overlay.hidden=false;overlay.replaceChildren();
  main.inert=true;document.querySelector('header').inert=true;
  const panel=document.createElement('div');panel.className='modal-panel';overlay.append(panel);return panel;
 }
-function closeModal(){if(!modal)return;const el=modal.origin;modal=null;overlay.hidden=true;overlay.replaceChildren();main.inert=false;document.querySelector('header').inert=false;focus(el?.isConnected&&!el.disabled?el:(store?$('keyboard-open'):$('data-tab')));}
+function closeModal(){if(!modal)return;const el=modal.origin;modal=null;overlay.hidden=true;overlay.replaceChildren();main.inert=false;document.querySelector('header').inert=false;focus(el?.isConnected&&!el.disabled?el:(store?$('search'):$('data-tab')));}
 function button(label,fn,cls='control'){
  const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',fn);return b;
 }
@@ -89,79 +117,122 @@ function render(){
  }
  for(const g of games)list.append(card(g));
  if(!games.length){const empty=document.createElement('p');empty.className='empty';empty.textContent=store?'ゲームが見つかりませんでした。':'まだゲームをゲットしていません。';list.append(empty);}
- if(id&&!busy&&!modal){const next=[...list.querySelectorAll('button')].find(b=>b.dataset.id===id&&!b.disabled);focus(next||list.querySelector('button:not(:disabled)')||$(store?'keyboard-open':'data-tab'));}
+ if(id&&!busy&&!modal&&(!store||document.activeElement!==$('search'))){const next=[...list.querySelectorAll('button')].find(b=>b.dataset.id===id&&!b.disabled);focus(next||list.querySelector('button:not(:disabled)')||$(store?'search':'data-tab'));}
 }
 async function mutate(action,id,title){
  if(busy||!ready)return;
  const focused=id||selected?.dataset?.id;busy=true;render();
- const result=await exchange(action,id);
+ let result=await exchange(action,id);
+ if(action==='reset'&&result.ok){if(!embedded){const reset=ShoodenSettings.change('reset');if(!reset.ok)result={...result,ok:false};}await loadPrefs();}
  busy=false;ids=result.ids;ready=result.ok;render();
- if(focused){const el=[...$('catalog').querySelectorAll('button:not(:disabled)')].find(b=>b.dataset.id===focused);focus(el||$('catalog').querySelector('button:not(:disabled)')||$(store?'keyboard-open':'data-tab'));}
+ if(focused){const el=[...$('catalog').querySelectorAll('button:not(:disabled)')].find(b=>b.dataset.id===focused);focus(el||$('catalog').querySelector('button:not(:disabled)')||$(store?'search':'data-tab'));}
  if(!result.ok){say('データを保存できませんでした。ブラウザの保存設定を確認してください。',true);return;}
  say(action==='install'?title+' をゲットしました。ホームから遊べます！':action==='remove'?title+' を削除しました。':'初期化しました。');
 }
 async function load(){const state=await exchange('read');ids=state.ids;ready=state.ok;render();if(!state.ok)say('データを読み込めません。ブラウザの保存設定を確認してください。',true);}
-function tab(data){tabData=data;$('general').hidden=data;$('data').hidden=!data;$('general-tab').setAttribute('aria-selected',String(!data));$('data-tab').setAttribute('aria-selected',String(data));say('');focus($(data?'data-tab':'general-tab'));}
-function back(){if(modal){closeModal();return;}if(!store&&tabData){tab(false);return;}if(store&&$('search').value){$('search').value='';render();focus($('keyboard-open'));return;}home();}
-function openKeyboard(){
- if(!store||modal)return;
- const origin=active()||$('keyboard-open'), panel=openModal('keyboard',origin);panel.classList.add('keyboard-panel');
- const title=document.createElement('h2');title.textContent='ゲームを検索';
- const entry=document.createElement('div');entry.className='keyboard-entry';entry.setAttribute('aria-live','polite');
- const keys=document.createElement('div');keys.className='keyboard-keys';
- let value=$('search').value,mode=0;
- const layouts=[
-  [...'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわをん','が','ぎ','ぐ','げ','ご','ざ','じ','ず','ぜ','ぞ','だ','ぢ','づ','で','ど','ば','び','ぶ','べ','ぼ','ぱ','ぴ','ぷ','ぺ','ぽ','ゃ','ゅ','ょ','っ','ぁ','ぃ','ぅ','ぇ','ぉ','ー'],
-  [...'abcdefghijklmnopqrstuvwxyz0123456789-']
- ];
- function show(){entry.textContent=value||'ゲーム名・ジャンル';}
- function changeMode(n){mode=n;keys.replaceChildren();for(const char of layouts[mode])keys.append(button(char,()=>{if(value.length<60)value+=char;show();}));focus(keys.firstElementChild);}
- const toolbar=document.createElement('div');toolbar.className='keyboard-toolbar';
- toolbar.append(button('かな',()=>changeMode(0)),button('英数字',()=>changeMode(1)),button('空白',()=>{value+=' ';show();}),button('一文字消す',()=>{value=Array.from(value).slice(0,-1).join('');show();}),button('全消去',()=>{value='';show();}));
+function tab(name){
+ currentTab=name;
+ for(const p of document.querySelectorAll('[data-settings-panel]'))p.hidden=p.id!==name;
+ for(const b of document.querySelectorAll('[data-settings-tab]'))b.setAttribute('aria-selected',String(b.dataset.settingsTab===name));
+ say('');focus(document.querySelector('[data-settings-tab="'+name+'"]'));
+ if(name==='devices')refreshDevices();
+}
+function back(){if(modal){closeModal();return;}if(!store&&currentTab!=='general'){tab('general');return;}if(store&&document.activeElement===$('search')){$('search').blur();return;}if(store&&$('search').value){$('search').value='';render();focus($('search'));return;}home();}
+function quickMenu(){
+ if(modal?.kind==='quick'){closeModal();return;}
+ if(modal)closeModal();
+ const panel=openModal('quick');panel.classList.add('app-quick-menu');
+ const h=document.createElement('h2');h.textContent='ポーズ';
+ const p=document.createElement('p');p.textContent=store?'しょーでんストア':'設定';
  const row=document.createElement('div');row.className='modal-actions';
- row.append(button('戻る',closeModal),button('検索',()=>{$('search').value=value;closeModal();render();focus($('catalog').querySelector('button:not(:disabled)')||$('keyboard-open'));},'primary'));
- panel.append(title,entry,toolbar,keys,row);show();changeMode(0);
+ const resume=button(store?'ストアに戻る':'設定に戻る',closeModal),exit=button('ホームに戻る',()=>home(),'primary');
+ row.append(resume,exit);panel.append(h,p,row);focus(resume);
+}
+function refreshDevices(){
+ if(store)return;
+ const pads=ShoodenPad.read();$('connected-count').textContent=pads.length?pads.length+'台 接続中':'未接続';
+ $('device-list').replaceChildren();
+ for(const p of pads){const el=document.createElement('p');el.textContent=p.id+' / '+(p.mapping==='standard'?'標準マッピング':'ブラウザ固有マッピング')+' / ボタン '+p.buttons.length+' / 軸 '+p.axes.length;$('device-list').append(el);}
+}
+let testOutput=null;
+function updateTest(pad){
+ if(modal?.kind!=='pad-test'||!testOutput)return;
+ const snapshot=pad&&ShoodenPad.snapshot(pad);
+ testOutput.textContent=snapshot?'接続: '+snapshot.id+'\n押しているボタン: '+(snapshot.buttons.map((b,i)=>b.pressed?String(i):'').filter(Boolean).join(' / ')||'なし')+'\n軸: '+snapshot.axes.map((v,i)=>i+': '+v.toFixed(2)).join(' / '):'コントローラーを接続してボタンを押してください。';
+}
+function padTest(){
+ const panel=openModal('pad-test',$('pad-test'));const h=document.createElement('h2');h.textContent='コントローラー入力テスト';
+ const p=document.createElement('p');p.textContent='ボタン・スティックを動かして確認できます。START / OPTIONS / Menu で終了。';
+ testOutput=document.createElement('p');testOutput.style.whiteSpace='pre-wrap';testOutput.style.overflowWrap='anywhere';
+ const close=button('終了',closeModal,'primary');panel.append(h,p,testOutput,close);focus(close);updateTest(ShoodenPad.read()[0]);
+}
+function openSearch(){
+ if(!store||modal)return;
+ const input=$('search');focus(input,{scroll:true,dom:false});
+ // A trusted tap/click opens the device IME. Gamepad focus also permits a
+ // connected physical keyboard; Safari may require tapping the field.
+ input.focus({preventScroll:true});
 }
 if(store){
- $('search').addEventListener('input',render);$('search-form').addEventListener('submit',e=>{e.preventDefault();render();focus($('catalog').querySelector('button:not(:disabled)')||$('keyboard-open'));});
- $('keyboard-open').onclick=openKeyboard;
+ const input=$('search');let composing=false;
+ input.addEventListener('compositionstart',()=>{composing=true;});
+ input.addEventListener('compositionend',()=>{composing=false;render();});
+ input.addEventListener('input',e=>{if(!composing&&!e.isComposing)render();});
+ input.addEventListener('focus',()=>{if(embedded)parent.postMessage({type:'shooden:search-focus',focused:true},targetOrigin);});
+ input.addEventListener('blur',()=>{if(embedded)parent.postMessage({type:'shooden:search-focus',focused:false},targetOrigin);});
+ window.addEventListener('resize',()=>{if(document.activeElement===input)input.scrollIntoView({block:'nearest',inline:'nearest'});});
+ $('search-form').addEventListener('submit',e=>{e.preventDefault();if(composing)return;input.blur();render();focus($('catalog').querySelector('button:not(:disabled)')||input);});
 
 }else{
- $('general-tab').onclick=()=>tab(false);$('data-tab').onclick=()=>tab(true);
- $('reset').onclick=()=>ask('初期化の確認','ゲットしたゲームをすべて削除して初期化しますか？',()=>mutate('reset'),$('reset'));
+ for(const b of document.querySelectorAll('[data-settings-tab]'))b.onclick=()=>tab(b.dataset.settingsTab);
+ for(const b of document.querySelectorAll('[data-toggle]'))b.onclick=()=>updatePref(b.dataset.toggle,!prefs[b.dataset.toggle]);
+ for(const b of document.querySelectorAll('[data-adjust]'))b.onclick=()=>updatePref(b.dataset.adjust,prefs[b.dataset.adjust]+Number(b.dataset.delta));
+ $('device-refresh').onclick=refreshDevices;$('pad-test').onclick=padTest;
+ $('sound-preview').onclick=e=>ui('move',e);
+ const online=()=>{$('network-status').textContent=navigator.onLine?'オンライン':'オフライン';};
+ online();window.addEventListener('online',online);window.addEventListener('offline',online);
+ window.addEventListener('gamepadconnected',refreshDevices);window.addEventListener('gamepaddisconnected',refreshDevices);
+ $('reset').onclick=()=>ask('初期化の確認','ゲットしたゲームをすべて削除し、設定を初期状態に戻しますか？',()=>mutate('reset'),$('reset'));
 }
 // Original home touch buttons send discrete navigation only to store/settings.
 // Native touch on the app remains available, and no gameplay input is synthesized.
 window.addEventListener('message',e=>{
  if(!embedded||e.source!==parent||e.origin!==location.origin||e.data?.type!=='shooden:menu-touch')return;
  const a=e.data.action;
- if(a==='confirm')activate();else if(a==='back')back();else if(['up','down','left','right'].includes(a))navigate(a);
+ if(a==='confirm')activate();else if(a==='back'){ui('confirm');back();}else if(['up','down','left','right'].includes(a))navigate(a);
 });
-window.addEventListener('storage',e=>{if(!embedded&&e.key===library.key&&!busy)load();});
+window.addEventListener('storage',e=>{if(!embedded&&e.key===library.key&&!busy)load();if(!embedded&&e.key===ShoodenSettings.key&&!prefsBusy)loadPrefs();});
 document.addEventListener('keydown',e=>{
- if(e.key==='Escape'){e.preventDefault();back();return;}
+ if(e.isComposing||e.keyCode===229)return;
+ if(e.key==='F10'){e.preventDefault();if(!e.repeat){ui('confirm',e);quickMenu();}return;}
+ if(e.key==='Escape'){e.preventDefault();ui('confirm',e);back();return;}
  if(e.key==='Home'&&e.target.tagName!=='INPUT'){e.preventDefault();home();return;}
  if(e.target.tagName==='INPUT')return;
  const dir={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(dir){e.preventDefault();navigate(dir);}
  if(e.key==='Enter'&&e.target===document.body){e.preventDefault();activate();}
 });
 let old='',nextRepeat=0,armed=false,padIdentity='';
-function poll(t){
- const pads=ShoodenPad.read(),pad=pads.find(p=>p.id+':'+p.index===padIdentity)||pads[0];
+function processPad(t,pad){
+ updateTest(pad);
  if(pad){
   const identity=pad.id+':'+pad.index;
   if(identity!==padIdentity){padIdentity=identity;armed=false;old='';}
-  if(!padMode){padMode=true;document.body.classList.add('pad-mode');if(!active())focus(store?$('keyboard-open'):$('general-tab'));}
+  if(!padMode){padMode=true;document.body.classList.add('pad-mode');if(!active())focus(store?$('search'):$('general-tab'));}
   const b=i=>ShoodenPad.pressed(pad,i),dir=ShoodenPad.direction(pad);
-  const action=b(1)?'back':b(0)?'ok':b(2)&&store?'keyboard':b(9)&&store&&modal?.kind==='keyboard'?'submit':dir;
+  const action=b(9)?'quick':modal?.kind==='pad-test'?'':b(prefs.swapConfirm?0:1)?'back':b(prefs.swapConfirm?1:0)?'ok':b(2)&&store?'search':dir;
   if(!action)armed=true;
   if(armed&&action&&(action!==old||(['up','down','left','right'].includes(action)&&t>=nextRepeat))){
-   nextRepeat=t+(action===old?130:350);
-   if(action==='back')back();else if(action==='ok')activate();else if(action==='keyboard'){if(modal?.kind==='keyboard')closeModal();else if(!modal)openKeyboard();}
-   else if(action==='submit')overlay.querySelector('.modal-actions .primary')?.click();else navigate(action);
+   nextRepeat=t+(action===old?prefs.menuRepeat:350);
+   if(action==='back'){ui('confirm');back();}else if(action==='ok')activate();else if(action==='search'){if(!modal){ui('confirm');openSearch();}}
+   else if(action==='quick'){ui('confirm');if(modal?.kind==='pad-test')closeModal();else quickMenu();}else navigate(action);
   }old=action;
  }else{old='';armed=false;padIdentity='';padMode=false;document.body.classList.remove('pad-mode');}
+}
+let lastHostedPad=-Infinity;
+window.shoodenPauseHostPad=pad=>{lastHostedPad=performance.now();processPad(lastHostedPad,pad);};
+function poll(t){
+ if(t-lastHostedPad>180){const pads=ShoodenPad.read(),pad=pads.find(p=>p.id+':'+p.index===padIdentity)||pads[0];processPad(t,pad);}
  requestAnimationFrame(poll);
 }
-load().then(()=>{if(!active())focus(store?$('keyboard-open'):$('general-tab'));});requestAnimationFrame(poll);
+applyPrefs({prefs});loadPrefs();load().then(()=>{if(!active())focus(store?$('search'):$('general-tab'));});requestAnimationFrame(poll);
 })();

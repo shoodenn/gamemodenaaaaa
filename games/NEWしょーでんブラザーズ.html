@@ -248,7 +248,13 @@
 
 .title-pad-guide{display:none;margin:9px 0 0;font-size:10px;line-height:1.35;color:#a7bfd0;font-weight:500}
 #shell.pad-mode .title-pad-guide{display:block}
-</style></head><body><main id="shell"><div id="hud"><span>STAGE <b class="stage" id="stage">01</b></span><span>SCORE <b id="score">000000</b></span><span>残機 <b id="lives">3</b></span><span id="remaining">ENEMY 00</span><button class="fullscreen-control" id="fullscreenEnter" type="button" aria-label="全画面表示">全画面</button><button class="fullscreen-control hidden" id="fullscreenExit" type="button" aria-label="全画面解除">全画面解除</button><button id="pause" aria-label="一時停止">Ⅱ</button></div><div id="gameArea"><canvas id="cv" width="1000" height="610"></canvas><div id="toast" class="hidden"></div><div id="overlay" class="overlay"><div class="panel" id="panel"></div></div></div><div id="touch"><div class="movement"><button class="ctrl" data-key="left" aria-label="左">◀</button><button class="ctrl" data-key="right" aria-label="右">▶</button></div><div class="actions"><button class="ctrl dash" data-key="dash" aria-label="ダッシュ切り替え" aria-pressed="false">ダッシュ<br>OFF</button><button class="ctrl jump" data-key="jump">ジャンプ</button></div></div><button id="standalone-home" hidden class="game-home-button" type="button" aria-label="しょーでんゲームズのホームに戻る" title="ホームへ戻る（Homeキー / SHARE・Create・View / L3＋R3長押し）"><span class="home-glyph" aria-hidden="true"></span><span class="home-caption">しょーでんゲームズ ホーム</span></button><dialog id="shoden-pause" aria-labelledby="shoden-pause-title"><div class="pause-card"><h2 id="shoden-pause-title">ポーズ</h2><button class="pause-choice" id="shoden-resume" type="button">再開</button><button class="pause-choice" id="shoden-quit" type="button">ホームに戻る</button><p class="pause-hint">↑↓ / 左スティック　× / A 決定　○ / B 戻る</p></div></dialog></main><script>
+@media(max-height:320px){
+ #shoden-pause .pause-card{padding:10px 14px}
+ #shoden-pause h2{font-size:19px;margin:0 0 8px}
+ #shoden-pause .pause-choice{min-height:34px;margin:5px 0;padding:6px;font-size:14px}
+ #shoden-pause .pause-hint{margin:8px 0 0}
+}
+</style></head><body><main id="shell"><div id="hud"><span>STAGE <b class="stage" id="stage">01</b></span><span>SCORE <b id="score">000000</b></span><span>残機 <b id="lives">3</b></span><span id="remaining">ENEMY 00</span><button class="fullscreen-control" id="fullscreenEnter" type="button" aria-label="全画面表示">全画面</button><button class="fullscreen-control hidden" id="fullscreenExit" type="button" aria-label="全画面解除">全画面解除</button><button id="pause" aria-label="一時停止">Ⅱ</button></div><div id="gameArea"><canvas id="cv" width="1000" height="610"></canvas><div id="toast" class="hidden"></div><div id="overlay" class="overlay"><div class="panel" id="panel"></div></div></div><div id="touch"><div class="movement"><button class="ctrl" data-key="left" aria-label="左">◀</button><button class="ctrl" data-key="right" aria-label="右">▶</button></div><div class="actions"><button class="ctrl dash" data-key="dash" aria-label="ダッシュ切り替え" aria-pressed="false">ダッシュ<br>OFF</button><button class="ctrl jump" data-key="jump">ジャンプ</button></div></div><button id="standalone-home" hidden class="game-home-button" type="button" aria-label="しょーでんゲームズのホームに戻る" title="ホームへ戻る（Homeキー / SHARE・Create・View / L3＋R3長押し）"><span class="home-glyph" aria-hidden="true"></span><span class="home-caption">しょーでんゲームズ ホーム</span></button><dialog id="shoden-pause" aria-labelledby="shoden-pause-title"><div class="pause-card"><h2 id="shoden-pause-title">ポーズ</h2><button class="pause-choice" id="shoden-resume" type="button">ゲーム再開</button><button class="pause-choice" id="shoden-title-return" type="button">タイトルに戻る</button><button class="pause-choice" id="shoden-quit" type="button">ホームに戻る</button><p class="pause-hint">↑↓ / 左スティック　× / A 決定　○ / B 戻る</p></div></dialog></main><script>
 'use strict';
 const C=document.querySelector('#cv'),ctx=C.getContext('2d'),W=1000,H=610,WH=765;
 const $=s=>document.querySelector(s),rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
@@ -769,13 +775,13 @@ function bindShodenHomeButton(url){
 
 bindShodenHomeButton(GAME_LIST_URL);
 
-function bindUnifiedPause(homeURL,onPause,onResume){
+function bindUnifiedPause(homeURL,onPause,onResume,onTitle){
  const dlg=document.getElementById('shoden-pause');
- const choices=[document.getElementById('shoden-resume'),document.getElementById('shoden-quit')];
+ const choices=['shoden-resume','shoden-title-return','shoden-quit'].map(id=>document.getElementById(id));
  let selected=0,priorFocus=null,lastSeen=0,lastPad=null,prior={};
  window.shoodenPauseActive=false;window.shoodenPauseInputBlocked=false;
  function select(i,focus=true){
-   selected=(i+2)%2;
+   selected=((i%choices.length)+choices.length)%choices.length;
    choices.forEach((el,n)=>{el.classList.toggle('is-selected',n===selected);});
    if(focus)choices[selected].focus({preventScroll:true});
  }
@@ -788,15 +794,16 @@ function bindUnifiedPause(homeURL,onPause,onResume){
   catch(e){dlg.setAttribute('open','');}
   select(0);
  }
- function close(){
+ function close(resume=true){
   if(!window.shoodenPauseActive)return;
   window.shoodenPauseActive=false;
   if(typeof dlg.close==='function'&&dlg.open)dlg.close();else dlg.removeAttribute('open');
   try{priorFocus?.focus({preventScroll:true});}catch(e){}
-  onResume();
+  if(resume!==false)onResume();
  }
  function toggle(){if(window.shoodenPauseActive)close();else open();}
- function confirm(){if(selected===0)close();else goHome();}
+ function goTitle(){close(false);onTitle();}
+ function confirm(){if(selected===0)close();else if(selected===1)goTitle();else goHome();}
  function goHome(){
   // The existing game bridge returns to the same, live launcher document.
   const exit=document.exitFullscreen||document.webkitExitFullscreen;
@@ -804,7 +811,8 @@ function bindUnifiedPause(homeURL,onPause,onResume){
   returnToShodenHome(homeURL);
  }
  choices[0].addEventListener('click',close);
- choices[1].addEventListener('click',goHome);
+ choices[1].addEventListener('click',goTitle);
+ choices[2].addEventListener('click',goHome);
  choices.forEach((el,i)=>el.addEventListener('focus',()=>select(i,false)));
  dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
  window.addEventListener('keydown',e=>{
@@ -842,5 +850,5 @@ function bindUnifiedPause(homeURL,onPause,onResume){
  requestAnimationFrame(poll);
 }
 
-bindUnifiedPause(GAME_LIST_URL,()=>{Object.keys(keys).forEach(k=>keys[k]=false);releaseTouchControls(true);},()=>{Object.keys(keys).forEach(k=>keys[k]=false);releaseTouchControls(true);});
+bindUnifiedPause(GAME_LIST_URL,()=>{Object.keys(keys).forEach(k=>keys[k]=false);releaseTouchControls(true);},()=>{Object.keys(keys).forEach(k=>keys[k]=false);releaseTouchControls(true);},title);
 </script></body></html>

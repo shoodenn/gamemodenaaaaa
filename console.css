@@ -20,3 +20,5 @@
 #game-session #touchControls[data-layout="bottom"] .dpad{width:var(--touch-dpad-size,146px);height:var(--touch-dpad-size,146px)}
 #game-session #touchControls[data-layout="bottom"] .action-buttons{width:auto;gap:8px}
 #game-session #touchControls[data-layout="bottom"] .action-buttons .touch-button{width:var(--touch-action-size,73px);height:var(--touch-action-size,73px)}
+/* Brightness is confined to the launcher display; no layout or input changes. */
+#screen-dimmer{position:fixed;inset:0;background:#000;opacity:var(--screen-dim,0);pointer-events:none;z-index:9999}

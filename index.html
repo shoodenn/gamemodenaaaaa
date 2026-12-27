@@ -360,6 +360,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 <link rel="stylesheet" href="console.css">
 </head>
 <body>
+<div id="screen-dimmer" aria-hidden="true"></div>
 <div id="viewport"><div class="shell" id="shell">
  <header class="topbar">
   <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><h1>しょーでんゲームズ</h1></div>
@@ -393,7 +394,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 
    
     
-<a class="tile" href="設定.html" data-kind="settings" data-id="settings" data-description="データ設定・ゲットしたゲームの管理・初期化" aria-label="設定" tabindex="-1"><span class="tile-art"><img src="icons/設定アイコン.webp" alt="" draggable="false"></span><span class="tile-title">設定</span></a>
+<a class="tile" href="設定.html" data-kind="settings" data-id="settings" data-description="一般・接続・操作・音量・画面・データ設定" aria-label="設定" tabindex="-1"><span class="tile-art"><img src="icons/設定アイコン.webp" alt="" draggable="false"></span><span class="tile-title">設定</span></a>
    </nav>
    <section class="detail" id="detail" aria-label="選択中のタイトル">
     <div class="detail-content">
@@ -429,7 +430,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
  <div id="game-frame-slot">
  <div id="common-pause" role="dialog" aria-modal="true" aria-labelledby="common-pause-title" hidden>
   <div id="common-pause-card"><h2 id="common-pause-title">ポーズ</h2>
-   <button id="common-pause-resume" type="button" data-selected="true">再開</button>
+   <button id="common-pause-resume" type="button" data-selected="true">ゲーム再開</button>
    <button id="common-pause-title-return" type="button" data-selected="false" hidden>タイトルに戻る</button>
    <button id="common-pause-home" type="button" data-selected="false">ホームに戻る</button>
    <p>↑↓ / 左スティック　× / A 決定　○ / B 戻る</p>
@@ -441,9 +442,17 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 <script src="console-layout.js"></script>
 <script src="controller.js"></script>
 <script src="game-library.js"></script>
+<script src="system-settings.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+let osPrefs=ShoodenSettings.read().prefs;
+function applyOsPrefs(prefs){
+ osPrefs=prefs;
+ document.documentElement.style.setProperty('--screen-dim',String(1-prefs.brightness/100));
+ if(gameAudioBus?.destination)gameAudioBus.destination.gain.value=ShoodenSettings.gameGain(prefs);
+}
+window.addEventListener('storage',e=>{if(e.key===ShoodenSettings.key)applyOsPrefs(ShoodenSettings.read().prefs);});
 const tiles=Array.from(document.querySelectorAll('.tile'));
 const staticTiles=tiles.slice();
 function refreshGames(bind=false){
@@ -481,7 +490,7 @@ const rail=$('rail'),open=$('open'),fullscreen=$('fullscreen');
 const viewport=$('viewport'),shell=$('shell'),touchControls=$('touchControls');
 const gameHost=$('game-session'),gameSlot=$('game-frame-slot');
 let gameSession=null,gameFrame=null,gameHomeUrl='',homePadLocked=false;
-let childPadConnected=false,gameAudioBus=null;
+let childPadConnected=false,gameAudioBus=null;applyOsPrefs(osPrefs);
 let commonPaused=false,commonChoice=0,commonPadPrevious=new Map(),commonPauseFrame=null;
 const commonOverlay=$('common-pause'),commonButtons=[$('common-pause-resume'),$('common-pause-title-return'),$('common-pause-home')];
 function commonVisibleButtons(){return commonButtons.filter(b=>!b.hidden)}
@@ -566,7 +575,10 @@ function fitViewport(){
  const hdWidth=1280,hdHeight=720;
  const mobileLike=window.matchMedia('(pointer:coarse), (any-pointer:coarse), (max-width:700px)').matches;
  const kind=gameSession===null?'home':tiles[gameSession]?.dataset.kind;
- const geometry=ShoodenConsole.screen(fullWidth,fullHeight,safe,{kind,physical:physicalMode,mobile:mobileLike});
+ // Only while editing the store search field on a mobile device, give the native IME a full, unscaled readable surface.
+ let editingSearch=false;
+ if(kind==='store'&&mobileLike)try{editingSearch=gameFrame?.contentDocument?.activeElement?.id==='search';}catch{}
+ const geometry=ShoodenConsole.screen(fullWidth,fullHeight,safe,{kind:editingSearch?'game':kind,physical:editingSearch?false:physicalMode,mobile:mobileLike});
  const showTouch=geometry.panel.visible;
  const {x,y,scale,panel}=geometry;
  if(touchControls){
@@ -664,7 +676,7 @@ window.shoodenGetGameAudio=(owner,event)=>{
  if(!ac)return null;
  if(!gameAudioBus||gameAudioBus.context!==ac){
   try{gameAudioBus?.destination?.disconnect();}catch(e){}
-  try{const output=ac.createGain();output.connect(ac.destination);gameAudioBus={context:ac,destination:output};}
+  try{const output=ac.createGain();output.gain.value=ShoodenSettings.gameGain(osPrefs);output.connect(ac.destination);gameAudioBus={context:ac,destination:output};}
   catch(e){return null;}
  }
  return gameAudioBus;
@@ -686,7 +698,7 @@ function playContext(ac,kind){
  if(!ac||ac.state!=='running')return false;
  try{
   const source=ac.createBufferSource();source.buffer=bufferFor(ac,kind);
-  source.connect(ac.destination);source.start(0);
+  const gain=ac.createGain();gain.gain.value=ShoodenSettings.uiGain(osPrefs);source.connect(gain);gain.connect(ac.destination);source.onended=()=>{try{gain.disconnect()}catch{}};source.start(0);
   soundReady=true;return true;
  }catch{return false;}
 }
@@ -706,13 +718,14 @@ function getPlayer(kind){
 }
 try{getPlayer('move');getPlayer('confirm');}catch{}
 function effect(kind){
+ if(!["move","confirm"].includes(kind)||ShoodenSettings.uiGain(osPrefs)<=0)return;
  const ac=unlockAudio();
  if(playContext(ac,kind))return;
  // Web Audio が一時停止中・非対応でも、埋め込みWAVを直接再生する。
  const requested=Date.now();
  try{
   const player=getPlayer(kind);
-  player.muted=false;player.volume=1;
+  player.muted=false;player.volume=ShoodenSettings.uiGain(osPrefs);
   try{player.currentTime=0;}catch{}
   const pending=player.play();
   if(pending&&typeof pending.then==='function'){
@@ -726,6 +739,10 @@ function effect(kind){
   if(!playContext(ac,kind))audioBlocked();
  }
 }
+window.shoodenUiSound=(owner,kind,event)=>{
+ if(!gameFrame||owner!==gameFrame.contentWindow||!['store','settings'].includes(tiles[gameSession]?.dataset.kind)||!['move','confirm'].includes(kind))return false;
+ if(ShoodenSettings.uiGain(osPrefs)>0){unlockAudio(event);effect(kind);}return true;
+};
 const soundTest=$('sound-test');
 soundTest.addEventListener('click',()=>{unlockAudio();effect('move');});
 function showNotice(message,duration=3500){
@@ -790,7 +807,7 @@ fullscreen.addEventListener('click',()=>{effect('confirm');toggleFullscreen();})
 fullscreen.addEventListener('focus',()=>{zone='fullscreen';fullscreen.dataset.focused='true';open.dataset.focused='false';});
 fullscreen.addEventListener('blur',()=>{fullscreen.dataset.focused='false';});
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
-function remember(){try{sessionStorage.setItem('shooden-selected',String(selected));}catch{}}
+function remember(){try{if(osPrefs.restoreSelection)sessionStorage.setItem('shooden-selected',String(selected));else sessionStorage.removeItem('shooden-selected');}catch{}}
 function select(index,opts={}){
  selected=Math.max(0,Math.min(tiles.length-1,index));
  const tile=tiles[selected],kind=tile.dataset.kind;
@@ -932,6 +949,16 @@ window.addEventListener('message',event=>{
  try{
   if(event.origin!==new URL(tiles[gameSession].href).origin)return;
   const appKind=tiles[gameSession].dataset.kind;
+  if(['store','settings'].includes(appKind)&&event.data?.type==='shooden:settings'){
+   const {action,name,value,request}=event.data;let state;
+   if(action==='read')state=ShoodenSettings.read();
+   else if(appKind==='settings'&&['set','reset'].includes(action)){state=ShoodenSettings.change(action,name,value);if(state.ok)applyOsPrefs(state.prefs);}
+   else return;
+   event.source.postMessage({type:'shooden:settings-result',request,state},event.origin==='null'?'*':event.origin);return;
+  }
+  if(['store','settings'].includes(appKind)&&event.data?.type==='shooden:ui-sound'&&['move','confirm'].includes(event.data.kind)){effect(event.data.kind);return;}
+
+  if(appKind==='store'&&event.data?.type==='shooden:search-focus'){if(event.data.focused===true)scheduleFit();else setTimeout(scheduleFit,180);return;}
   if(appKind==='store'&&event.data?.type==='shooden:play'){
    const id=event.data.id;
    if(!ShoodenLibrary.read().ids.includes(id))return;
@@ -944,7 +971,10 @@ window.addEventListener('message',event=>{
    let state;
    if(action==='read')state=ShoodenLibrary.read();
    else if(action==='install'&&appKind==='store')state=ShoodenLibrary.change('install',id);
-   else if(['remove','reset'].includes(action)&&appKind==='settings')state=ShoodenLibrary.change(action,id);
+   else if(['remove','reset'].includes(action)&&appKind==='settings'){
+    state=ShoodenLibrary.change(action,id);
+    if(action==='reset'&&state.ok){const reset=ShoodenSettings.change('reset');if(reset.ok)applyOsPrefs(reset.prefs);else state={...state,ok:false};}
+   }
    else return;
    event.source.postMessage({type:'shooden:library-result',request,state},event.origin==='null'?'*':event.origin);
    return;
@@ -966,6 +996,7 @@ window.addEventListener('popstate',event=>{
 function resolveSession(state){return state?.shoodenId?tiles.findIndex(t=>t.dataset.id===state.shoodenId):-1;}
 function activate(){
  if(launching||gameSession!==null)return;
+ if(!osPrefs.network&&['x','youtube'].includes(tiles[selected]?.dataset.kind)){showNotice('インターネット設定でSNSへのアクセスがオフになっています。');return;}
  launching=true;remember();effect('confirm');
  const index=selected,destination=tiles[index].href;
  // ゲームはホームと同じDocument内、SNSは従来通り直接開く。
@@ -994,7 +1025,7 @@ function input(action,focus=true){
 function bindTile(tile,i){
  tile.addEventListener('focus',()=>{const changed=zone!=='rail'||selected!==i;zone='rail';if(changed)select(i);});
  tile.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!launching){if(i!==selected&&(soundReady||audioContext?.state==='running'))effect('move');zone='rail';select(i,{scroll:false});}});
- tile.addEventListener('click',e=>{zone='rail';select(i,{scroll:false});remember();if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();activate();}});
+ tile.addEventListener('click',e=>{if(!osPrefs.network&&['x','youtube'].includes(tile.dataset.kind)){e.preventDefault();showNotice('インターネット設定でSNSへのアクセスがオフになっています。');return;}zone='rail';select(i,{scroll:false});remember();if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();activate();}});
 }
 tiles.forEach(bindTile);
 open.addEventListener('focus',()=>{zone='open';open.dataset.focused='true';});
@@ -1216,11 +1247,12 @@ function poll(t){
  const pads=realPads;
  if(gameFrame)try{gameFrame.contentWindow.postMessage({type:'shooden:pad-state',pads:pads.map(ShoodenPad.snapshot)},location.origin==='null'?'*':location.origin);}catch{}
  const label=realPads.length?realPads.length+'/5台 接続':'未接続';
- if(lastStatus!==label){lastStatus=label;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!realPads.length);$('hints').innerHTML=realPads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>× / A</kbd> 決定</span><span><kbd>○ / B</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
+ const statusKey=label+':'+osPrefs.swapConfirm;
+ if(lastStatus!==statusKey){lastStatus=statusKey;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!realPads.length);$('hints').innerHTML=realPads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>'+ (osPrefs.swapConfirm?'○ / B':'× / A') +'</kbd> 決定</span><span><kbd>'+ (osPrefs.swapConfirm?'× / A':'○ / B') +'</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
  let direction='',homeRequested=false;
  const current=new Map();
  for(const p of pads){
-   const a=pressed(p,0),b=pressed(p,1),old=previous.get(p.index);
+   const a=pressed(p,gameSession===null&&osPrefs.swapConfirm?1:0),b=pressed(p,gameSession===null&&osPrefs.swapConfirm?0:1),old=previous.get(p.index);
    const buttons=Array.from(p.buttons,(_,i)=>pressed(p,i));
    const axes=Array.from(p.axes,v=>v>.55?1:v<-.55?-1:0);
    current.set(p.index,{a,b,buttons,axes});
@@ -1255,11 +1287,11 @@ function poll(t){
  }
  if(document.hidden)direction='';
  if(direction!==activeDirection){activeDirection=direction;nextRepeat=t+350;if(direction)input(direction);}
- else if(direction&&t>=nextRepeat){nextRepeat=t+125;input(direction);}
+ else if(direction&&t>=nextRepeat){nextRepeat=t+osPrefs.menuRepeat;input(direction);}
  requestAnimationFrame(poll);
 }
 window.addEventListener('storage',e=>{if(e.key===ShoodenLibrary.key&&gameSession===null&&refreshGames(true)){select(selected,{instant:true});scheduleFit();}});
-window.addEventListener('pageshow',()=>{if(gameSession===null)refreshGames(true);launching=false;let n=0;try{n=Number(sessionStorage.getItem('shooden-selected')||0);}catch{}zone='rail';select(Number.isFinite(n)?n:0,{instant:true});syncFullscreen();restoreHomeAudio();});
+window.addEventListener('pageshow',()=>{if(gameSession===null)refreshGames(true);launching=false;let n=0;try{n=osPrefs.restoreSelection?Number(sessionStorage.getItem('shooden-selected')||0):0;}catch{}zone='rail';select(Number.isFinite(n)?n:0,{instant:true});syncFullscreen();restoreHomeAudio();});
 select(0,{scroll:false});syncFullscreen();setPhysicalMode(!!getConnectedPads().length);fitViewport();requestAnimationFrame(poll);
 try{const i=resolveSession(history.state);if(i>=0)showGame(i,false);else if(history.state?.shoodenGame!=null)history.replaceState(null,'',location.href.replace(/#shooden-game-\d+$/,''));}catch{}
 // Standalone store pages can launch an acquired game through the home page.

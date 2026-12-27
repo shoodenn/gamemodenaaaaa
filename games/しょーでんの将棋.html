@@ -243,6 +243,46 @@ html{color-scheme:dark}
 
 #standalone-home{width:auto;height:23px;padding:2px 7px;gap:4px;font-size:9px;border-radius:6px;left:50%;transform:translateX(-50%);}
 #standalone-home .home-glyph{width:12px;height:12px;flex-basis:12px}
+@media(max-height:320px){
+ #shoden-pause .pause-card{padding:10px 14px}
+ #shoden-pause h2{font-size:19px;margin:0 0 8px}
+ #shoden-pause .pause-choice{min-height:34px;margin:5px 0;padding:6px;font-size:14px}
+ #shoden-pause .pause-hint{margin:8px 0 0}
+}
+
+/* Landscape match: the board and both captured-piece trays stay in the viewport.
+   The launcher's 1280x720 iframe is a landscape viewport even on a small phone. */
+@media (orientation:landscape) and (min-width:480px){
+ #game:not([hidden]){height:100vh;height:100dvh;box-sizing:border-box;display:flex;flex-direction:column;padding-bottom:5px;min-height:0;overflow:hidden}
+ #game .game-head{flex:0 0 auto;width:min(100%,1360px);max-width:none;margin:0 auto;min-height:38px;padding:5px 12px;gap:7px}
+ #game .game-head h2{font-size:clamp(13px,2.2vw,24px);min-width:0}
+ #game .game-head .small{font-size:clamp(12px,1.5vw,16px);padding:5px 10px;min-height:32px}
+ #game .game-wrap{flex:1 1 0;min-height:0;width:min(100%,1360px);max-width:none;margin:0 auto;padding:0 8px 5px;display:grid;
+ grid-template-columns:minmax(0,1fr) clamp(116px,20vw,235px);grid-template-rows:auto minmax(0,1fr);
+ grid-template-areas:'table status' 'table panel';gap:6px 8px;align-items:start}
+ #game .game-table{grid-area:table;width:100%;height:100%;min-height:0;min-width:0;margin:0;display:grid;
+ grid-template-columns:minmax(0,1fr) minmax(0,min(calc(100vh - 76px),58%)) minmax(0,1fr);
+ grid-template-columns:minmax(0,1fr) minmax(0,min(calc(100dvh - 76px),58%)) minmax(0,1fr);
+ grid-template-rows:minmax(0,1fr);gap:clamp(4px,.6vw,8px);align-items:start;justify-self:stretch}
+ #game #hand1{grid-column:1;grid-row:1}
+ #game .board-frame{grid-column:2;grid-row:1;min-width:0;margin:0;padding:4px 4px 6px 5px;grid-template-columns:minmax(0,1fr) 13px;grid-template-rows:15px auto;gap:2px}
+ #game #hand0{grid-column:3;grid-row:1}
+ #game .hand-zone{min-width:0;min-height:0;max-height:100%;padding:clamp(4px,.8vw,10px);gap:5px;display:flex;flex-direction:column;align-items:stretch;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+ #game .hand-label{min-width:0;gap:3px;font-size:clamp(11px,1.4vw,17px);overflow-wrap:anywhere;line-height:1.25}
+ #game .hand-label small{font-size:clamp(10px,1.1vw,13px)}
+ #game .hand-pieces{flex:0 0 auto;min-width:0;min-height:26px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,48px),1fr));align-items:start;gap:4px}
+ #game .hand-piece{width:100%;min-width:0;min-height:32px;display:flex;justify-content:center;padding:2px;gap:1px}
+ #game .hand-piece .piece{width:clamp(20px,2.7vw,34px);height:clamp(27px,3.6vw,43px);font-size:clamp(11px,1.5vw,18px)}
+ #game .hand-piece .count{font-size:clamp(9px,1vw,13px);padding-bottom:1px}
+ #game .hand-pieces .empty{font-size:12px}
+ #game .status{grid-area:status;min-height:0;margin:0;padding:6px 8px;font-size:clamp(12px,1.5vw,18px);overflow-wrap:anywhere;gap:3px}
+ #game .game-panel{grid-area:panel;min-width:0;min-height:0;max-height:100%;overflow:auto;overscroll-behavior:contain;padding:clamp(4px,1vw,13px);align-self:stretch}
+ #game .game-panel .hint{font-size:clamp(11px,1.3vw,16px);line-height:1.4;margin:4px 0 8px}
+ #game .game-actions{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #game .game-actions button{min-width:0;min-height:34px;padding:5px 2px;font-size:clamp(11px,1.4vw,15px)}
+ #game .desktop-only{display:none}
+ #game .pad-guide{font-size:clamp(10px,1.1vw,13px);margin-top:6px}
+}
 </style></head>
 <body>
 <main>
@@ -293,7 +333,7 @@ html{color-scheme:dark}
  </article>
 </section>
 <section id="game" class="screen game-screen" hidden>
- <header class="game-head"><button class="small" id="exit">タイトル</button><h2>しょーでんの将棋</h2><button class="small" id="restart">最初から</button></header>
+ <header class="game-head"><button class="small" id="exit">タイトル</button><h2>しょーでんの将棋</h2><button class="small" id="restart">最初から</button><button class="small" id="pause-shogi" type="button" aria-label="ポーズ" title="ポーズ">Ⅱ</button></header>
  <div class="game-wrap">
   <div class="status" aria-live="polite"><strong id="turn">先手の番</strong><span id="moveCount">0手</span></div>
   <div class="game-table">
@@ -312,7 +352,7 @@ html{color-scheme:dark}
  </div>
 </section>
 </main>
-<dialog id="shoden-pause" aria-labelledby="shoden-pause-title"><div class="pause-card"><h2 id="shoden-pause-title">ポーズ</h2><button class="pause-choice" id="shoden-resume" type="button">再開</button><button class="pause-choice" id="shoden-quit" type="button">ホームに戻る</button><p class="pause-hint">↑↓ / 左スティック　× / A 決定　○ / B 戻る</p></div></dialog>
+<dialog id="shoden-pause" aria-labelledby="shoden-pause-title"><div class="pause-card"><h2 id="shoden-pause-title">ポーズ</h2><button class="pause-choice" id="shoden-resume" type="button">ゲーム再開</button><button class="pause-choice" id="shoden-title-return" type="button">タイトルに戻る</button><button class="pause-choice" id="shoden-quit" type="button">ホームに戻る</button><p class="pause-hint">↑↓ / 左スティック　× / A 決定　○ / B 戻る</p></div></dialog>
 <button id="standalone-home" hidden class="game-home-button" type="button" aria-label="しょーでんゲームズのホームに戻る" title="ホームへ戻る（Homeキー / SHARE・Create・View / L3＋R3長押し）"><span class="home-glyph" aria-hidden="true"></span><span class="home-caption">しょーでんゲームズ ホーム</span></button>
 
 <dialog id="modal"><form method="dialog"><h3 id="modalTitle"></h3><p id="modalText"></p><div class="modal-options" id="options"></div></form></dialog>
@@ -895,6 +935,7 @@ function render(){
 $('chooseSente').onclick=()=>chooseSide(0);$('chooseGote').onclick=()=>chooseSide(1);chooseSide(0);$('play').onclick=()=>show('modes');$('modeBack').onclick=()=>show('title');$('localMatch').onclick=()=>beginMatch('local');$('entryMatch').onclick=()=>beginMatch('entry');$('beginnerMatch').onclick=()=>beginMatch('beginner');$('intermediateMatch').onclick=()=>beginMatch('intermediate');$('advancedMatch').onclick=()=>beginMatch('advanced');$('strongestMatch').onclick=()=>beginMatch('strongest');$('retryAI').onclick=()=>{aiFailed=false;startAI();};$('rules').onclick=()=>show('help');document.querySelectorAll('.back').forEach(b=>b.onclick=()=>show('title'));
 $('showHelpInGame').onclick=()=>{show('help');document.querySelectorAll('.back').forEach(b=>{b.textContent='対局に戻る';b.onclick=()=>{show('game');document.querySelectorAll('.back').forEach(x=>{x.textContent='タイトルに戻る';x.onclick=()=>show('title');});};});};
 $('exit').onclick=()=>{if(history.length&&!finished)dialog('タイトルに戻りますか？','現在の対局は終了します。',[{text:'続ける'},{text:'戻る',primary:true,action:()=>show('title')}]);else show('title');};
+$('pause-shogi').onclick=()=>window.shoodenPauseMenu?.open();
 $('restart').onclick=()=>dialog('最初から始めますか？','今の対局をリセットします。',[{text:'キャンセル'},{text:'始める',primary:true,action:reset}]);
 $('undo').onclick=()=>{if(!history.length||(mode!=='local'&&!history.some(h=>h.state.turn===humanSide)))return;stopAI();aiFailed=false;aiSummary='';do{const prev=history.pop();state=prev.state;last=prev.last;finished=prev.finished;finishReason='';record.pop();}while(mode!=='local'&&state.turn!==humanSide&&history.length);clear();render();startAI();};
 $('resign').onclick=()=>{const who=mode==='local'?state.turn:humanSide;dialog((mode==='local'?sideName(who):'あなた')+'が投了しますか？','投了すると相手の勝ちになります。',[{text:'続ける'},{text:'投了する',primary:true,action:()=>{stopAI();setWinner(1-who,'投了');clear();render();if(mode!=='local')showOutcome();}}]);};
@@ -1134,13 +1175,13 @@ function bindShodenHomeButton(url){
 
 bindShodenHomeButton(new URL('../index.html',location.href).href);
 
-function bindUnifiedPause(homeURL,onPause,onResume){
+function bindUnifiedPause(homeURL,onPause,onResume,onTitle){
  const dlg=document.getElementById('shoden-pause');
- const choices=[document.getElementById('shoden-resume'),document.getElementById('shoden-quit')];
+ const choices=['shoden-resume','shoden-title-return','shoden-quit'].map(id=>document.getElementById(id));
  let selected=0,priorFocus=null,lastSeen=0,lastPad=null,prior={};
  window.shoodenPauseActive=false;window.shoodenPauseInputBlocked=false;
  function select(i,focus=true){
-   selected=(i+2)%2;
+   selected=((i%choices.length)+choices.length)%choices.length;
    choices.forEach((el,n)=>{el.classList.toggle('is-selected',n===selected);});
    if(focus)choices[selected].focus({preventScroll:true});
  }
@@ -1153,15 +1194,16 @@ function bindUnifiedPause(homeURL,onPause,onResume){
   catch(e){dlg.setAttribute('open','');}
   select(0);
  }
- function close(){
+ function close(resume=true){
   if(!window.shoodenPauseActive)return;
   window.shoodenPauseActive=false;
   if(typeof dlg.close==='function'&&dlg.open)dlg.close();else dlg.removeAttribute('open');
   try{priorFocus?.focus({preventScroll:true});}catch(e){}
-  onResume();
+  if(resume!==false)onResume();
  }
  function toggle(){if(window.shoodenPauseActive)close();else open();}
- function confirm(){if(selected===0)close();else goHome();}
+ function goTitle(){close(false);onTitle();}
+ function confirm(){if(selected===0)close();else if(selected===1)goTitle();else goHome();}
  function goHome(){
   // The existing game bridge returns to the same, live launcher document.
   const exit=document.exitFullscreen||document.webkitExitFullscreen;
@@ -1169,11 +1211,12 @@ function bindUnifiedPause(homeURL,onPause,onResume){
   returnToShodenHome(homeURL);
  }
  choices[0].addEventListener('click',close);
- choices[1].addEventListener('click',goHome);
+ choices[1].addEventListener('click',goTitle);
+ choices[2].addEventListener('click',goHome);
  choices.forEach((el,i)=>el.addEventListener('focus',()=>select(i,false)));
  dlg.addEventListener('cancel',e=>{e.preventDefault();close();});
  window.addEventListener('keydown',e=>{
-   if(!window.shoodenPauseActive)return;
+   if(!window.shoodenPauseActive){if(activeScreen==='game'&&!$('modal').open&&(e.key==='Escape'||e.code==='KeyP')&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();open();}return;}
    if(e.key==='Home'){e.preventDefault();e.stopImmediatePropagation();goHome();return;}
    if(e.key==='ArrowUp'||e.key==='w'||e.key==='W'||e.key==='ArrowDown'||e.key==='s'||e.key==='S'){
      e.preventDefault();e.stopImmediatePropagation();select(selected+(e.key==='ArrowUp'||e.key.toLowerCase()==='w'?-1:1));return;
@@ -1207,6 +1250,6 @@ function bindUnifiedPause(homeURL,onPause,onResume){
  requestAnimationFrame(poll);
 }
 
-bindUnifiedPause(new URL('../index.html',location.href).href,()=>{if(thinking)stopAI();},()=>{if(activeScreen==='game'){render();startAI();}});
+bindUnifiedPause(new URL('../index.html',location.href).href,()=>{if(thinking)stopAI();},()=>{if(activeScreen==='game'){render();startAI();}},()=>{if($('modal').open)$('modal').close();stopAI();clear();document.querySelectorAll('#help .back').forEach(b=>{b.textContent='タイトルに戻る';b.onclick=()=>show('title')});show('title');});
 </script>
 </body></html>

@@ -344,7 +344,8 @@ main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bo
 <dialog id="shoden-pause" aria-labelledby="shoden-pause-title" hidden>
  <div class="pause-card">
   <h2 id="shoden-pause-title">ポーズ</h2>
-  <button class="pause-choice menunav" id="shoden-resume" type="button">再開</button>
+  <button class="pause-choice menunav" id="shoden-resume" type="button">ゲーム再開</button>
+  <button class="pause-choice menunav" id="shoden-title-return" type="button">タイトルに戻る</button>
   <button class="pause-choice menunav" id="shoden-quit" type="button">ホームに戻る</button>
   <p class="pause-hint">↑↓ / 左スティック　× / A 決定　○ / B 戻る</p>
  </div>
@@ -452,7 +453,7 @@ function stopClock(){pausedAt=Date.now();elapsed=Math.floor((pausedAt-started)/1
 function pauseGame(){if(scene==="title"){pauseReturn="title";showScene("pause");return}if(scene!=="game"||finished)return;pauseReturn="game";stopClock();showScene("pause")}
 function resumeGame(){if(scene==="pause"&&pauseReturn==="title"){showScene("title");return}if(scene!=="pause"&&scene!=="title-confirm"&&!(scene==="help"&&helpReturn==="game"))return;if(pausedAt)started+=Date.now()-pausedAt;pausedAt=0;showScene("game")}
 function openTitleConfirm(){if(scene!=="game"||finished)return;stopClock();showScene("title-confirm")}
-function quitToTitle(){if(scene==="title-confirm")showScene("title")}
+function quitToTitle(){if(scene==="title-confirm"||scene==="pause"){pausedAt=0;showScene("title")}}
 function quitHome(){
  if(hostedGame){returnToGameHub();return}
  // 公開ページの単独起動も共通ホームへ。ローカルHTMLでは単体のタイトルに戻る。
@@ -488,7 +489,7 @@ $("undo").addEventListener("click",undo);$("erase").addEventListener("click",era
 $("howto").addEventListener("click",openHelp);$("game-help").addEventListener("click",openHelp);
 $("rules-tab").addEventListener("click",()=>jumpHelp("rules"));$("controls-tab").addEventListener("click",()=>jumpHelp("controls"));$("close-help").addEventListener("click",back);
 $("pause-btn").addEventListener("click",pauseGame);
-$("shoden-resume").addEventListener("click",resumeGame);$("shoden-quit").addEventListener("click",quitHome);
+$("shoden-resume").addEventListener("click",resumeGame);$("shoden-title-return").addEventListener("click",quitToTitle);$("shoden-quit").addEventListener("click",quitHome);
 $("shoden-pause").addEventListener("cancel",e=>{e.preventDefault();resumeGame()});
 $("clear-new").addEventListener("click",startGame);$("clear-title-btn").addEventListener("click",()=>showScene("title"));
 document.querySelectorAll("[data-level]").forEach(b=>b.addEventListener("click",()=>{setLevel(b.dataset.level);menuIndex=["easy","medium","hard"].indexOf(level);highlightMenu(padActive)}));
