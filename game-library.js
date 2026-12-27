@@ -41,6 +41,14 @@ const catalog=Object.freeze([
     "file": "games/しょーでん矢印ぶっかー.html",
     "icon": "icons/しょーでん矢印ぶっかーアイコン.png",
     "keywords": "矢印 やじるし ぶっかー パズル puzzle"
+  },
+  {
+    "id": "othello",
+    "title": "しょーでんのオセロ",
+    "description": "4段階のAI対戦と、同じデバイスで二人対戦が楽しめるオセロゲーム。スマホ・キーボード・コントローラー対応。",
+    "file": "games/しょーでんのオセロ.html",
+    "icon": "icons/しょーでんのオセロアイコン.png",
+    "keywords": "オセロ おせろ リバーシ ボードゲーム AI 対戦 二人 reversi othello"
   }
 ]);
 const key='shooden-games-library-v1:'+location.pathname.replace(/[^/]*\.html?$/i,'').replace(/\/$/,'');
