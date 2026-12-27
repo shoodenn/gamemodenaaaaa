@@ -125,12 +125,18 @@ function openKeyboard(){
 if(store){
  $('search').addEventListener('input',render);$('search-form').addEventListener('submit',e=>{e.preventDefault();render();focus($('catalog').querySelector('button:not(:disabled)')||$('keyboard-open'));});
  $('keyboard-open').onclick=openKeyboard;
- $('search').addEventListener('click',()=>{if(embedded&&matchMedia('(any-pointer:coarse)').matches){$('search').blur();openKeyboard();}});
- if(embedded&&matchMedia('(any-pointer:coarse)').matches)$('search').setAttribute('inputmode','none');
+
 }else{
  $('general-tab').onclick=()=>tab(false);$('data-tab').onclick=()=>tab(true);
  $('reset').onclick=()=>ask('初期化の確認','ゲットしたゲームをすべて削除して初期化しますか？',()=>mutate('reset'),$('reset'));
 }
+// Original home touch buttons send discrete navigation only to store/settings.
+// Native touch on the app remains available, and no gameplay input is synthesized.
+window.addEventListener('message',e=>{
+ if(!embedded||e.source!==parent||e.origin!==location.origin||e.data?.type!=='shooden:menu-touch')return;
+ const a=e.data.action;
+ if(a==='confirm')activate();else if(a==='back')back();else if(['up','down','left','right'].includes(a))navigate(a);
+});
 window.addEventListener('storage',e=>{if(!embedded&&e.key===library.key&&!busy)load();});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){e.preventDefault();back();return;}

@@ -1078,7 +1078,7 @@ function padPoll(now){
  }
  requestAnimationFrame(padPoll);
 }
-if(typeof requestAnimationFrame==='function')requestAnimationFrame(padPoll);
+if(typeof navigator!=='undefined'&&(typeof navigator.getGamepads==='function'||typeof navigator.webkitGetGamepads==='function')&&typeof requestAnimationFrame==='function')requestAnimationFrame(padPoll);
 
 reset();
 

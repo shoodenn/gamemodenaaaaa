@@ -410,10 +410,18 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
    <div class="hints" id="hints"><span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span></div>
  </footer>
  </div><!-- HDゲーム表示部分のみ -->
- <section class="touch-controls" id="touchControls" aria-label="スマホ用タッチコントローラー" hidden>
- <div class="pad-shoulders"><button data-pad="6" aria-label="L2">L2</button><button data-pad="4" aria-label="L1">L1</button><button data-pad="5" aria-label="R1">R1</button><button data-pad="7" aria-label="R2">R2</button></div>
- <div class="pad-main"><div class="pad-left"><div class="slide-dpad" data-dpad tabindex="0" aria-label="十字キー・スライド操作"><span data-direction="12">▲</span><span data-direction="14">◀</span><i></i><span data-direction="15">▶</span><span data-direction="13">▼</span></div><div class="stick" data-stick="0" aria-label="左スティック"><span class="stick-knob">L</span></div></div><div class="pad-right"><div class="face-pad"><button data-pad="3" aria-label="Y・三角">△<small>Y</small></button><button data-pad="2" aria-label="X・四角">□<small>X</small></button><button data-pad="1" aria-label="B・丸">○<small>B</small></button><button data-pad="0" aria-label="A・バツ">×<small>A</small></button></div><div class="stick" data-stick="2" aria-label="右スティック"><span class="stick-knob">R</span></div></div></div>
- <div class="pad-bottom"><button data-pad="8">HOME</button><button data-pad="10">L3</button><button data-pad="11">R3</button><button data-pad="9">MENU</button></div>
+ <section class="touch-controls" id="touchControls" aria-label="タッチコントローラー" hidden>
+   <div class="dpad">
+    <button class="touch-button up" type="button" data-action="up" aria-label="上">▲</button>
+    <button class="touch-button left" type="button" data-action="left" aria-label="左">◀</button>
+    <span class="dpad-core" aria-hidden="true"></span>
+    <button class="touch-button right" type="button" data-action="right" aria-label="右">▶</button>
+    <button class="touch-button down" type="button" data-action="down" aria-label="下">▼</button>
+   </div>
+   <div class="action-buttons">
+    <button class="touch-button" data-action="back" type="button" aria-label="戻る">↶<span>戻る</span></button>
+    <button class="touch-button confirm" data-action="confirm" type="button" aria-label="決定">✓<span>決定</span></button>
+   </div>
  </section>
 </div>
 <div class="notice" id="notice" role="status" hidden></div>
@@ -432,7 +440,6 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 </section>
 <script src="console-layout.js"></script>
 <script src="controller.js"></script>
-<script src="touch-controller.js"></script>
 <script src="game-library.js"></script>
 <script>
 'use strict';
@@ -557,18 +564,29 @@ function fitViewport(){
  const safe={top:inset(computed?.paddingTop),right:inset(computed?.paddingRight),bottom:inset(computed?.paddingBottom),left:inset(computed?.paddingLeft)};
  // Both the touch panel and 16:9 plane share one geometry across every section.
  const hdWidth=1280,hdHeight=720;
- const showTouch=!!touchControls&&!physicalMode&&window.matchMedia('(pointer:coarse), (any-pointer:coarse), (max-width:700px)').matches;
- const geometry=ShoodenConsole.layout(fullWidth,fullHeight,safe,showTouch);
+ const mobileLike=window.matchMedia('(pointer:coarse), (any-pointer:coarse), (max-width:700px)').matches;
+ const kind=gameSession===null?'home':tiles[gameSession]?.dataset.kind;
+ const geometry=ShoodenConsole.screen(fullWidth,fullHeight,safe,{kind,physical:physicalMode,mobile:mobileLike});
+ const showTouch=geometry.panel.visible;
  const {x,y,scale,panel}=geometry;
  if(touchControls){
-  if(touchControls.hidden===showTouch)ShoodenTouch.reset();
   touchControls.hidden=!showTouch;touchControls.dataset.layout=panel.bottom?'bottom':'right';
   touchControls.style.left=panel.x+'px';touchControls.style.top=panel.y+'px';
   touchControls.style.width=panel.width+'px';touchControls.style.height=panel.height+'px';
+  touchControls.style.setProperty('--touch-panel-width',panel.width+'px');
+  if(panel.bottom){
+   const dpad=Math.max(56,Math.min(174,Math.floor(panel.width*.40),panel.height-20));
+   const actionSize=Math.max(32,Math.min(82,Math.floor((panel.width-dpad-38)/2),panel.height-20));
+   touchControls.style.setProperty('--touch-dpad-size',dpad+'px');
+   touchControls.style.setProperty('--touch-action-size',actionSize+'px');
+  }
  }
  fitScale=scale;
  if(gameSession!==null){
-  gameSlot.style.width=hdWidth+'px';gameSlot.style.height=hdHeight+'px';gameSlot.style.left=x+'px';gameSlot.style.top=y+'px';gameSlot.style.transform='scale('+scale+')';
+  gameHost.dataset.nativeTouch=String(geometry.native);
+  gameSlot.style.width=geometry.frameWidth+'px';gameSlot.style.height=geometry.frameHeight+'px';
+  gameSlot.style.left=geometry.frameX+'px';gameSlot.style.top=geometry.frameY+'px';
+  gameSlot.style.transform='scale('+geometry.frameScale+')';
   return;
  }
  shell.style.width=hdWidth+'px';shell.style.height=hdHeight+'px';shell.style.minHeight=hdHeight+'px';
@@ -726,7 +744,7 @@ function getConnectedPads(){
  if(pads.length)return pads;
  try{return gameFrame?.contentWindow?.ShoodenPad?.readLocal?.()||[]}catch{return []}
 }
-function inputPads(){const pads=getConnectedPads();return pads.length?pads:!touchControls.hidden?[ShoodenTouch.state()]:[];}
+function inputPads(){return getConnectedPads();}
 window.shoodenHostedPads=inputPads;
 
 function syncFullscreen(){
@@ -809,7 +827,7 @@ function hideGame(){
  const index=gameSession;
   clearCommonPause(false);commonPadPrevious.clear();
  releaseGameAudio();
- ShoodenTouch.reset();viewport.appendChild(touchControls);
+ viewport.appendChild(touchControls);
  gameSession=null;homePadLocked=true;gameHomeHold.clear();childPadConnected=false;syncGameHomeDock();
  if(gameFrame){gameFrame.remove();gameFrame=null;}
  gameHost.hidden=true;
@@ -869,11 +887,13 @@ function showGame(index,push=true){
   if(gameSession!==null)hideGame();
   const frame=document.createElement('iframe');
   frame.title=tile.querySelector('.tile-title').textContent;
-  frame.setAttribute('allow',"gamepad; autoplay; fullscreen 'none'");
+  frame.setAttribute("allow",tile.dataset.kind==="game"?"gamepad; fullscreen; autoplay":"gamepad; autoplay");
+  if(tile.dataset.kind==="game")frame.setAttribute("allowfullscreen","");
   frame.src=tile.href;
   gameHomeUrl=String((push?location.href:history.state?.shoodenHome)||location.href).replace(/#shooden-game-\d+$/,'');
   if(push)history.pushState({shoodenGame:index,shoodenId:tile.dataset.id,shoodenHome:gameHomeUrl},'', '#shooden-game-'+index);
-  ShoodenTouch.reset();gameHost.appendChild(touchControls);
+  if(tile.dataset.kind!=="game")gameHost.appendChild(touchControls);
+  else touchControls.hidden=true;
   gameSession=index;gameFrame=frame;commonPadPrevious.clear();gameHomeHold.clear();childPadConnected=false;syncGameHomeDock();
   gameHost.hidden=false;gameHost.dataset.gameIndex=String(index);gameHost.dataset.gameId=tile.dataset.id||"";
   viewport.setAttribute('aria-hidden','true');viewport.inert=true;
@@ -1038,6 +1058,15 @@ for(const event of ['contextmenu','selectstart','dragstart']){
  },{capture:true});
 }
 
+document.querySelectorAll('#touchControls .touch-button').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  const action=btn.dataset.action;
+  if(gameSession===null){input(action,false);return;}
+  if(['store','settings'].includes(tiles[gameSession]?.dataset.kind)&&gameFrame){
+   try{gameFrame.contentWindow.postMessage({type:'shooden:menu-touch',action},location.origin==='null'?'*':location.origin);}catch{}
+  }
+ });
+});
 function updateClock(){const now=new Date();$('clock').textContent=new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit',hour12:false}).format(now);$('clock').dateTime=now.toISOString();}
 updateClock();setInterval(updateClock,15000);
 // 標準 Gamepad API: DualSense / DUALSHOCK 4 / Backbone（ブラウザが標準配列として認識する場合）
@@ -1049,7 +1078,7 @@ function setPhysicalMode(active){
  if(physicalMode===active)return;
  physicalMode=active;
  shell.classList.toggle('gamepad-mode',active);
- if(active&&touchControls){ShoodenTouch.reset();touchControls.hidden=true;}
+ if(active&&touchControls)touchControls.hidden=true;
  scheduleFit();
 }
 window.addEventListener('gamepadconnected',()=>setPhysicalMode(true));
@@ -1184,8 +1213,8 @@ function poll(t){
  const realPads=assignPlayers(getConnectedPads());
  if(physicalMode!==!!realPads.length)setPhysicalMode(!!realPads.length);
  syncGameHomeDock(realPads.length>0);
- const pads=realPads.length?realPads:!touchControls.hidden?[ShoodenTouch.state()]:[];
- if(gameFrame)try{gameFrame.contentWindow.postMessage({type:'shooden:pad-state',pads},location.origin==='null'?'*':location.origin);}catch{}
+ const pads=realPads;
+ if(gameFrame)try{gameFrame.contentWindow.postMessage({type:'shooden:pad-state',pads:pads.map(ShoodenPad.snapshot)},location.origin==='null'?'*':location.origin);}catch{}
  const label=realPads.length?realPads.length+'/5台 接続':'未接続';
  if(lastStatus!==label){lastStatus=label;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!realPads.length);$('hints').innerHTML=realPads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>× / A</kbd> 決定</span><span><kbd>○ / B</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
  let direction='',homeRequested=false;
