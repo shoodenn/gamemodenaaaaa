@@ -283,7 +283,7 @@ html{color-scheme:dark}
  #game .desktop-only{display:none}
  #game .pad-guide{font-size:clamp(10px,1.1vw,13px);margin-top:6px}
 }
-</style></head>
+</style><link rel="stylesheet" href="../pause-ui.css"></head>
 <body>
 <main>
 <section id="title" class="screen title-screen">
@@ -333,7 +333,7 @@ html{color-scheme:dark}
  </article>
 </section>
 <section id="game" class="screen game-screen" hidden>
- <header class="game-head"><button class="small" id="exit">タイトル</button><h2>しょーでんの将棋</h2><button class="small" id="restart">最初から</button><button class="small" id="pause-shogi" type="button" aria-label="ポーズ" title="ポーズ">Ⅱ</button></header>
+ <header class="game-head"><button class="small" id="exit">タイトル</button><h2>しょーでんの将棋</h2><button class="small" id="restart">最初から</button><button class="small pause-trigger" id="pause-shogi" type="button" aria-label="ポーズ" title="ポーズ">Ⅱ</button></header>
  <div class="game-wrap">
   <div class="status" aria-live="polite"><strong id="turn">先手の番</strong><span id="moveCount">0手</span></div>
   <div class="game-table">

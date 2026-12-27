@@ -130,14 +130,15 @@ body.mobile.pad-mode .touch,body.mobile.pad-mode .toolbar{display:none!important
  #shoden-pause .pause-choice{min-height:34px;margin:5px 0;padding:6px;font-size:14px}
  #shoden-pause .pause-hint{margin:8px 0 0}
 }
+body:not(.mobile) #mobilePause:not([hidden]){display:inline-flex}
 </style>
-</head>
+<link rel="stylesheet" href="../pause-ui.css"></head>
 <body>
 <div id="viewportProbe" aria-hidden="true"></div>
 <main id="gameLayout">
 <canvas id="game" width="600" height="600" tabindex="0" aria-label="シュークリームゲーム。WASDで移動、Spaceで自動連射、Enterで決定・一時停止。"></canvas>
 <div class="toolbar">
-<button id="mobilePause" hidden>Ⅱ ポーズ</button>
+<button class="pause-trigger" id="mobilePause" hidden aria-label="ポーズ" title="ポーズ">Ⅱ ポーズ</button>
 <button id="menuMargin" hidden aria-label="メニュー用の上余白を変更">上余白 120</button>
 <button id="sound" aria-pressed="true">🔊 音声 ON</button>
 <button id="fullscreen">全画面</button>
@@ -257,7 +258,7 @@ const dragZone=document.getElementById('dragZone'),mobilePause=document.getEleme
 let dragPointer=null,dragX=0,dragY=0,dragDX=0,dragDY=0;
 function resetDrag(){dragPointer=null;dragDX=dragDY=0;dragZone.classList.remove('active')}
 function updateMobileUI(){
-  mobilePause.hidden=!mobileMode||!['playing','paused'].includes(state);
+  mobilePause.hidden=mobileMode&&!['playing','paused'].includes(state);
   marginButton.hidden=!mobileMode||!['title','help','gameover'].includes(state);
   marginButton.textContent='上余白 '+menuTop;
   mobilePause.textContent=state==='paused'?'▶ 再開':'Ⅱ ポーズ';
@@ -496,7 +497,7 @@ for(const surface of [dragZone,canvas,gameLayout]){
   surface.addEventListener('pointercancel',e=>{if(dragPointer===e.pointerId)resetDrag()});
   surface.addEventListener('lostpointercapture',finishDrag);
 }
-mobilePause.addEventListener('click',()=>{enableAudio();if(state==='playing')pause();else if(state==='paused')resume()});
+mobilePause.addEventListener('click',()=>{enableAudio();window.shoodenPauseMenu?.toggle()});
 marginButton.addEventListener('click',()=>{
   if(!mobileMode||!['title','help','gameover'].includes(state))return;
   menuTop=marginChoices[(marginChoices.indexOf(menuTop)+1)%marginChoices.length];

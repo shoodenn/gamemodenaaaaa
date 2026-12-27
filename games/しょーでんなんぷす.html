@@ -225,7 +225,7 @@ main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bo
  .game-actions .title-return{min-height:29px;padding:5px 3px;font-size:12px}
 }
 </style>
-</head>
+<link rel="stylesheet" href="../pause-ui.css"></head>
 <body>
 
 <main>
@@ -245,7 +245,7 @@ main{padding-top:max(22px,var(--safe-top));padding-bottom:max(24px,var(--safe-bo
  </div>
 </section>
 <section id="game-screen" hidden aria-label="ゲーム画面">
-<header><div class="game-brand"><strong>しょーでんなんぷす</strong><small>数独パズル</small></div><div class="game-header-actions"><div class="status-pill"><i class="status-dot"></i><span class="pad-status"></span></div><button id="game-help" type="button" aria-label="遊び方・操作方法" title="遊び方・操作方法">?</button><button id="pause-btn" type="button">Ⅱ ポーズ</button></div></header>
+<header><div class="game-brand"><strong>しょーでんなんぷす</strong><small>数独パズル</small></div><div class="game-header-actions"><div class="status-pill"><i class="status-dot"></i><span class="pad-status"></span></div><button id="game-help" type="button" aria-label="遊び方・操作方法" title="遊び方・操作方法">?</button><button class="pause-trigger" id="pause-btn" type="button" aria-label="ポーズ" title="ポーズ">Ⅱ ポーズ</button></div></header>
 <div class="layout">
 <section class="board-panel" aria-label="ゲーム盤面">
   <div class="stats"><div class="stat"><span>経過時間</span><strong id="time">00:00</strong></div><div class="stat"><span>残りマス</span><strong id="remaining">--</strong></div><div class="stat"><span>ミス</span><strong id="mistakes">0</strong></div></div>

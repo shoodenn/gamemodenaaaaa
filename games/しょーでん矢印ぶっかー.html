@@ -71,14 +71,14 @@ body.home-key-space .screen{padding-bottom:max(32px,calc(env(safe-area-inset-bot
 @media(max-width:440px) and (orientation:portrait){.game-top{flex-wrap:wrap}.game-brand{flex:1 1 auto}.top-actions{flex-wrap:wrap;justify-content:flex-end}.top-actions .iconbtn{padding:7px 7px}}
 @media(max-height:520px) and (orientation:landscape){.top-actions{flex-wrap:wrap}.top-actions #gameTitleBtn{flex-basis:100%}}
 </style>
-</head>
+<link rel="stylesheet" href="../pause-ui.css"></head>
 <body>
 <section id="titleScreen" class="screen active" aria-label="タイトル画面">
  <div class="title-wrap"><div class="title-copy"><div class="brand">ぐねぐね矢印パズル</div><h1>しょーでん<span>矢印ぶっかー</span></h1><p class="tagline">絡まり合う矢印を、外へぶっかー！<br>黒い矢印を解きほぐし、金のボスを逃がそう。</p><div class="title-buttons"><button class="btn primary" id="startBtn">ゲームスタート <span class="arr">→</span></button><button class="btn secondary" id="howBtn">遊び方 <span class="arr">?</span></button></div><div class="controls-note">スマホ・タブレット / キーボード・マウス / ゲームコントローラー対応</div></div>
  <div class="title-preview"><div class="preview-top"><span>ARROW PUZZLE</span><strong>◆ GOLD BOSS</strong></div><canvas id="preview" aria-hidden="true"></canvas><div class="preview-bottom"><span>→ 外へ逃がせ！</span><span>← → ↑ ↓</span></div></div></div>
 </section>
 <section id="gameScreen" class="screen" aria-label="ゲーム画面">
- <header class="game-top"><div class="game-brand">しょーでん <b>矢印ぶっかー</b></div><div class="top-actions"><button class="iconbtn" id="soundBtn" aria-label="効果音切り替え">音 ON</button><button class="iconbtn" id="pauseBtn">ポーズ</button><button class="iconbtn" id="gameTitleBtn" title="タイトルに戻る（上方向で盤面から選択、L1/R1でも切り替え）">タイトルに戻る</button></div></header>
+ <header class="game-top"><div class="game-brand">しょーでん <b>矢印ぶっかー</b></div><div class="top-actions"><button class="iconbtn" id="soundBtn" aria-label="効果音切り替え">音 ON</button><button class="iconbtn pause-trigger" id="pauseBtn" aria-label="ポーズ" title="ポーズ">Ⅱ ポーズ</button><button class="iconbtn" id="gameTitleBtn" title="タイトルに戻る（上方向で盤面から選択、L1/R1でも切り替え）">タイトルに戻る</button></div></header>
  <div class="hud"><div class="stat"><small>ステージ</small><strong id="stageLabel">01</strong></div><div class="stat"><small>残り矢印</small><strong><em id="remain">0</em><span id="total">/0</span></strong></div><div class="progress-box"><div class="progress-caption"><span>クリアまで</span><span id="percent">0%</span></div><div class="progress-bg"><div class="progress-fill" id="progress"></div></div></div><div class="boss-status" id="bossStatus"><i></i> 金のボス</div></div>
  <div class="board-space" id="boardSpace"><div class="board-frame" id="frame"><canvas id="board" tabindex="0" aria-label="矢印パズル盤面。方向キーで矢印を選択、Enterで発射"></canvas><div class="toast" id="toast" role="status"></div></div></div>
  <footer class="game-foot"><div class="message" id="message" aria-live="polite">矢印をタップして外に逃がそう！</div><div class="gamepad-tag" id="padTag">🎮 コントローラー待機中</div><div class="foot-actions"><button class="iconbtn" id="restartBtn">やり直す</button><button class="iconbtn hint" id="hintBtn">ヒント</button></div></footer>

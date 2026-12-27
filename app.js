@@ -47,6 +47,12 @@ function say(message,error=false){$('status').textContent=message;$('status').cl
 function home(e){if(embedded){e?.preventDefault();parent.postMessage({type:'shooden:return-home'},targetOrigin);}else if(!e)location.href='./index.html';}
 $('home').addEventListener('click',home);
 document.body.classList.toggle('embedded',embedded);
+document.body.classList.add('console-plane');
+if(!embedded){
+ document.body.classList.add('standalone-plane');
+ const fit=()=>{const vv=window.visualViewport,w=vv?.width||innerWidth,h=vv?.height||innerHeight;const k=Math.min(w/1280,h/720);Object.assign(document.body.style,{left:((vv?.offsetLeft||0)+(w-1280*k)/2)+'px',top:((vv?.offsetTop||0)+(h-720*k)/2)+'px',transform:'scale('+k+')'});};
+ window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);fit();
+}
 const main=document.querySelector('main');
 const footer=document.createElement('footer');footer.className='app-footer';footer.textContent='しょーでん制作';
 const guide=document.createElement('span');guide.textContent='方向キー / Lスティック　　× / A 決定　　○ / B 戻る';footer.append(guide);document.body.append(footer);
@@ -57,8 +63,8 @@ function focus(el,{scroll=true,dom=true}={}){
  if(!el||el.disabled)return;
  selected?.removeAttribute('data-pad-focus');selected=el;el.setAttribute('data-pad-focus','true');
  // Directional selection does not summon the keyboard. Confirm focuses the native input.
- if(dom&&el.tagName!=='INPUT')el.focus({preventScroll:true});
- if(scroll)el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});
+ if(dom&&el.tagName!=='INPUT'){try{el.focus({preventScroll:true});}catch{try{el.focus();}catch{}}}
+ if(scroll){try{el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}catch{try{el.scrollIntoView(false);}catch{}}}
 }
 function active(){return controls().includes(selected)?selected:null;}
 document.addEventListener('focusin',e=>{if(controls().includes(e.target))focus(e.target,{scroll:false,dom:false});});
@@ -66,6 +72,11 @@ document.addEventListener('pointerdown',e=>{const el=e.target.closest('button,a,
 function navigate(dir){
  const items=controls();if(!items.length)return;
  const current=active();if(!current){focus(items[0]);ui('move');return;}
+ if(!store&&!modal&&current.matches('[data-settings-tab]')){
+  const tabs=[...document.querySelectorAll('[data-settings-tab]')];
+  if(dir==='left'||dir==='right'){focus(tabs[(tabs.indexOf(current)+(dir==='left'?-1:1)+tabs.length)%tabs.length]);ui('move');return;}
+  if(dir==='down'){const panel=document.querySelector('[data-settings-panel]:not([hidden])');const first=items.find(el=>panel?.contains(el));if(first){focus(first);ui('move');return;}}
+ }
  const a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
  let best=null,score=Infinity;const horiz=dir==='left'||dir==='right',sign=dir==='left'||dir==='up'?-1:1;
  for(const el of items){if(el===current)continue;const r=el.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
@@ -77,11 +88,11 @@ function navigate(dir){
 }
 function activate(){const el=active();if(!el){focus(controls()[0]);return;}if(el=== $('search')){ui('confirm');openSearch();}else el.click();}
 function openModal(kind,origin){
- modal={kind,origin:origin||active()};overlay.hidden=false;overlay.replaceChildren();
+ modal={kind,origin:origin||active()};overlay.hidden=false;overlay.classList.toggle('app-paused',kind==='quick');overlay.replaceChildren();
  main.inert=true;document.querySelector('header').inert=true;
  const panel=document.createElement('div');panel.className='modal-panel';overlay.append(panel);return panel;
 }
-function closeModal(){if(!modal)return;const el=modal.origin;modal=null;overlay.hidden=true;overlay.replaceChildren();main.inert=false;document.querySelector('header').inert=false;focus(el?.isConnected&&!el.disabled?el:(store?$('search'):$('data-tab')));}
+function closeModal(){if(!modal)return;const el=modal.origin;modal=null;overlay.hidden=true;overlay.classList.remove('app-paused');overlay.replaceChildren();main.inert=false;document.querySelector('header').inert=false;focus(el?.isConnected&&!el.disabled?el:(store?$('search'):$('data-tab')));}
 function button(label,fn,cls='control'){
  const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',fn);return b;
 }
@@ -143,11 +154,12 @@ function quickMenu(){
  if(modal)closeModal();
  const panel=openModal('quick');panel.classList.add('app-quick-menu');
  const h=document.createElement('h2');h.textContent='ポーズ';
- const p=document.createElement('p');p.textContent=store?'しょーでんストア':'設定';
+ const p=document.createElement('p');p.className='pause-hint';p.textContent='↑↓ / 左スティック　× / A 決定　○ / B 戻る';
  const row=document.createElement('div');row.className='modal-actions';
- const resume=button(store?'ストアに戻る':'設定に戻る',closeModal),exit=button('ホームに戻る',()=>home(),'primary');
- row.append(resume,exit);panel.append(h,p,row);focus(resume);
+ const resume=button(store?'ストア再開':'設定再開',closeModal,'pause-choice'),exit=button('ホームに戻る',()=>home(),'pause-choice');
+ row.append(resume,exit);panel.append(h,row,p);focus(resume);
 }
+$('app-pause').onclick=quickMenu;
 function refreshDevices(){
  if(store)return;
  const pads=ShoodenPad.read();$('connected-count').textContent=pads.length?pads.length+'台 接続中':'未接続';
@@ -199,7 +211,7 @@ if(store){
 window.addEventListener('message',e=>{
  if(!embedded||e.source!==parent||e.origin!==location.origin||e.data?.type!=='shooden:menu-touch')return;
  const a=e.data.action;
- if(a==='confirm')activate();else if(a==='back'){ui('confirm');back();}else if(['up','down','left','right'].includes(a))navigate(a);
+ if(a==='pause'){ui('confirm');quickMenu();}else if(a==='confirm')activate();else if(a==='back'){ui('confirm');back();}else if(['up','down','left','right'].includes(a))navigate(a);
 });
 window.addEventListener('storage',e=>{if(!embedded&&e.key===library.key&&!busy)load();if(!embedded&&e.key===ShoodenSettings.key&&!prefsBusy)loadPrefs();});
 document.addEventListener('keydown',e=>{
@@ -220,7 +232,7 @@ function processPad(t,pad){
   if(!padMode){padMode=true;document.body.classList.add('pad-mode');if(!active())focus(store?$('search'):$('general-tab'));}
   const b=i=>ShoodenPad.pressed(pad,i),dir=ShoodenPad.direction(pad);
   const action=b(9)?'quick':modal?.kind==='pad-test'?'':b(prefs.swapConfirm?0:1)?'back':b(prefs.swapConfirm?1:0)?'ok':b(2)&&store?'search':dir;
-  if(!action)armed=true;
+  if(!action||['up','down','left','right'].includes(action))armed=true;
   if(armed&&action&&(action!==old||(['up','down','left','right'].includes(action)&&t>=nextRepeat))){
    nextRepeat=t+(action===old?prefs.menuRepeat:350);
    if(action==='back'){ui('confirm');back();}else if(action==='ok')activate();else if(action==='search'){if(!modal){ui('confirm');openSearch();}}
@@ -228,8 +240,20 @@ function processPad(t,pad){
   }old=action;
  }else{old='';armed=false;padIdentity='';padMode=false;document.body.classList.remove('pad-mode');}
 }
-let lastHostedPad=-Infinity;
-window.shoodenPauseHostPad=pad=>{lastHostedPad=performance.now();processPad(lastHostedPad,pad);};
+let lastHostedPad=-Infinity,lastHostSequence=-1;
+function hostedPad(pad){if(!pad)return;lastHostedPad=performance.now();processPad(lastHostedPad,pad);}
+function hostedState(pads,seq){
+ if(!Array.isArray(pads)||!pads.length)return;
+ if(Number.isFinite(seq)){if(seq<=lastHostSequence)return;lastHostSequence=seq;}
+ const p=pads.find(p=>p.id+':'+p.index===padIdentity)||pads[0];
+ if(p)hostedPad(p);
+}
+window.shoodenPauseHostPad=hostedPad;
+window.shoodenAppPadState=hostedState;
+window.addEventListener('message',e=>{
+ if(!embedded||e.source!==parent||e.origin!==location.origin||e.data?.type!=='shooden:pad-state')return;
+ hostedState(e.data.pads,e.data.seq);
+});
 function poll(t){
  if(t-lastHostedPad>180){const pads=ShoodenPad.read(),pad=pads.find(p=>p.id+':'+p.index===padIdentity)||pads[0];processPad(t,pad);}
  requestAnimationFrame(poll);
