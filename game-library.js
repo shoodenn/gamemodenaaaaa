@@ -3,6 +3,14 @@
 'use strict';
 const catalog=Object.freeze([
   {
+    "id": "super-brothers",
+    "title": "NEWスーパーしょーでんブラザーズ",
+    "description": "しょーでんが3段階の銃と2秒バリアで敵を倒す横スクロールアクション。全5ステージ、スマホ・コントローラー対応。",
+    "file": "games/NEWスーパーしょーでんブラザーズ.html",
+    "icon": "icons/NEWスーパーしょーでんブラザーズアイコン.png",
+    "keywords": "スーパー しょーでん アクション 射撃 横スクロール action shooting super"
+  },
+  {
     "id": "shucream",
     "title": "シュークリームゲーム",
     "description": "敵をよけて倒して高得点を狙う シューティングゲームです",
@@ -25,14 +33,6 @@ const catalog=Object.freeze([
     "file": "games/NEWしょーでんブラザーズ.html",
     "icon": "icons/NEWしょーでんブラザーズアイコン.png",
     "keywords": "アクション ステージ action"
-  },
-  {
-    "id": "super-brothers",
-    "title": "NEWスーパーしょーでんブラザーズ",
-    "description": "しょーでんが3段階の銃と2秒バリアで敵を倒す横スクロールアクション。全5ステージ、スマホ・コントローラー対応。",
-    "file": "games/NEWスーパーしょーでんブラザーズ.html",
-    "icon": "icons/NEWスーパーしょーでんブラザーズアイコン.png",
-    "keywords": "スーパー しょーでん アクション 射撃 横スクロール action shooting super"
   },
   {
     "id": "nanpus",
