@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#081a17">
+<title>しょーでんのオセロ</title>
+<!-- ブラウザのアイコン・SNS共有プレビュー -->
+<link rel="icon" type="image/png" href="https://shoodenn.github.io/gamemodenaaaaa/icons/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E3%82%AA%E3%82%BB%E3%83%AD%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png">
+<link rel="apple-touch-icon" href="https://shoodenn.github.io/gamemodenaaaaa/icons/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E3%82%AA%E3%82%BB%E3%83%AD%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png">
+<meta name="description" content="4段階のAI対戦や、1台のデバイスで二人対戦が楽しめる無料のブラウザオセロゲーム。スマホ・キーボード・コントローラー対応。">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:site_name" content="しょーでんゲームズ">
+<meta property="og:title" content="しょーでんのオセロ">
+<meta property="og:description" content="4段階のAI対戦や、1台のデバイスで二人対戦が楽しめる無料のブラウザオセロゲーム。スマホ・キーボード・コントローラー対応。">
+<meta property="og:image" content="https://shoodenn.github.io/gamemodenaaaaa/icons/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E3%82%AA%E3%82%BB%E3%83%AD%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png">
+<meta property="og:image:secure_url" content="https://shoodenn.github.io/gamemodenaaaaa/icons/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E3%82%AA%E3%82%BB%E3%83%AD%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:alt" content="しょーでんのオセロのアイコン。緑の盤面と黒白の石。">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="しょーでんのオセロ">
+<meta name="twitter:description" content="4段階のAI対戦や、1台のデバイスで二人対戦が楽しめる無料のブラウザオセロゲーム。スマホ・キーボード・コントローラー対応。">
+<meta name="twitter:image" content="https://shoodenn.github.io/gamemodenaaaaa/icons/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E3%82%AA%E3%82%BB%E3%83%AD%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png">
+<meta name="twitter:image:alt" content="しょーでんのオセロのアイコン。緑の盤面と黒白の石。">
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important}
+:root{color-scheme:dark;font-family:system-ui,-apple-system,"Noto Sans JP",sans-serif;background:#061310;color:#edf8f2}
+body{margin:0;min-height:100vh;min-height:100dvh;overflow:hidden;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+#viewport{position:fixed;inset:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px}
+#frame{position:relative;flex:none}
+#plane{position:absolute;left:0;top:0;width:1280px;height:720px;transform-origin:top left;overflow:hidden;background:radial-gradient(ellipse at 80% 24%,#224c3b 0%,transparent 57%),linear-gradient(125deg,#0b1c18,#0b241e 65%,#102b21);border:1px solid #365545;display:flex;flex-direction:column}
+#plane::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(115deg,transparent 0 80px,#ffffff02 81px 82px);pointer-events:none}
+header{height:84px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 42px;border-bottom:1px solid #a5e1c31f;position:relative;z-index:1}
+.brand{display:flex;align-items:center;gap:13px;font-size:22px;font-weight:850;letter-spacing:.04em}
+.brandmark{width:36px;height:36px;position:relative;display:inline-block}
+.brandmark::before,.brandmark::after{content:"";position:absolute;border-radius:50%;width:24px;height:24px;border:1px solid #d5ead8}
+.brandmark::before{background:#141b1b;left:0;top:1px}.brandmark::after{background:#f4f3e9;right:0;bottom:0}
+.header-right{display:flex;align-items:center;gap:20px}.pad-status{font-size:16px;color:#a8c8b8}
+#pause{border:1px solid #47695c;border-radius:11px;background:#17392e;padding:10px 22px;font-weight:750;font-size:20px}
+main{flex:1;min-height:0;position:relative}
+.screen{position:absolute;inset:0;padding:35px 48px;display:flex;align-items:center;justify-content:center}
+h1,h2,h3,p{margin:0}h1{font-size:72px;line-height:1.15;letter-spacing:-.035em}h2{font-size:38px;letter-spacing:.02em}h3{font-size:23px}
+.strap{font-size:18px;font-weight:700;letter-spacing:.2em;color:#9bc8ab;margin-bottom:15px}
+.sub{color:#b4d1c1;font-size:21px;line-height:1.6;margin-top:15px}
+.btn{display:flex;align-items:center;justify-content:space-between;gap:18px;border:1px solid #527668;background:#173b30;border-radius:12px;padding:17px 23px;min-height:62px;font-size:24px;font-weight:750;text-align:left;box-shadow:0 4px 12px #0002}
+.btn.primary{background:#d5efae;color:#142619;border-color:#d5efae}.btn.secondary{background:#122c23}
+.btn small{font-size:17px;font-weight:500;opacity:.8}.arrow{font-size:27px;font-weight:400}
+.navfocus,.btn:focus-visible,#pause:focus-visible,.choice:focus-visible{outline:4px solid #e6f8a7;outline-offset:4px}
+button:hover{filter:brightness(1.12)}
+#title-screen{gap:85px;justify-content:space-between;padding:45px 78px}
+.hero-copy{width:535px}.hero-copy h1{font-size:70px;line-height:1.18}.hero-copy h1 span{display:block;font-size:91px;letter-spacing:.05em}
+.hero-buttons{display:grid;gap:16px;margin-top:39px;width:460px}
+.hero-art{width:485px;height:485px;position:relative;transform:rotate(-8deg);padding:17px;background:#163e2b;border:2px solid #668776;border-radius:22px;box-shadow:0 25px 55px #0008,inset 0 0 0 6px #0a261c}
+.decor-grid{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%;border:2px solid #163b2b;background:#307b50}
+.decor-cell{display:grid;place-items:center;border:1px solid #164731;background:linear-gradient(130deg,#3b8b5c,#2b754b)}
+.disc{width:83%;height:83%;aspect-ratio:1;border-radius:50%;display:block;box-shadow:0 4px 5px #0008}
+.disc.black{background:radial-gradient(circle at 33% 28%,#555d5c 0%,#242b2c 35%,#111616 72%);border:2px solid #121917}
+.disc.white{background:radial-gradient(circle at 32% 25%,#fff 0%,#f4f3e7 50%,#bfc9c0 100%);border:2px solid #edf1e5}
+.panel{width:900px;background:#112b22e8;border:1px solid #436657;border-radius:20px;padding:27px 34px;box-shadow:0 16px 36px #0003}
+.panel-head{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:25px}
+.panel-head p{color:#b4d1c1;font-size:18px;margin-top:6px}
+.mode-options{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.mode-card{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:205px;padding:23px 26px}
+.mode-symbol{font-size:48px;color:#cbeaa3;line-height:1}.mode-card strong{font-size:30px}.mode-card small{font-size:19px}
+.bottom-actions{display:flex;justify-content:space-between;gap:16px;margin-top:24px}
+.back-btn{min-width:160px;justify-content:center;font-size:21px}
+#setup-screen .panel{width:1000px;padding:22px 34px}.setting{display:grid;grid-template-columns:200px 1fr;gap:16px;align-items:center;margin:15px 0}.setting-title{font-size:23px;font-weight:750}
+.choices{display:flex;gap:10px}.choice{flex:1;min-height:56px;padding:10px 13px;font-size:21px;font-weight:750;border:1px solid #557668;background:#17382e;border-radius:10px}
+.choice[aria-pressed=true]{background:#d5efae;border-color:#d5efae;color:#142619}
+.choice i{display:inline-block;width:20px;height:20px;border-radius:50%;vertical-align:-3px;margin-right:7px;border:1px solid #758579}.choice .b{background:#161b1c}.choice .w{background:#fff}
+#setup-note{font-size:17px;color:#bdd6c8;line-height:1.5;margin-top:4px}
+#help-screen{padding:22px 45px}.help-panel{width:1190px;padding:23px 30px}.help-grid{display:grid;grid-template-columns:1fr 1fr;gap:24px}.help-grid section{background:#0c211a;border:1px solid #365c49;padding:18px 22px;border-radius:12px}.help-grid h3{color:#dbf2b4;margin-bottom:12px}.help-grid ul{padding-left:23px;margin:0;line-height:1.47;font-size:19px}.help-grid li{margin:8px 0}.help-grid .controls{display:grid;gap:11px;font-size:19px;line-height:1.42}.controls b{color:#ebf7df;display:block}.controls span{color:#b9d1c4}
+#game-screen{padding:19px 43px 20px;gap:32px;justify-content:center}.board-wrap{flex:none;width:544px;height:544px;position:relative;padding:24px 12px 12px 24px;border:1px solid #719281;border-radius:15px;background:#123529;box-shadow:0 14px 25px #0005}
+.coords-top{position:absolute;left:24px;right:12px;top:3px;display:grid;grid-template-columns:repeat(8,1fr);text-align:center;font-size:15px;color:#b7d5b7;font-weight:750}.coords-side{position:absolute;top:24px;bottom:12px;left:4px;width:17px;display:grid;grid-template-rows:repeat(8,1fr);align-items:center;text-align:center;font-size:15px;color:#b7d5b7;font-weight:750}
+#board{width:100%;height:100%;display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);border:2px solid #101e18;background:#215e3e}
+.cell{border:1px solid #19482f;border-radius:0;padding:0;display:grid;place-items:center;position:relative;min-width:0;min-height:0;background:#328256}
+.cell:nth-child(odd){background:#357f53}.cell:hover{background:#479464;filter:none}
+.cell .dot{width:16px;height:16px;border:2px solid #d8f7a5b0;background:#d8f7a525;border-radius:50%}
+.cell[data-last=true]::after{content:"";position:absolute;right:5px;top:5px;width:7px;height:7px;border-radius:50%;background:#fbda78;box-shadow:0 0 8px #0008}
+.cell[data-cursor=true]{outline:4px solid #e9ff9c;outline-offset:-5px;z-index:2}
+.cell:focus{outline:4px solid #e9ff9c;outline-offset:-5px;z-index:3}
+.game-info{width:512px;display:flex;flex-direction:column;gap:14px;align-self:center}
+.game-heading{display:flex;justify-content:space-between;align-items:center;gap:14px}.game-heading h2{font-size:33px}.mode-label{font-size:17px;color:#bad9c2}
+.score-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}.score{border:2px solid #456555;background:#142e26;border-radius:14px;padding:15px 17px;display:grid;grid-template-columns:48px 1fr auto;align-items:center;gap:8px}
+.score.active{border-color:#d7f5a1;background:#214536}.score .disc{width:44px;height:44px}.score .who{font-size:16px;color:#b8d1c4}.score .color-name{font-size:24px;font-weight:750}.score .count{font-size:45px;font-weight:850;font-variant-numeric:tabular-nums}
+.turn-box{background:#0c221b;border:1px solid #3b5e4f;border-radius:14px;padding:19px 22px;min-height:121px}
+#turn-label{font-size:30px;font-weight:850;color:#e4f5be;line-height:1.2}
+#message{font-size:19px;color:#c2dbce;line-height:1.45;margin-top:9px;min-height:30px}
+.progress-label{display:flex;justify-content:space-between;color:#b9d1c4;font-size:17px}.progress{height:9px;background:#355044;border-radius:7px;overflow:hidden}.progress span{display:block;height:100%;background:#cceba3;transition:width .2s}
+#game-actions{display:flex;gap:10px;flex-wrap:wrap}#game-actions .btn{font-size:19px;min-height:50px;padding:11px 17px;flex:1;justify-content:center}
+.game-note{font-size:16px;color:#b6cdbf;line-height:1.4}
+footer{height:48px;flex:none;border-top:1px solid #a5e1c324;display:flex;align-items:center;justify-content:space-between;padding:0 42px;color:#a7c5b4;font-size:17px;position:relative}
+#local-pause{position:absolute;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;background:rgba(3,8,16,.83);padding:12px}
+#common-pause-card{width:320px;padding:24px;border:1px solid #455f79;border-radius:18px;background:#101f33;color:#f4f8ff;box-shadow:0 16px 46px #0005;text-align:center;font-family:system-ui,sans-serif}
+#common-pause-card h2{font-size:22px;line-height:1.25;margin:0 0 18px;font-weight:750}
+#common-pause-card button{display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid #455f79;border-radius:11px;color:#f4f8ff;background:#16283e;font-size:15px;font-weight:750;line-height:1.3}
+#common-pause-card button+button{margin-top:9px}#common-pause-card button[data-selected=true]{border:3px solid #9bdfff;background:#204563;padding:6px 8px}
+#common-pause-card p{font-size:10px;line-height:1.5;color:#a8bfd3;margin:14px 0 0}
+#touchpad{display:none;align-items:center;justify-content:space-between;width:min(94%,440px);gap:15px;padding:12px 15px;border-radius:18px;background:#10271f;border:1px solid #345546}
+#touchpad button{border:1px solid #446859;background:#1b3c30;border-radius:11px;min-width:48px;min-height:48px;font-weight:750;font-size:19px}
+#touchpad .dpad{display:grid;grid-template:repeat(3,48px)/repeat(3,48px);gap:3px}
+#touchpad .dpad button:nth-child(1){grid-column:2}#touchpad .dpad button:nth-child(2){grid-column:1;grid-row:2}#touchpad .dpad button:nth-child(3){grid-column:3;grid-row:2}#touchpad .dpad button:nth-child(4){grid-column:2;grid-row:3}
+#touchpad .actions{display:grid;gap:8px;grid-template-columns:1fr 1fr}#touchpad .actions button:last-child{grid-column:1/-1}
+@media (orientation:portrait) and (max-width:700px){#touchpad:not([hidden]){display:flex}body.pad-connected #touchpad{display:none}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div id="viewport">
+ <div id="frame"><div id="plane">
+  <header><div class="brand"><span class="brandmark" aria-hidden="true"></span>しょーでんのオセロ</div><div class="header-right"><span class="pad-status" id="pad-status">タッチ / キーボード</span><button id="pause" aria-label="ポーズ">Ⅱ ポーズ</button></div></header>
+  <main id="main">
+   <section class="screen" id="title-screen" aria-label="タイトル">
+    <div class="hero-copy"><div class="strap">SHOODEN REVERSI</div><h1>しょーでんの<span>オセロ</span></h1><p class="sub">一手で、盤面が変わる。</p>
+     <div class="hero-buttons"><button class="btn primary" id="play">対戦 <span class="arrow">›</span></button><button class="btn" id="help">遊び方 <span class="arrow">›</span></button></div>
+    </div><div class="hero-art" aria-hidden="true"><div class="decor-grid" id="decor"></div></div>
+   </section>
+   <section class="screen" id="mode-screen" hidden><div class="panel"><div class="panel-head"><div><h2>対戦</h2><p>対戦する相手を選んでください。</p></div></div>
+    <div class="mode-options"><button class="btn mode-card" id="local"><span class="mode-symbol">● ○</span><strong>二人で対戦</strong><small>同じデバイスで交互にプレイ</small></button><button class="btn mode-card" id="ai"><span class="mode-symbol">◆</span><strong>AI対戦</strong><small>4段階の強さから選べる</small></button></div>
+    <div class="bottom-actions"><button class="btn secondary back-btn" data-back>‹ 戻る</button></div>
+   </div></section>
+   <section class="screen" id="setup-screen" hidden><div class="panel">
+    <div class="panel-head"><div><h2 id="setup-title">AI対戦</h2><p>対戦の設定</p></div></div>
+    <div class="setting" id="color-row"><div class="setting-title">自分の色</div><div class="choices"><button class="choice" data-opt="color" data-value="1"><i class="b"></i>黒</button><button class="choice" data-opt="color" data-value="-1"><i class="w"></i>白</button></div></div>
+    <div class="setting" id="order-row"><div class="setting-title" id="order-label">自分の手番</div><div class="choices"><button class="choice" data-opt="order" data-value="first">先手</button><button class="choice" data-opt="order" data-value="second">後手</button></div></div>
+    <div class="setting" id="level-row"><div class="setting-title">AIの強さ</div><div class="choices"><button class="choice" data-opt="level" data-value="0">弱い</button><button class="choice" data-opt="level" data-value="1">中級</button><button class="choice" data-opt="level" data-value="2">強い</button><button class="choice" data-opt="level" data-value="3">最強</button></div></div>
+    <p id="setup-note"></p><div class="bottom-actions"><button class="btn secondary back-btn" data-back>‹ 戻る</button><button class="btn primary" id="start">対戦開始 <span class="arrow">›</span></button></div>
+   </div></section>
+   <section class="screen" id="help-screen" hidden><div class="panel help-panel"><div class="panel-head"><h2>遊び方</h2></div><div class="help-grid">
+    <section><h3>ルール</h3><ul><li>相手の石を自分の石で縦・横・斜めに挟む場所に置きます。</li><li>挟んだ相手の石は、すべて自分の色に変わります。</li><li>置ける場所は小さな印で表示されます。置けない場合は自動でパスします。</li><li>両者とも置けなくなったら終了。石の多い方が勝ち、同数なら引き分けです。</li><li>通常は黒が先手。設定で白を先手にする特別ルールも選べます。</li></ul></section>
+    <section><h3>操作方法</h3><div class="controls">
+    <div><b>タッチ・マウス</b><span>メニューや盤面のマスを直接押す。右上のⅡでポーズ。</span></div>
+    <div><b>キーボード</b><span>矢印 / WASD：移動　Enter / Space：決定　Backspace：戻る　Esc / P：ポーズ　Home：ホーム</span></div>
+    <div><b>PS4・PS5・Backbone</b><span>十字キー / 左スティック：移動　× / A：決定　○ / B：戻る　OPTIONS / Menu：ポーズ</span></div>
+    <div><b>二人で対戦</b><span>黒と白が交互に同じ画面を操作します。コントローラーも共用できます。</span></div>
+    </div></section></div><div class="bottom-actions"><button class="btn secondary back-btn" data-back>‹ 戻る</button></div></div></section>
+   <section class="screen" id="game-screen" hidden>
+    <div class="board-wrap"><div class="coords-top" aria-hidden="true" id="coords-top"></div><div class="coords-side" aria-hidden="true" id="coords-side"></div><div id="board" role="group" aria-label="オセロの盤面"></div></div>
+    <div class="game-info"><div class="game-heading"><h2 id="game-title">対戦中</h2><span class="mode-label" id="game-mode"></span></div>
+    <div class="score-row"><div class="score" id="score-black"><span class="disc black"></span><div><div class="who" id="who-black"></div><div class="color-name">黒</div></div><div class="count" id="count-black">2</div></div><div class="score" id="score-white"><span class="disc white"></span><div><div class="who" id="who-white"></div><div class="color-name">白</div></div><div class="count" id="count-white">2</div></div></div>
+    <div class="turn-box" aria-live="polite"><div id="turn-label"></div><p id="message"></p></div>
+    <div class="progress-label"><span>盤面の進行</span><span id="progress-label">4 / 64</span></div><div class="progress"><span id="progress-bar"></span></div>
+    <div id="game-actions" hidden><button class="btn primary" id="rematch">もう一度</button><button class="btn" id="game-title-btn">タイトルへ</button></div>
+    <p class="game-note" id="game-note">● 印のついたマスに石を置けます。<br>方向キーでカーソルを動かせます。</p>
+    </div>
+   </section>
+  </main>
+  <footer><span>しょーでん制作</span><span id="footer-hint">↑ ↓ ← → 選択　Enter / × / A 決定　Esc / OPTIONS ポーズ</span></footer>
+  <div id="local-pause" role="dialog" aria-modal="true" aria-labelledby="pause-title" hidden><div id="common-pause-card"><h2 id="pause-title">ポーズ</h2><button id="resume" data-selected="true">ゲーム再開</button><button id="return-title">タイトルに戻る</button><button id="return-home">ホームに戻る</button><p>↑↓ / 左スティック　× / A 決定　○ / B 戻る</p></div></div>
+ </div></div>
+ <div id="touchpad" aria-label="タッチコントローラー" hidden><div class="dpad"><button data-touch="up" aria-label="上">▲</button><button data-touch="left" aria-label="左">◀</button><button data-touch="right" aria-label="右">▶</button><button data-touch="down" aria-label="下">▼</button></div><div class="actions"><button data-touch="back">戻る</button><button data-touch="confirm">決定</button><button data-touch="pause">Ⅱ ポーズ</button></div></div>
+</div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), $$=s=>Array.from(document.querySelectorAll(s));
+const dirs=[[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
+function initialBoard(){const b=Array(64).fill(0);b[27]=b[36]=-1;b[28]=b[35]=1;return b}
+function flips(b,i,c){if(i<0||i>63||b[i])return [];const found=[],r=i>>3,k=i&7;for(const [dr,dc] of dirs){let y=r+dr,x=k+dc,line=[];while(y>=0&&y<8&&x>=0&&x<8&&b[y*8+x]===-c){line.push(y*8+x);y+=dr;x+=dc}if(line.length&&y>=0&&y<8&&x>=0&&x<8&&b[y*8+x]===c)found.push(...line)}return found}
+function moves(b,c){const a=[];for(let i=0;i<64;i++){if(b[i])continue;const f=flips(b,i,c);if(f.length)a.push({i,f})}return a}
+function after(b,m,c){const a=b.slice();a[m.i]=c;for(const i of m.f)a[i]=c;return a}
+const weights=[120,-28,18,8,8,18,-28,120,-28,-46,-6,-5,-5,-6,-46,-28,18,-6,12,3,3,12,-6,18,8,-5,3,1,1,3,-5,8,8,-5,3,1,1,3,-5,8,18,-6,12,3,3,12,-6,18,-28,-46,-6,-5,-5,-6,-46,-28,120,-28,18,8,8,18,-28,120];
+function evaluate(b,c){let score=0,discs=0,empty=0,front=0;for(let i=0;i<64;i++){const v=b[i];if(!v){empty++;continue}const same=v*c;score+=same*weights[i];discs+=same;const r=i>>3,k=i&7;for(const [dr,dc] of dirs){const y=r+dr,x=k+dc;if(y>=0&&y<8&&x>=0&&x<8&&!b[y*8+x]){front+=same;break}}}return score+(moves(b,c).length-moves(b,-c).length)*13-front*4+discs*(empty<12?7:empty<24?1:-2)}
+function chooseAI(b,c,level){
+ const list=moves(b,c);if(!list.length)return -1;if(list.length===1)return list[0].i;
+ if(level===0)return list[Math.floor(Math.random()*list.length)].i;
+ if(level===1){let best=-Infinity,choice=list[0].i;for(const m of list){const v=evaluate(after(b,m,c),c)+Math.random()*24;if(v>best){best=v;choice=m.i}}return choice}
+ const end=Date.now()+(level===2?450:1050),empty=b.filter(v=>!v).length,maxDepth=level===2?4:empty<=12?empty:8;
+ let nodes=0;const timeout={};
+ function search(a,p,depth,alpha,beta,passed){if((++nodes&127)===0&&Date.now()>end)throw timeout;const ms=moves(a,p);if(!ms.length){if(passed){const d=a.reduce((n,v)=>n+v*p,0);return d===0?0:Math.sign(d)*100000+d*100}return -search(a,-p,depth,-beta,-alpha,true)}
+ if(depth<=0)return evaluate(a,p);let best=-Infinity;ms.sort((x,y)=>weights[y.i]-weights[x.i]);for(const m of ms){const value=-search(after(a,m,p),-p,depth-1,-beta,-alpha,false);if(value>best)best=value;if(value>alpha)alpha=value;if(alpha>=beta)break}return best}
+ let best=chooseAI(b,c,1);
+ for(let depth=2;depth<=maxDepth;depth++){try{let val=-Infinity,current=best;const ordered=list.slice().sort((x,y)=>(y.i===best?1000:weights[y.i])-(x.i===best?1000:weights[x.i]));for(const m of ordered){if(Date.now()>end)throw timeout;const s=-search(after(b,m,c),-c,depth-1,-Infinity,-val,false);if(s>val){val=s;current=m.i}}best=current;if(Math.abs(val)>=100000&&depth>=empty)break}catch(e){if(e!==timeout)throw e;break}}
+ return best;
+}
+const levels=['弱いAI','中級AI','強いAI','最強AI'];
+let screen='title',mode='ai',config={color:'1',order:'first',level:'1'},localOrder='first',game=null,paused=false,localPause=false,focus=null,cursor=0,aiTimer=null,worker=null,aiEpoch=0;
+const cells=[];for(let i=0;i<64;i++){const el=document.createElement('button');el.className='cell';el.type='button';el.tabIndex=-1;el.dataset.i=i;el.addEventListener('click',()=>{if(paused)return;cursor=i;focusCell(i);playMove(i)});$('board').append(el);cells.push(el)}
+for(let i=0;i<8;i++){const a=document.createElement('span'),b=document.createElement('span');a.textContent=String.fromCharCode(65+i);b.textContent=i+1;$('coords-top').append(a);$('coords-side').append(b)}
+const decor=initialBoard();for(const i of [18,20,25,26,28,29,34,37,42,43,44,45,50])decor[i]=(i%3===0?-1:1);for(const v of decor){const x=document.createElement('div');x.className='decor-cell';if(v){const d=document.createElement('span');d.className='disc '+(v===1?'black':'white');x.append(d)}$('decor').append(x)}
+function setFocus(el,actual=true){if(!el)return;focus?.classList.remove('navfocus');if(focus?.classList.contains('cell'))focus.blur();focus=el;if(!el.classList.contains('cell'))el.classList.add('navfocus');if(actual)el.focus({preventScroll:true})}
+function focusCell(i,actual=true){cursor=i;for(let k=0;k<64;k++){cells[k].dataset.cursor=String(k===i);cells[k].tabIndex=k===i?0:-1}setFocus(cells[i],actual)}
+function show(name){screen=name;$$('.screen').forEach(el=>el.hidden=el.id!==name+'-screen');focus?.classList.remove('navfocus');focus=null;if(name==='title')setFocus($('play'));else if(name==='mode')setFocus($('local'));else if(name==='setup'){renderSetup();setFocus($(mode==='ai'?'color-row':'order-row').querySelector('[aria-pressed=true]'))}else if(name==='help')setFocus($('help-screen').querySelector('[data-back]'));else if(name==='game')focusCell(cursor);fit()}
+function renderSetup(){
+ $('setup-title').textContent=mode==='ai'?'AI対戦':'二人で対戦';$('color-row').hidden=mode!=='ai';$('level-row').hidden=mode!=='ai';$('order-label').textContent=mode==='ai'?'自分の手番':'先手の色';
+ const os=$('order-row').querySelectorAll('button');os[0].textContent=mode==='ai'?'先手':'黒（通常）';os[1].textContent=mode==='ai'?'後手':'白（特別）';
+ $$('[data-opt]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.value===(mode==='local'&&b.dataset.opt==='order'?localOrder:config[b.dataset.opt]))));
+ const first=mode==='ai'?Number(config.color)*(config.order==='first'?1:-1):(localOrder==='first'?1:-1);
+ $('setup-note').textContent=(mode==='ai'?levels[Number(config.level)]+'　｜　':'')+(first===1?'黒が先手（通常ルール）':'白が先手（特別ルール）');
+}
+$('play').onclick=()=>show('mode');$('help').onclick=()=>show('help');$('local').onclick=()=>{mode='local';show('setup')};$('ai').onclick=()=>{mode='ai';show('setup')};
+$$('[data-opt]').forEach(b=>b.onclick=()=>{if(mode==='local'&&b.dataset.opt==='order')localOrder=b.dataset.value;else config[b.dataset.opt]=b.dataset.value;renderSetup();setFocus(b)});
+$$('[data-back]').forEach(b=>b.onclick=back);$('start').onclick=startGame;$('rematch').onclick=startGame;$('game-title-btn').onclick=returnTitle;
+function back(){if(screen==='game'){requestPause();return}if(screen==='setup')show('mode');else if(screen==='mode'||screen==='help')show('title');else requestPause()}
+function stopAI(){++aiEpoch;clearTimeout(aiTimer);aiTimer=null;if(worker){worker.terminate();worker=null}}
+function startGame(){
+ if(paused)return;stopAI();const human=Number(config.color),first=mode==='ai'?human*(config.order==='first'?1:-1):(localOrder==='first'?1:-1);
+ game={b:initialBoard(),turn:first,first,human,mode,level:Number(config.level),last:-1,ended:false,notice:''};cursor=moves(game.b,first)[0].i;show('game');renderGame();scheduleAI();
+}
+function colorName(c){return c===1?'黒':'白'}
+function who(c){return game.mode==='local'?(c===1?'プレイヤー1':'プレイヤー2'):(c===game.human?'あなた':'AI')}
+function aiTurn(){return game&&!game.ended&&game.mode==='ai'&&game.turn!==game.human}
+function renderGame(){if(!game)return;const g=game,ms=g.ended?[]:moves(g.b,g.turn),allowed=new Set(ms.map(m=>m.i)),black=g.b.filter(v=>v===1).length,white=g.b.filter(v=>v===-1).length;
+ for(let i=0;i<64;i++){const b=cells[i],v=g.b[i];b.replaceChildren();if(v||allowed.has(i)){const s=document.createElement('span');s.className=v?'disc '+(v===1?'black':'white'):'dot';b.append(s)}b.dataset.last=String(i===g.last);b.dataset.cursor=String(i===cursor&&!g.ended);b.tabIndex=i===cursor&&!g.ended?0:-1;b.setAttribute('aria-label',String.fromCharCode(65+(i&7))+(1+(i>>3))+' '+(v?colorName(v):allowed.has(i)?'置けます':'空き'))}
+ $('who-black').textContent=who(1);$('who-white').textContent=who(-1);$('count-black').textContent=black;$('count-white').textContent=white;$('score-black').classList.toggle('active',!g.ended&&g.turn===1);$('score-white').classList.toggle('active',!g.ended&&g.turn===-1);
+ $('game-mode').textContent=g.mode==='ai'?levels[g.level]:'二人で対戦';$('game-title').textContent=g.ended?'対戦終了':'対戦中';const total=black+white;$('progress-label').textContent=total+' / 64';$('progress-bar').style.width=(total/64*100)+'%';
+ if(g.ended){const winner=black===white?0:black>white?1:-1;$('turn-label').textContent=!winner?'引き分け！':g.mode==='ai'?(winner===g.human?'あなたの勝ち！':'AIの勝ち！'):who(winner)+'の勝ち！';$('message').textContent='黒 '+black+' 枚　／　白 '+white+' 枚';$('game-actions').hidden=false;$('game-note').hidden=true}
+ else{$('turn-label').textContent=who(g.turn)+'（'+colorName(g.turn)+'）の番';$('message').textContent=(g.notice?g.notice+'　':'')+(aiTurn()?'AIが考えています…':'置ける場所：'+ms.length+' か所');$('game-actions').hidden=true;$('game-note').hidden=false}
+}
+function place(i,fromAI=false){if(!game||game.ended||paused||screen!=='game'||aiTurn()!==fromAI)return false;const g=game,m=moves(g.b,g.turn).find(m=>m.i===i);if(!m)return false;g.b=after(g.b,m,g.turn);g.last=i;g.notice='';g.turn=-g.turn;
+ if(!moves(g.b,g.turn).length){const pass=g.turn;g.turn=-g.turn;if(!moves(g.b,g.turn).length){g.ended=true;stopAI()}else g.notice=colorName(pass)+'はパス。'}
+ if(!g.ended){const legal=moves(g.b,g.turn);if(!legal.some(m=>m.i===cursor))cursor=legal[0].i}
+ renderGame();if(g.ended)setFocus($('rematch'));else focusCell(cursor,false);scheduleAI();return true;
+}
+function playMove(i){if(aiTurn()){return}if(!place(i)&&game&&!game.ended){$('message').textContent='そこには置けません。印のあるマスを選んでください。'}}
+function scheduleAI(){
+ if(paused||screen!=='game'||!aiTurn()||aiTimer||worker)return;const epoch=++aiEpoch, g=game;
+ aiTimer=setTimeout(()=>{aiTimer=null;if(epoch!==aiEpoch||paused||game!==g||!aiTurn())return;
+ const finish=i=>{if(epoch!==aiEpoch||paused||game!==g)return;if(worker){worker.terminate();worker=null}const legal=moves(g.b,g.turn);if(legal.length)place(legal.some(m=>m.i===i)?i:legal[0].i,true)};
+ if(g.level<2){finish(chooseAI(g.b,g.turn,g.level));return}
+ try{const source='const dirs='+JSON.stringify(dirs)+';const weights='+JSON.stringify(weights)+';'+[flips,moves,after,evaluate,chooseAI].map(f=>f.toString()).join('\n')+'\nself.onmessage=e=>{const {b,c,level}=e.data;self.postMessage(chooseAI(b,c,level))}';const url=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));try{worker=new Worker(url)}finally{URL.revokeObjectURL(url)}worker.onmessage=e=>finish(e.data);worker.onerror=()=>{if(epoch===aiEpoch)finish(chooseAI(g.b,g.turn,g.level))};worker.postMessage({b:g.b,c:g.turn,level:g.level})}
+ catch{finish(chooseAI(g.b,g.turn,g.level))}
+ },aiTurn()&&g.level===0?310:380);
+}
+function returnTitle(){stopAI();game=null;paused=false;localPause=false;$('local-pause').hidden=true;$('main').inert=false;show('title');blockPad=true}
+window.shoodenReturnToTitle=returnTitle;
+window.shoodenSetPaused=function(value){paused=!!value;blockPad=true;if(paused){stopAI()}else{localPause=false;$('local-pause').hidden=true;$('main').inert=false;scheduleAI()}return true};
+function hostPause(){try{return parent!==window&&typeof parent.shoodenRequestPause==='function'}catch{return false}}
+function requestPause(){if(localPause){resumeLocal();return}if(paused)return;try{if(hostPause()&&parent.shoodenRequestPause(window))return}catch{}window.shoodenSetPaused(true);localPause=true;$('main').inert=true;$('local-pause').hidden=false;pauseSelect(0)}
+function resumeLocal(){window.shoodenSetPaused(false);if(screen==='game'&&!game.ended)focusCell(cursor);else setFocus(focus&&focus.isConnected&&!focus.closest('#local-pause')?focus:menuButtons()[0])}
+let pauseIndex=0;const pauseButtons=[$('resume'),$('return-title'),$('return-home')];
+function pauseSelect(i){pauseIndex=(i+3)%3;pauseButtons.forEach((b,j)=>b.dataset.selected=String(j===pauseIndex));pauseButtons[pauseIndex].focus({preventScroll:true})}
+function returnHome(){stopAI();if(parent!==window){try{parent.postMessage({type:'shooden:return-home'},location.origin==='null'?'*':location.origin);return}catch{}}location.href='index.html'}
+$('pause').onclick=requestPause;$('resume').onclick=resumeLocal;$('return-title').onclick=returnTitle;$('return-home').onclick=returnHome;pauseButtons.forEach((b,i)=>b.onpointerenter=()=>{if(localPause)pauseSelect(i)});
+function menuButtons(){return [...$('#'+screen+'-screen').querySelectorAll('button')].filter(b=>!b.closest('[hidden]')&&!b.disabled&&(screen!=='game'||game.ended||!b.classList.contains('cell')))}
+function navigateMenu(dir){const list=menuButtons();if(!list.length)return;if(!list.includes(focus)){setFocus(list[0]);return}const a=focus.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;let best=null,score=Infinity;for(const b of list){if(b===focus)continue;const r=b.getBoundingClientRect(),dx=r.x+r.width/2-x,dy=r.y+r.height/2-y;const forward=dir==='left'?-dx:dir==='right'?dx:dir==='up'?-dy:dy,cross=dir==='left'||dir==='right'?Math.abs(dy):Math.abs(dx);if(forward<=2)continue;const s=forward+cross*2.3;if(s<score){best=b;score=s}}if(best)setFocus(best)}
+function action(cmd){if(localPause){if(cmd==='up')pauseSelect(pauseIndex-1);else if(cmd==='down')pauseSelect(pauseIndex+1);else if(cmd==='confirm')pauseButtons[pauseIndex].click();else if(cmd==='pause'||cmd==='back')resumeLocal();return}if(paused)return;if(cmd==='pause'){requestPause();return}if(cmd==='back'){back();return}if(screen==='game'&&!game.ended){if(cmd==='confirm'){playMove(cursor);return}let r=cursor>>3,c=cursor&7;if(cmd==='up')r=Math.max(0,r-1);if(cmd==='down')r=Math.min(7,r+1);if(cmd==='left')c=Math.max(0,c-1);if(cmd==='right')c=Math.min(7,c+1);focusCell(r*8+c);return}if(cmd==='confirm'){const list=menuButtons();if(list.includes(focus))focus.click();else if(list.length)setFocus(list[0]);return}navigateMenu(cmd)}
+document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Home'){e.preventDefault();e.stopPropagation();returnHome();return}const cmd={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Enter:'confirm',Space:'confirm',Backspace:'back',Escape:'pause',KeyP:'pause',F10:'pause'}[e.code];if(!cmd)return;if(cmd==='confirm'&&e.target===$('pause')&&!paused){e.preventDefault();requestPause();return}e.preventDefault();e.stopPropagation();if(e.repeat&&['confirm','pause','back'].includes(cmd))return;action(cmd)},true);
+document.addEventListener('focusin',e=>{const b=e.target;if(b.tagName==='BUTTON'&&!b.closest('#local-pause,#touchpad')&&b!==$('pause')&&!b.classList.contains('cell')){focus?.classList.remove('navfocus');focus=b;b.classList.add('navfocus')}});
+$$('[data-touch]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.touch)));
+let lastExternal=0,externalPads=[],padPrev=new Map(),blockPad=true,padConnected=false;
+function padButton(p,i){const v=p.buttons?.[i];return typeof v==='number'?v>.5:typeof v==='boolean'?v:!!(v?.pressed||v?.value>.5)}
+function padStatus(v){if(v===padConnected)return;padConnected=v;document.body.classList.toggle('pad-connected',v);$('pad-status').textContent=v?'コントローラー接続中':'タッチ / キーボード';if(parent!==window)try{parent.postMessage({type:'shooden:gamepad-status',connected:v},location.origin==='null'?'*':location.origin)}catch{}fit()}
+function processPads(pads,t){
+ padStatus(!!pads.length);const current=new Map();let anyHeld=false;for(const p of pads){const id=p.index??p.id??0,x=p.axes?.[0]||0,y=p.axes?.[1]||0;const b={up:padButton(p,12)||y<-.55,down:padButton(p,13)||y>.55,left:padButton(p,14)||x<-.55,right:padButton(p,15)||x>.55,confirm:padButton(p,0),back:padButton(p,1),pause:padButton(p,9),home:padButton(p,8)||padButton(p,16)};anyHeld||=Object.values(b).some(Boolean);const old=padPrev.get(id);const rec={b,next:old?.next??0,dir:old?.dir??''};current.set(id,rec);
+ if(!old||paused&&!localPause||blockPad)continue;
+ const edge=k=>b[k]&&!old.b[k];if(edge('home')&&parent===window){returnHome();return}
+ // The launcher handles OPTIONS/Start itself. Avoid double toggling its dialog.
+ if(edge('pause')&&!hostPause()){action('pause');continue}if(edge('back')){action('back');continue}if(edge('confirm')){action('confirm');continue}
+ const d=['up','down','left','right'].find(k=>b[k])||'';if(d&&(d!==old.dir||t>=old.next)){action(d);rec.next=t+(d!==old.dir?300:105)}rec.dir=d;
+ }padPrev=current;if(!anyHeld)blockPad=false;
+}
+window.addEventListener('message',e=>{if(parent===window||e.source!==parent||e.origin!==location.origin&&location.origin!=='null')return;if(e.data?.type==='shooden:pad-state'&&Array.isArray(e.data.pads)){externalPads=e.data.pads;lastExternal=performance.now()}else if(e.data?.type==='shooden:menu-touch')action(e.data.action)});
+function poll(t){let pads=[];try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{}if(t-lastExternal<500){if(!pads.length)pads=externalPads}processPads(pads,t);requestAnimationFrame(poll)}
+function fit(){const vp=$('viewport'),style=getComputedStyle(vp),w=vp.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),h=vp.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);const portrait=matchMedia('(orientation:portrait) and (max-width:700px)').matches;const touch=$('touchpad');touch.hidden=!portrait||padConnected;const reserve=touch.hidden?0:touch.offsetHeight+16;const scale=Math.max(.01,Math.min(w/1280,(h-reserve)/720));$('frame').style.width=1280*scale+'px';$('frame').style.height=720*scale+'px';$('plane').style.transform='scale('+scale+')'}
+window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);show('title');requestAnimationFrame(poll);
+</script>
+</body></html>
