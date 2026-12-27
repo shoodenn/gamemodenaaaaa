@@ -375,7 +375,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
   <div class="top-actions">
    <div class="status" id="status"><span class="pad-status" hidden><span class="dot"></span><span id="pad-text">未接続</span></span><time id="clock"></time></div>
    <button class="fullscreen sound-test" id="sound-test" type="button" aria-label="操作音を確認・有効化" title="操作音を鳴らす"><span class="fullscreen-mark" aria-hidden="true">♫</span><span>音確認</span></button>
-   <button class="pause-trigger" id="home-pause-button" type="button" aria-label="ポーズ" title="ポーズ">Ⅱ ポーズ</button><button class="fullscreen" id="fullscreen" type="button" aria-label="全画面にする" aria-pressed="false"><span class="fullscreen-mark" id="fullscreen-mark" aria-hidden="true">⛶</span><span id="fullscreen-label">全画面</span></button>
+   <button class="fullscreen" id="fullscreen" type="button" aria-label="全画面にする" aria-pressed="false"><span class="fullscreen-mark" id="fullscreen-mark" aria-hidden="true">⛶</span><span id="fullscreen-label">全画面</span></button>
   </div>
  </header>
  <main>
@@ -410,9 +410,6 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
    <span>しょーでん制作</span>
    <div class="hints" id="hints"><span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span></div>
  </footer>
- <div id="home-pause" role="dialog" aria-modal="true" aria-labelledby="home-pause-title" hidden>
-  <div class="pause-card"><h2 id="home-pause-title">ポーズ</h2><button class="pause-choice is-selected" id="home-pause-resume" type="button">ホーム再開</button><p class="pause-hint">× / A 決定　○ / B 戻る　START 再開</p></div>
- </div>
  </div><!-- HDゲーム表示部分のみ -->
  <section class="touch-controls" id="touchControls" aria-label="タッチコントローラー" hidden>
    <div class="dpad">
@@ -495,16 +492,6 @@ const gameHost=$('game-session'),gameSlot=$('game-frame-slot');
 let gameSession=null,gameFrame=null,gameHomeUrl='',homePadLocked=false;
 let childPadConnected=false,gameAudioBus=null;applyOsPrefs(osPrefs);
 let commonPaused=false,commonChoice=0,commonPadPrevious=new Map(),commonPauseFrame=null;
-let homePaused=false;
-const homePauseOverlay=$('home-pause');
-function toggleHomePause(force){
- if(gameSession!==null)return;homePaused=typeof force==='boolean'?force:!homePaused;
- homePauseOverlay.hidden=!homePaused;
- for(const el of shell.querySelectorAll(':scope > header,:scope > main,:scope > footer'))el.inert=homePaused;
- if(homePaused)$('home-pause-resume').focus({preventScroll:true});else $('home-pause-button').focus({preventScroll:true});
- effect('confirm');
-}
-$('home-pause-button').addEventListener('click',()=>toggleHomePause());$('home-pause-resume').addEventListener('click',()=>toggleHomePause(false));
 const commonOverlay=$('common-pause'),commonButtons=[$('common-pause-resume'),$('common-pause-title-return'),$('common-pause-home')];
 function commonVisibleButtons(){return commonButtons.filter(b=>!b.hidden)}
 function commonGameWindow(){try{return gameFrame?.contentWindow||null}catch{return null}}
@@ -1018,7 +1005,6 @@ function activate(){
 }
 function input(action,focus=true){
  if(launching||gameSession!==null)return;
- if(homePaused){if(action==='confirm'||action==='back')toggleHomePause(false);return;}
  if(action==='confirm'){
   if(zone==='fullscreen'){effect('confirm');toggleFullscreen();}else activate();
   return;
@@ -1048,10 +1034,9 @@ open.addEventListener('click',e=>{remember();if(!e.ctrlKey&&!e.metaKey&&!e.shift
 const keymap={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right',enter:'confirm',escape:'back'};
 document.addEventListener('keydown',e=>{
  if(gameSession!==null){if(['store','settings'].includes(tiles[gameSession]?.dataset.kind)){const a=e.key==='F10'||e.key.toLowerCase()==='p'?'pause':keymap[e.key.toLowerCase()];if(a){e.preventDefault();gameFrame?.contentWindow?.postMessage({type:'shooden:menu-touch',action:a},location.origin==='null'?'*':location.origin);}return;}if(e.key==='Escape'){e.preventDefault();returnFromGame();}return;}
- if(e.key==='F10'||e.key==='p'||e.key==='P'){e.preventDefault();if(!e.repeat)toggleHomePause();return;}
  if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select,[contenteditable=true]'))return;
  const action=keymap[e.key.toLowerCase()];if(!action)return;
- if((e.target===soundTest||e.target.closest('.touch-controls,.device-strip,#home-pause-button,#home-pause'))&&action==='confirm')return; // Enter on virtual buttons uses their native action
+ if((e.target===soundTest||e.target.closest('.touch-controls,.device-strip'))&&action==='confirm')return; // Enter on virtual buttons uses their native action
  e.preventDefault();
  if(e.repeat&&(action==='confirm'||action==='back'))return;
  input(action);
@@ -1292,7 +1277,7 @@ function poll(t){
      else if(t-gameHomeHold.get(p.index)>=650)homeRequested=true;
     }else gameHomeHold.delete(p.index);
    }
-   if(gameSession===null&&old&&!document.hidden&&!homePadLocked){if(buttons[9]&&!old.buttons[9])toggleHomePause();else if(buttons[8]&&!old.buttons[8]){if(homePaused)toggleHomePause(false);else select(0,{focus:true});}else if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
+   if(gameSession===null&&old&&!document.hidden&&!homePadLocked){if(buttons[8]&&!old.buttons[8])select(0,{focus:true});else if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
    const x=p.axes[0]||0,y=p.axes[1]||0;
    if(!direction){
     if(pressed(p,14))direction='left';else if(pressed(p,15))direction='right';
