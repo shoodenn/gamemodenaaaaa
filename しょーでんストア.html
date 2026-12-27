@@ -1,7 +1,7 @@
-<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>しょーでんストア</title><link rel="icon" href="icons/store-icon.png"><link rel="stylesheet" href="app.css"></head><body data-app="store">
-<header><img src="icons/store-icon.png" alt=""><h1>しょーでんストア</h1><a class="control" href="index.html" id="home">⌂ ホーム</a></header>
+<!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>しょーでんストア</title><link rel="icon" href="icons/しょーでんストアアイコン.webp"><link rel="stylesheet" href="app.css"></head><body data-app="store">
+<header><img src="icons/しょーでんストアアイコン.webp" alt=""><h1>しょーでんストア</h1><a class="control" href="index.html" id="home">⌂ ホーム</a></header>
 <main><h2>ゲームを探す</h2><p>好きなゲームをゲットして、ホームから遊ぼう。</p>
-<form class="search" id="search-form"><input id="search" type="search" aria-label="ゲームを検索" placeholder="ゲーム名・ジャンルで検索" autocomplete="off"><button class="control" type="submit">検索</button></form>
+<form class="search" id="search-form"><input id="search" type="search" aria-label="ゲームを検索" placeholder="ゲーム名・ジャンルで検索" autocomplete="off"><button class="control" type="button" id="keyboard-open">文字入力</button><button class="control" type="submit">検索</button></form>
 <h2 id="list-title">おすすめ</h2><p id="status" class="status" role="status" aria-live="polite"></p><div class="catalog" id="catalog"></div>
 <p class="hint">ゲームの追加は無料です。ゲットしたゲームはホームに保存されます。</p></main>
-<script src="game-library.js"></script><script src="app.js"></script></body></html>
+<script src="controller.js"></script><script src="game-library.js"></script><script src="app.js"></script></body></html>

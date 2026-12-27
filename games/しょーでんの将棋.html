@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ja">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172f29"><title>しょーでんの将棋</title>
+<head>
+<script src="../controller.js"></script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#172f29"><title>しょーでんの将棋</title>
 <meta name="description" content="スマホ・パソコンで遊べる将棋ゲーム。二人対局と入門から最強まで5段階のAI対局を楽しもう！">
 <link rel="canonical" href="https://shoodenn.github.io/gamemodenaaaaa/games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E5%B0%86%E6%A3%8B.html">
 <meta property="og:type" content="website">
@@ -790,8 +791,7 @@ function returnToShodenHome(url){
 }
 function getShodenGamepad(preferredIndex){
   try{
-    const get=navigator.getGamepads||navigator.webkitGetGamepads;
-    const pads=Array.from(get?get.call(navigator):[]).filter(p=>p&&p.connected!==false);
+    const pads=ShoodenPad.read();
     return pads.find(p=>p.index===preferredIndex)||pads.find(p=>p.mapping==='standard')||
       pads.find(p=>/dualsense|dualshock|wireless controller|playstation|sony|backbone/i.test(p.id||''))||pads[0]||null;
   }catch(e){return null;}
@@ -1078,7 +1078,7 @@ function padPoll(now){
  }
  requestAnimationFrame(padPoll);
 }
-if(typeof navigator!=='undefined'&&(typeof navigator.getGamepads==='function'||typeof navigator.webkitGetGamepads==='function')&&typeof requestAnimationFrame==='function')requestAnimationFrame(padPoll);
+if(typeof requestAnimationFrame==='function')requestAnimationFrame(padPoll);
 
 reset();
 

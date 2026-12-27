@@ -1,0 +1,29 @@
+/* One safe, fixed 1280 × 720 console plane. Only transform/letterbox changes on rotation. */
+#game-session{position:fixed;inset:auto;left:0;top:0;padding:0!important;box-sizing:border-box;background:#0b1328;overflow:hidden}
+#game-frame-slot{position:absolute;flex:none;width:1280px;height:720px;transform-origin:top left;overflow:hidden;background:#0b1328}
+#game-frame-slot iframe{display:block;width:100%;height:100%;border:0}
+#game-frame-slot #common-pause-card{width:480px;padding:32px}
+#game-frame-slot #common-pause-card h2{font-size:30px}
+#game-frame-slot #common-pause-card button{font-size:23px;min-height:60px}
+#game-frame-slot #common-pause-card p{font-size:17px}
+/* Touch panel occupies the same physical space on every screen, not the scaled console. */
+:is(#viewport,#game-session) #touchControls[hidden]{display:none!important}
+:is(#viewport,#game-session) #touchControls:not([hidden]){position:absolute;display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;align-items:stretch;justify-content:stretch;gap:6px;padding:9px;min-width:0;min-height:0;box-sizing:border-box;overflow:hidden;background:#101c32;border:1px solid #6482aa55;border-radius:15px;z-index:22;touch-action:none;user-select:none}
+#touchControls *{touch-action:none;user-select:none;-webkit-user-select:none}
+#touchControls button{min-width:0;min-height:0;padding:0;border:1px solid #587493;border-radius:9px;background:#243956;color:#eef6ff;font:700 clamp(10px,2.5vw,14px)/1 system-ui;display:grid;place-items:center;cursor:pointer}
+#touchControls button.pressed,#touchControls [data-direction].pressed{background:#9ceaff;color:#12243c;box-shadow:0 0 10px #96e6ff88}
+.pad-shoulders,.pad-bottom{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;min-height:26px;height:clamp(26px,4.8vh,36px)}
+.pad-main{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;min-height:0;min-width:0}
+.pad-left,.pad-right{display:flex;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:0;flex-direction:column}
+.slide-dpad,.face-pad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:2px;width:min(100%,calc((100dvh - 110px)*.43),118px);aspect-ratio:1;flex-shrink:1;min-height:0}
+.slide-dpad span,.slide-dpad i{display:grid;place-items:center;border:1px solid #587493;border-radius:8px;background:#243956;color:#eef6ff;font-size:clamp(9px,3vw,16px);font-weight:800}
+.slide-dpad [data-direction="12"],.face-pad [data-pad="3"]{grid-area:1/2}.slide-dpad [data-direction="14"],.face-pad [data-pad="2"]{grid-area:2/1}.slide-dpad i{grid-area:2/2;background:#182941}.slide-dpad [data-direction="15"],.face-pad [data-pad="1"]{grid-area:2/3}.slide-dpad [data-direction="13"],.face-pad [data-pad="0"]{grid-area:3/2}
+#touchControls .face-pad button{font-size:clamp(13px,3.3vw,24px);border-radius:50%;line-height:.9;align-content:center;gap:1px}
+#touchControls .face-pad small{font-size:8px}
+#touchControls .face-pad [data-pad="0"]{background:#b9eaff;color:#162b40}
+#touchControls .face-pad [data-pad="0"].pressed{background:#62f2b0}
+.stick{flex:0 1 auto;width:clamp(34px,10vw,70px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:#0b1528;border:1px solid #587493;min-height:0}
+.stick-knob{width:56%;aspect-ratio:1;border-radius:50%;background:#486681;color:#e4f6ff;display:grid;place-items:center;font-size:11px;font-weight:800;pointer-events:none}
+@media (orientation:portrait){.pad-left,.pad-right{flex-direction:row;gap:7px}.slide-dpad,.face-pad{width:min(61%,115px);flex:0 0 auto}.stick{width:min(37%,72px)}}
+@media (orientation:landscape) and (max-height:320px){.pad-left,.pad-right{flex-direction:row}.slide-dpad,.face-pad{width:min(64%,83px)}.stick{width:min(36%,48px)}.pad-shoulders,.pad-bottom{height:25px;min-height:25px}}
+:is(#viewport,#game-session) #touchControls[data-layout]:not([hidden]){display:grid!important;grid-template-rows:auto minmax(0,1fr) auto;justify-content:stretch;align-items:stretch;gap:6px;padding:9px;overflow:hidden;border:1px solid #6482aa55;border-radius:15px;background:#101c32}

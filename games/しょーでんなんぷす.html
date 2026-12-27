@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<script src="../controller.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#edf4f2">
@@ -557,7 +558,7 @@ if(hostedGame)window.shoodenPauseHostPad=pad=>{
 function pollGamepad(now){
  if(hostedGame&&now-lastHostPadAt<200){requestAnimationFrame(pollGamepad);return}
  try{
-  const pads=typeof navigator.getGamepads==="function"?Array.from(navigator.getGamepads()).filter(p=>p&&p.connected):[];
+  const pads=ShoodenPad.read();
   if(pads.length){const isUsed=p=>Array.from(p.buttons).some((_,i)=>pressed(p,i))||!!readDirection(p);
    let pad=pads.find(p=>p.index===activePadIndex);const other=pads.find(p=>p.index!==activePadIndex&&isUsed(p));if(other&&(!pad||!isUsed(pad)))pad=other;if(!pad)pad=pads[0];
    setPadStatus(true,pad.mapping==="standard"?"コントローラー接続済み":"接続済み（標準外の配列）");processPad(pad,now);

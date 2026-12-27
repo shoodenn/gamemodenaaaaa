@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<script src="../controller.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>シュークリームゲーム</title>
@@ -156,7 +157,7 @@ const settings={
   3:{size:19,speed:.6,hp:25,color:'magenta',shotMin:55,shotMax:90,points:100}
 };
 const keys=new Set(),padMove=new Set();
-const mobileMode=!!(window.matchMedia?.('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&window.innerWidth<=900));
+const mobileMode=window.parent===window&&!!(window.matchMedia?.('(pointer: coarse)').matches||/Android|iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(navigator.maxTouchPoints>1&&window.innerWidth<=900));
 document.body.classList.toggle('mobile',mobileMode);
 document.documentElement.classList.toggle('mobile-page',mobileMode);
 const viewportProbe=document.getElementById('viewportProbe');
@@ -196,6 +197,7 @@ function applyMobileGeometry(){
 }
 
 function hardwareOrientation(){
+  if(window.parent!==window)return "landscape";
   // ブラウザのメニューで画面の縦横判定が変わるのを避けるため、端末の回転情報を優先。
   const type=window.screen?.orientation?.type;
   if(type)return type.startsWith('landscape')?'landscape':'portrait';
@@ -277,8 +279,7 @@ function returnToShodenHome(url){
 }
 function getShodenGamepad(preferredIndex){
   try{
-    const get=navigator.getGamepads||navigator.webkitGetGamepads;
-    const pads=Array.from(get?get.call(navigator):[]).filter(p=>p&&p.connected!==false);
+    const pads=ShoodenPad.read();
     return pads.find(p=>p.index===preferredIndex)||pads.find(p=>p.mapping==='standard')||
       pads.find(p=>/dualsense|dualshock|wireless controller|playstation|sony|backbone/i.test(p.id||''))||pads[0]||null;
   }catch(e){return null;}
@@ -499,7 +500,7 @@ marginButton.addEventListener('click',()=>{
 });
 document.getElementById('sound').addEventListener('click',()=>{setSound(!soundOn);focusGame()});
 const fullscreen=document.getElementById('fullscreen');
-if(!document.documentElement.requestFullscreen){fullscreen.hidden=true}
+if(window.parent!==window||!document.documentElement.requestFullscreen){fullscreen.hidden=true}
 fullscreen.addEventListener('click',async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{}focusGame()});
 document.addEventListener('fullscreenchange',()=>fullscreen.textContent=document.fullscreenElement?'全画面解除':'全画面');
 

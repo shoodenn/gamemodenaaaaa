@@ -357,6 +357,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 
 #viewport .shell.gamepad-mode .footer{display:flex}
 </style>
+<link rel="stylesheet" href="console.css">
 </head>
 <body>
 <div id="viewport"><div class="shell" id="shell">
@@ -378,7 +379,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
  </header>
  <main>
    <div class="section-heading"><h2>ホーム</h2><span class="item-count" id="count"></span></div>
-   <nav class="rail" id="rail" aria-label="ホームのアプリとゲーム"><a class="tile" href="しょーでんストア.html" data-kind="store" data-id="store" data-description="おすすめ・検索からゲームをゲットしてホームに追加できます。" aria-label="しょーでんストア" tabindex="-1"><span class="tile-art"><img src="icons/store-icon.png" alt="" draggable="false"></span><span class="tile-title">しょーでんストア</span></a>
+   <nav class="rail" id="rail" aria-label="ホームのアプリとゲーム"><a class="tile" href="しょーでんストア.html" data-kind="store" data-id="store" data-description="おすすめ・検索からゲームをゲットしてホームに追加できます。" aria-label="しょーでんストア" tabindex="-1"><span class="tile-art"><img src="icons/しょーでんストアアイコン.webp" alt="" draggable="false"></span><span class="tile-title">しょーでんストア</span></a>
     <a class="tile" href="https://x.com/tF9IIOylmBimfLh" data-kind="x" data-description="しょーでんのXを開く" aria-label="しょーでんのX" tabindex="0" >
       <span class="tile-art"><img src="icons/X.webp" alt="" draggable="false"></span>
       <span class="tile-title">しょーでんのX</span>
@@ -392,7 +393,7 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
 
    
     
-<a class="tile" href="設定.html" data-kind="settings" data-id="settings" data-description="データ設定・ゲットしたゲームの管理・初期化" aria-label="設定" tabindex="-1"><span class="tile-art"><img src="icons/settings-icon.png" alt="" draggable="false"></span><span class="tile-title">設定</span></a>
+<a class="tile" href="設定.html" data-kind="settings" data-id="settings" data-description="データ設定・ゲットしたゲームの管理・初期化" aria-label="設定" tabindex="-1"><span class="tile-art"><img src="icons/設定アイコン.webp" alt="" draggable="false"></span><span class="tile-title">設定</span></a>
    </nav>
    <section class="detail" id="detail" aria-label="選択中のタイトル">
     <div class="detail-content">
@@ -409,24 +410,15 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
    <div class="hints" id="hints"><span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span></div>
  </footer>
  </div><!-- HDゲーム表示部分のみ -->
- <section class="touch-controls" id="touchControls" aria-label="タッチコントローラー" hidden>
-   <div class="dpad">
-    <button class="touch-button up" type="button" data-action="up" aria-label="上">▲</button>
-    <button class="touch-button left" type="button" data-action="left" aria-label="左">◀</button>
-    <span class="dpad-core" aria-hidden="true"></span>
-    <button class="touch-button right" type="button" data-action="right" aria-label="右">▶</button>
-    <button class="touch-button down" type="button" data-action="down" aria-label="下">▼</button>
-   </div>
-   <div class="action-buttons">
-    <button class="touch-button" data-action="back" type="button" aria-label="戻る">↶<span>戻る</span></button>
-    <button class="touch-button confirm" data-action="confirm" type="button" aria-label="決定">✓<span>決定</span></button>
-   </div>
+ <section class="touch-controls" id="touchControls" aria-label="スマホ用タッチコントローラー" hidden>
+ <div class="pad-shoulders"><button data-pad="6" aria-label="L2">L2</button><button data-pad="4" aria-label="L1">L1</button><button data-pad="5" aria-label="R1">R1</button><button data-pad="7" aria-label="R2">R2</button></div>
+ <div class="pad-main"><div class="pad-left"><div class="slide-dpad" data-dpad tabindex="0" aria-label="十字キー・スライド操作"><span data-direction="12">▲</span><span data-direction="14">◀</span><i></i><span data-direction="15">▶</span><span data-direction="13">▼</span></div><div class="stick" data-stick="0" aria-label="左スティック"><span class="stick-knob">L</span></div></div><div class="pad-right"><div class="face-pad"><button data-pad="3" aria-label="Y・三角">△<small>Y</small></button><button data-pad="2" aria-label="X・四角">□<small>X</small></button><button data-pad="1" aria-label="B・丸">○<small>B</small></button><button data-pad="0" aria-label="A・バツ">×<small>A</small></button></div><div class="stick" data-stick="2" aria-label="右スティック"><span class="stick-knob">R</span></div></div></div>
+ <div class="pad-bottom"><button data-pad="8">HOME</button><button data-pad="10">L3</button><button data-pad="11">R3</button><button data-pad="9">MENU</button></div>
  </section>
 </div>
 <div class="notice" id="notice" role="status" hidden></div>
 <section class="game-session" id="game-session" aria-label="ゲームプレイ画面" hidden>
- <div id="game-frame-slot"></div>
- <div id="game-home-dock"><button id="game-home" class="game-home-button" type="button" aria-label="しょーでんゲームズのホームに戻る" title="ホームへ戻る（Homeキー / SHARE・Create・View / L3＋R3長押し）"><span class="home-glyph" aria-hidden="true"></span><span class="home-caption">しょーでんゲームズ ホーム</span></button></div>
+ <div id="game-frame-slot">
  <div id="common-pause" role="dialog" aria-modal="true" aria-labelledby="common-pause-title" hidden>
   <div id="common-pause-card"><h2 id="common-pause-title">ポーズ</h2>
    <button id="common-pause-resume" type="button" data-selected="true">再開</button>
@@ -435,7 +427,12 @@ html.game-open #viewport{visibility:hidden;pointer-events:none}
    <p>↑↓ / 左スティック　× / A 決定　○ / B 戻る</p>
   </div>
  </div>
+ </div><div id="game-home-dock"><button id="game-home" class="game-home-button" type="button" aria-label="しょーでんゲームズのホームに戻る" title="ホームへ戻る（Homeキー / SHARE・Create・View / L3＋R3長押し）"><span class="home-glyph" aria-hidden="true"></span><span class="home-caption">しょーでんゲームズ ホーム</span></button></div>
+
 </section>
+<script src="console-layout.js"></script>
+<script src="controller.js"></script>
+<script src="touch-controller.js"></script>
 <script src="game-library.js"></script>
 <script>
 'use strict';
@@ -530,7 +527,7 @@ $('common-pause-home').addEventListener('click',()=>returnFromGame());
 commonButtons.forEach(button=>button.addEventListener('pointerenter',()=>{if(commonPaused&&!button.hidden)commonSelect(commonVisibleButtons().indexOf(button))}));
 
 function syncGameHomeDock(parentConnected=!!getConnectedPads().length){
- const dock=$('game-home-dock');if(dock)dock.hidden=!!(parentConnected||childPadConnected||commonPaused||['store','settings'].includes(tiles[gameSession]?.dataset.kind));
+ const dock=$('game-home-dock');if(dock)dock.hidden=!!(parentConnected||!touchControls.hidden||childPadConnected||commonPaused||['store','settings'].includes(tiles[gameSession]?.dataset.kind));
 }
 const gameHomeHold=new Map();
 const wiredGameDocuments=new WeakSet();
@@ -551,48 +548,32 @@ function fitViewport(){
  const fullHeight=Math.floor(visualAtNormal&&vv.height>0?vv.height:(window.innerHeight||document.documentElement.clientHeight||1));
  if(fullWidth<1||fullHeight<1)return;
  viewport.style.width=fullWidth+'px';viewport.style.height=fullHeight+'px';
- if(gameHost){gameHost.style.width=fullWidth+'px';gameHost.style.height=fullHeight+'px';}
- if(gameSession!==null)return;
+ if(gameHost){gameHost.style.width=fullWidth+'px';gameHost.style.height=fullHeight+'px';gameHost.style.left=(visualAtNormal?vv.offsetLeft||0:0)+'px';gameHost.style.top=(visualAtNormal?vv.offsetTop||0:0)+'px';}
  // ノッチ、Dynamic Island、角丸、ホームインジケーターを避けるため、
  // ブラウザが返す四辺のセーフエリアを引いた領域だけで拡大縮小する。
  const computed=window.getComputedStyle?.(viewport);
  const px=value=>Math.max(0,Math.ceil(parseFloat(value)||0));
  const inset=v=>{const n=px(v);return n>0?n+2:0}; // 2pxの余裕を報告された切り欠きから追加
  const safe={top:inset(computed?.paddingTop),right:inset(computed?.paddingRight),bottom:inset(computed?.paddingBottom),left:inset(computed?.paddingLeft)};
- const width=Math.max(1,fullWidth-safe.left-safe.right);
- const height=Math.max(1,fullHeight-safe.top-safe.bottom);
- // Fit the entire HD plane into the safe rectangle, with letterboxing on both axes.
- // 1280×720 reference geometry never depends on the number of games.
+ // Both the touch panel and 16:9 plane share one geometry across every section.
  const hdWidth=1280,hdHeight=720;
- // Reserve a separate, unscaled touch panel at the right. Only the game display is 16:9.
- const showTouch=!!touchControls&&!shell.classList.contains('gamepad-mode')&&window.matchMedia('(pointer:coarse), (any-pointer:coarse), (max-width:700px)').matches;
- const gap=showTouch?8:0;
- const bottomLayout=showTouch&&fullHeight>fullWidth;
- // 横画面はこれまでの右パネル幅を維持。縦画面のみ下の高さを確保。
- const panelWidth=showTouch?(bottomLayout?width:Math.max(1,Math.min(220,Math.floor(width*.46),Math.max(156,Math.round(width*.24))))):0;
- const panelHeight=showTouch?(bottomLayout?Math.max(1,Math.min(Math.floor(height*.48),Math.max(164,Math.min(212,Math.round(width*.45)+24)))):height):0;
- const gameWidth=Math.max(1,width-(showTouch&&!bottomLayout?panelWidth+gap:0));
- const gameHeight=Math.max(1,height-(bottomLayout?panelHeight+gap:0));
+ const showTouch=!!touchControls&&!physicalMode&&window.matchMedia('(pointer:coarse), (any-pointer:coarse), (max-width:700px)').matches;
+ const geometry=ShoodenConsole.layout(fullWidth,fullHeight,safe,showTouch);
+ const {x,y,scale,panel}=geometry;
  if(touchControls){
-  touchControls.hidden=!showTouch;
-  touchControls.dataset.layout=bottomLayout?'bottom':'right';
-  touchControls.style.setProperty('--touch-panel-width',panelWidth+'px');
-  if(bottomLayout){
-   const dpad=Math.max(56,Math.min(174,Math.floor(panelWidth*.40),panelHeight-20));
-   const actionSize=Math.max(32,Math.min(82,Math.floor((panelWidth-dpad-38)/2),panelHeight-20));
-   touchControls.style.setProperty('--touch-dpad-size',dpad+'px');
-   touchControls.style.setProperty('--touch-action-size',actionSize+'px');
-  }
-  touchControls.style.left=(safe.left+(bottomLayout?0:gameWidth+gap))+'px';
-  touchControls.style.top=(safe.top+(bottomLayout?gameHeight+gap:0))+'px';
-  touchControls.style.width=panelWidth+'px';
-  touchControls.style.height=panelHeight+'px';
+  if(touchControls.hidden===showTouch)ShoodenTouch.reset();
+  touchControls.hidden=!showTouch;touchControls.dataset.layout=panel.bottom?'bottom':'right';
+  touchControls.style.left=panel.x+'px';touchControls.style.top=panel.y+'px';
+  touchControls.style.width=panel.width+'px';touchControls.style.height=panel.height+'px';
  }
- const scale=Math.min(gameWidth/hdWidth,gameHeight/hdHeight);
  fitScale=scale;
+ if(gameSession!==null){
+  gameSlot.style.width=hdWidth+'px';gameSlot.style.height=hdHeight+'px';gameSlot.style.left=x+'px';gameSlot.style.top=y+'px';gameSlot.style.transform='scale('+scale+')';
+  return;
+ }
  shell.style.width=hdWidth+'px';shell.style.height=hdHeight+'px';shell.style.minHeight=hdHeight+'px';
- shell.style.left=(safe.left+(gameWidth-hdWidth*scale)/2)+'px';
- shell.style.top=(safe.top+(gameHeight-hdHeight*scale)/2)+'px';
+ shell.style.left=x+'px';
+ shell.style.top=y+'px';
  shell.style.transform='scale('+scale+')';
  lockRailTitleHeight();
  revealSelected(false,true);
@@ -628,6 +609,7 @@ window.addEventListener('orientationchange',()=>{
  setTimeout(scheduleFit,120);setTimeout(scheduleFit,350);
 });
 window.visualViewport?.addEventListener('resize',scheduleFit);
+window.visualViewport?.addEventListener('scroll',scheduleFit);
 document.addEventListener('fullscreenchange',scheduleFit);
 document.addEventListener('webkitfullscreenchange',scheduleFit);
 document.fonts?.ready?.then(scheduleFit);
@@ -740,11 +722,13 @@ function configureToolbarMode(){
  document.documentElement.classList.toggle('ios-toolbar-mode',isAppleMobile()&&!isStandalone()&&!isFullscreen());
 }
 function getConnectedPads(){
- try{
-  const get=navigator.getGamepads||navigator.webkitGetGamepads;
-  return typeof get==='function'?Array.from(get.call(navigator)||[]).filter(p=>p&&p.connected!==false):[];
- }catch{return [];}
+ const pads=ShoodenPad.readLocal();
+ if(pads.length)return pads;
+ try{return gameFrame?.contentWindow?.ShoodenPad?.readLocal?.()||[]}catch{return []}
 }
+function inputPads(){const pads=getConnectedPads();return pads.length?pads:!touchControls.hidden?[ShoodenTouch.state()]:[];}
+window.shoodenHostedPads=inputPads;
+
 function syncFullscreen(){
  const native=isFullscreen(),standalone=isStandalone(),active=native||standalone;
  configureToolbarMode();
@@ -825,6 +809,7 @@ function hideGame(){
  const index=gameSession;
   clearCommonPause(false);commonPadPrevious.clear();
  releaseGameAudio();
+ ShoodenTouch.reset();viewport.appendChild(touchControls);
  gameSession=null;homePadLocked=true;gameHomeHold.clear();childPadConnected=false;syncGameHomeDock();
  if(gameFrame){gameFrame.remove();gameFrame=null;}
  gameHost.hidden=true;
@@ -884,17 +869,17 @@ function showGame(index,push=true){
   if(gameSession!==null)hideGame();
   const frame=document.createElement('iframe');
   frame.title=tile.querySelector('.tile-title').textContent;
-  frame.setAttribute('allow','gamepad; fullscreen; autoplay');
-  frame.setAttribute('allowfullscreen','');
+  frame.setAttribute('allow',"gamepad; autoplay; fullscreen 'none'");
   frame.src=tile.href;
   gameHomeUrl=String((push?location.href:history.state?.shoodenHome)||location.href).replace(/#shooden-game-\d+$/,'');
   if(push)history.pushState({shoodenGame:index,shoodenId:tile.dataset.id,shoodenHome:gameHomeUrl},'', '#shooden-game-'+index);
+  ShoodenTouch.reset();gameHost.appendChild(touchControls);
   gameSession=index;gameFrame=frame;commonPadPrevious.clear();gameHomeHold.clear();childPadConnected=false;syncGameHomeDock();
   gameHost.hidden=false;gameHost.dataset.gameIndex=String(index);gameHost.dataset.gameId=tile.dataset.id||"";
   viewport.setAttribute('aria-hidden','true');viewport.inert=true;
   document.documentElement.classList.toggle('game-open',true);
   frame.addEventListener('load',()=>onGameFrameLoad(frame));
-  gameSlot.appendChild(frame);
+  gameSlot.insertBefore(frame,commonOverlay);
   launching=false;fitViewport();
   return true;
  }catch{
@@ -1052,9 +1037,7 @@ for(const event of ['contextmenu','selectstart','dragstart']){
   }
  },{capture:true});
 }
-document.querySelectorAll('.touch-button').forEach(btn=>{
- btn.addEventListener('click',()=>input(btn.dataset.action,false));
-});
+
 function updateClock(){const now=new Date();$('clock').textContent=new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit',hour12:false}).format(now);$('clock').dateTime=now.toISOString();}
 updateClock();setInterval(updateClock,15000);
 // 標準 Gamepad API: DualSense / DUALSHOCK 4 / Backbone（ブラウザが標準配列として認識する場合）
@@ -1066,7 +1049,7 @@ function setPhysicalMode(active){
  if(physicalMode===active)return;
  physicalMode=active;
  shell.classList.toggle('gamepad-mode',active);
- if(active&&touchControls)touchControls.hidden=true;
+ if(active&&touchControls){ShoodenTouch.reset();touchControls.hidden=true;}
  scheduleFit();
 }
 window.addEventListener('gamepadconnected',()=>setPhysicalMode(true));
@@ -1198,11 +1181,13 @@ setInterval(async()=>{
 renderDevices();
 const pressed=(pad,i)=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.5));
 function poll(t){
- const pads=assignPlayers(getConnectedPads());
- syncGameHomeDock(pads.length>0);
- if(physicalMode!==!!pads.length)setPhysicalMode(!!pads.length);
- const label=pads.length?pads.length+'/5台 接続':'未接続';
- if(lastStatus!==label){lastStatus=label;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!pads.length);$('hints').innerHTML=pads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>× / A</kbd> 決定</span><span><kbd>○ / B</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
+ const realPads=assignPlayers(getConnectedPads());
+ if(physicalMode!==!!realPads.length)setPhysicalMode(!!realPads.length);
+ syncGameHomeDock(realPads.length>0);
+ const pads=realPads.length?realPads:!touchControls.hidden?[ShoodenTouch.state()]:[];
+ if(gameFrame)try{gameFrame.contentWindow.postMessage({type:'shooden:pad-state',pads},location.origin==='null'?'*':location.origin);}catch{}
+ const label=realPads.length?realPads.length+'/5台 接続':'未接続';
+ if(lastStatus!==label){lastStatus=label;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!realPads.length);$('hints').innerHTML=realPads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>× / A</kbd> 決定</span><span><kbd>○ / B</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
  let direction='',homeRequested=false;
  const current=new Map();
  for(const p of pads){
@@ -1224,7 +1209,7 @@ function poll(t){
      else if(t-gameHomeHold.get(p.index)>=650)homeRequested=true;
     }else gameHomeHold.delete(p.index);
    }
-   if(gameSession===null&&old&&!document.hidden&&!homePadLocked){if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
+   if(gameSession===null&&old&&!document.hidden&&!homePadLocked){if(buttons[8]&&!old.buttons[8])select(0,{focus:true});else if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
    const x=p.axes[0]||0,y=p.axes[1]||0;
    if(!direction){
     if(pressed(p,14))direction='left';else if(pressed(p,15))direction='right';
@@ -1236,7 +1221,7 @@ function poll(t){
  if(gameSession!==null&&homeRequested){returnFromGame();requestAnimationFrame(poll);return;}
  if(gameSession!==null){activeDirection=direction;nextRepeat=t+350;requestAnimationFrame(poll);return;}
  if(homePadLocked){
-  if(!direction&&![...current.values()].some(v=>v.a||v.b))homePadLocked=false;
+  if(!direction&&![...current.values()].some(v=>v.a||v.b||v.buttons[8]||v.buttons[16]))homePadLocked=false;
   activeDirection=direction;nextRepeat=t+350;requestAnimationFrame(poll);return;
  }
  if(document.hidden)direction='';

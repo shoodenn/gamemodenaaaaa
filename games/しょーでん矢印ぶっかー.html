@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
+<script src="../controller.js"></script>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#171913"><title>しょーでん矢印ぶっかー</title>
 <!-- シェア画像・ブラウザ・ホーム画面アイコン -->
@@ -304,7 +305,7 @@ function back(){if(modal){if(modal==="clear")return;if(modal==="restart"&&restar
 function control(cmd){if(hostPaused)return;if(cmd==="back"){back();return}if(cmd==="start"){if(!modal)openModal("pause");else if(modal==="pause")closeModal();else confirm();return}if(cmd==="confirm"){confirm();return}if(modal||mode==="title"){if(cmd==="up"||cmd==="left")menuMove(-1);if(cmd==="down"||cmd==="right")menuMove(1);return}if(cmd==="hint"){hint();return}if(cmd==="prev"||cmd==="next"){cycle(cmd==="prev"?-1:1);if(padConnected&&!titleSelected)aimAtSelected();return}if(cmd==="up")navigate(0,-1);if(cmd==="down")navigate(0,1);if(cmd==="left")navigate(-1,0);if(cmd==="right")navigate(1,0);if(padConnected&&!titleSelected&&["up","down","left","right"].includes(cmd))aimAtSelected()}
 document.addEventListener("keydown",e=>{if(hostPaused){e.preventDefault();return}if(e.code==="Home"){e.preventDefault();returnToLauncher();return}prepareAudio(e);let k=e.key.toLowerCase(),map={arrowup:"up",w:"up",arrowdown:"down",s:"down",arrowleft:"left",a:"left",arrowright:"right",d:"right",enter:"confirm"," ":"confirm",escape:"back",h:"hint",p:"start"};if(k==="tab"&&mode==="game"&&!modal){e.preventDefault();cycle(e.shiftKey?-1:1);return}if(map[k]){if((k==="enter"||k===" ")&&e.target.tagName==="BUTTON"&&!e.target.classList.contains("padfocus"))return;e.preventDefault();if(!e.repeat||["up","down","left","right"].includes(map[k]))control(map[k])}});
 let padState={},nextRepeat=0,lastPadDir="",padName="",padIdentity="";
-function readPads(){try{return Array.from((navigator.getGamepads||navigator.webkitGetGamepads)?.call(navigator)||[]).filter(p=>p&&p.connected!==false)}catch{return []}}
+function readPads(){try{return ShoodenPad.read()}catch{return []}}
 function pollPad(now){
  const dt=aimLastTime?clamp((now-aimLastTime)/1000,0,.05):1/60;aimLastTime=now;
  const pads=readPads();let p=pads[0]||((now-hostPadAt<350)?hostPad:null);

@@ -8,7 +8,7 @@ const catalog=Object.freeze([
     "description": "敵をよけて倒して高得点を狙う シューティングゲームです",
     "file": "games/シュークリームゲーム.html",
     "icon": "icons/シュークリームゲームアイコン.png",
-    "keywords": "シューティング 射撃 shooting"
+    "keywords": "シューティング 射撃 しゃげき shooting"
   },
   {
     "id": "shogi",
@@ -32,7 +32,7 @@ const catalog=Object.freeze([
     "description": "9×9の数独パズル。初級・中級・上級、タッチ・キーボード・コントローラーで遊べます。",
     "file": "games/しょーでんなんぷす.html",
     "icon": "icons/しょーでんなんぷすアイコン.png",
-    "keywords": "数独 パズル sudoku ナンプレ"
+    "keywords": "数独 すうどく パズル sudoku ナンプレ なんぷす"
   },
   {
     "id": "arrows",
@@ -40,7 +40,7 @@ const catalog=Object.freeze([
     "description": "黒いグネグネ矢印を外へ逃がし、中央の金色のボスも消す矢印パズル。タッチ・キーボード・コントローラー対応。",
     "file": "games/しょーでん矢印ぶっかー.html",
     "icon": "icons/しょーでん矢印ぶっかーアイコン.png",
-    "keywords": "矢印 パズル puzzle"
+    "keywords": "矢印 やじるし ぶっかー パズル puzzle"
   }
 ]);
 const key='shooden-games-library-v1:'+location.pathname.replace(/[^/]*\.html?$/i,'').replace(/\/$/,'');
