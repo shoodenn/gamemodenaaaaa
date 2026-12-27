@@ -152,6 +152,7 @@ footer{height:48px;flex:none;border-top:1px solid #a5e1c324;display:flex;align-i
  </div></div>
  <div id="touchpad" aria-label="タッチコントローラー" hidden><div class="dpad"><button data-touch="up" aria-label="上">▲</button><button data-touch="left" aria-label="左">◀</button><button data-touch="right" aria-label="右">▶</button><button data-touch="down" aria-label="下">▼</button></div><div class="actions"><button data-touch="back">戻る</button><button data-touch="confirm">決定</button><button data-touch="pause">Ⅱ ポーズ</button></div></div>
 </div>
+<script src="../controller.js"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id), $$=s=>Array.from(document.querySelectorAll(s));
@@ -231,28 +232,83 @@ function requestPause(){if(localPause){resumeLocal();return}if(paused)return;try
 function resumeLocal(){window.shoodenSetPaused(false);if(screen==='game'&&!game.ended)focusCell(cursor);else setFocus(focus&&focus.isConnected&&!focus.closest('#local-pause')?focus:menuButtons()[0])}
 let pauseIndex=0;const pauseButtons=[$('resume'),$('return-title'),$('return-home')];
 function pauseSelect(i){pauseIndex=(i+3)%3;pauseButtons.forEach((b,j)=>b.dataset.selected=String(j===pauseIndex));pauseButtons[pauseIndex].focus({preventScroll:true})}
-function returnHome(){stopAI();if(parent!==window){try{parent.postMessage({type:'shooden:return-home'},location.origin==='null'?'*':location.origin);return}catch{}}location.href='index.html'}
+function returnHome(){stopAI();if(parent!==window){try{parent.postMessage({type:'shooden:return-home'},location.origin==='null'?'*':location.origin);return}catch{}}location.href=/\/games\//.test(location.pathname)?'../index.html':'index.html'}
 $('pause').onclick=requestPause;$('resume').onclick=resumeLocal;$('return-title').onclick=returnTitle;$('return-home').onclick=returnHome;pauseButtons.forEach((b,i)=>b.onpointerenter=()=>{if(localPause)pauseSelect(i)});
-function menuButtons(){return [...$('#'+screen+'-screen').querySelectorAll('button')].filter(b=>!b.closest('[hidden]')&&!b.disabled&&(screen!=='game'||game.ended||!b.classList.contains('cell')))}
+function menuButtons(){
+ const panel=$(screen+'-screen');if(!panel)return [];
+ return Array.from(panel.querySelectorAll('button')).filter(b=>!b.closest('[hidden]')&&!b.disabled&&(screen!=='game'||game?.ended||!b.classList.contains('cell')));
+}
 function navigateMenu(dir){const list=menuButtons();if(!list.length)return;if(!list.includes(focus)){setFocus(list[0]);return}const a=focus.getBoundingClientRect(),x=a.x+a.width/2,y=a.y+a.height/2;let best=null,score=Infinity;for(const b of list){if(b===focus)continue;const r=b.getBoundingClientRect(),dx=r.x+r.width/2-x,dy=r.y+r.height/2-y;const forward=dir==='left'?-dx:dir==='right'?dx:dir==='up'?-dy:dy,cross=dir==='left'||dir==='right'?Math.abs(dy):Math.abs(dx);if(forward<=2)continue;const s=forward+cross*2.3;if(s<score){best=b;score=s}}if(best)setFocus(best)}
 function action(cmd){if(localPause){if(cmd==='up')pauseSelect(pauseIndex-1);else if(cmd==='down')pauseSelect(pauseIndex+1);else if(cmd==='confirm')pauseButtons[pauseIndex].click();else if(cmd==='pause'||cmd==='back')resumeLocal();return}if(paused)return;if(cmd==='pause'){requestPause();return}if(cmd==='back'){back();return}if(screen==='game'&&!game.ended){if(cmd==='confirm'){playMove(cursor);return}let r=cursor>>3,c=cursor&7;if(cmd==='up')r=Math.max(0,r-1);if(cmd==='down')r=Math.min(7,r+1);if(cmd==='left')c=Math.max(0,c-1);if(cmd==='right')c=Math.min(7,c+1);focusCell(r*8+c);return}if(cmd==='confirm'){const list=menuButtons();if(list.includes(focus))focus.click();else if(list.length)setFocus(list[0]);return}navigateMenu(cmd)}
 document.addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;if(e.code==='Home'){e.preventDefault();e.stopPropagation();returnHome();return}const cmd={ArrowUp:'up',KeyW:'up',ArrowDown:'down',KeyS:'down',ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',Enter:'confirm',Space:'confirm',Backspace:'back',Escape:'pause',KeyP:'pause',F10:'pause'}[e.code];if(!cmd)return;if(cmd==='confirm'&&e.target===$('pause')&&!paused){e.preventDefault();requestPause();return}e.preventDefault();e.stopPropagation();if(e.repeat&&['confirm','pause','back'].includes(cmd))return;action(cmd)},true);
 document.addEventListener('focusin',e=>{const b=e.target;if(b.tagName==='BUTTON'&&!b.closest('#local-pause,#touchpad')&&b!==$('pause')&&!b.classList.contains('cell')){focus?.classList.remove('navfocus');focus=b;b.classList.add('navfocus')}});
 $$('[data-touch]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.touch)));
-let lastExternal=0,externalPads=[],padPrev=new Map(),blockPad=true,padConnected=false;
-function padButton(p,i){const v=p.buttons?.[i];return typeof v==='number'?v>.5:typeof v==='boolean'?v:!!(v?.pressed||v?.value>.5)}
-function padStatus(v){if(v===padConnected)return;padConnected=v;document.body.classList.toggle('pad-connected',v);$('pad-status').textContent=v?'コントローラー接続中':'タッチ / キーボード';if(parent!==window)try{parent.postMessage({type:'shooden:gamepad-status',connected:v},location.origin==='null'?'*':location.origin)}catch{}fit()}
-function processPads(pads,t){
- padStatus(!!pads.length);const current=new Map();let anyHeld=false;for(const p of pads){const id=p.index??p.id??0,x=p.axes?.[0]||0,y=p.axes?.[1]||0;const b={up:padButton(p,12)||y<-.55,down:padButton(p,13)||y>.55,left:padButton(p,14)||x<-.55,right:padButton(p,15)||x>.55,confirm:padButton(p,0),back:padButton(p,1),pause:padButton(p,9),home:padButton(p,8)||padButton(p,16)};anyHeld||=Object.values(b).some(Boolean);const old=padPrev.get(id);const rec={b,next:old?.next??0,dir:old?.dir??''};current.set(id,rec);
- if(!old||paused&&!localPause||blockPad)continue;
- const edge=k=>b[k]&&!old.b[k];if(edge('home')&&parent===window){returnHome();return}
- // The launcher handles OPTIONS/Start itself. Avoid double toggling its dialog.
- if(edge('pause')&&!hostPause()){action('pause');continue}if(edge('back')){action('back');continue}if(edge('confirm')){action('confirm');continue}
- const d=['up','down','left','right'].find(k=>b[k])||'';if(d&&(d!==old.dir||t>=old.next)){action(d);rec.next=t+(d!==old.dir?300:105)}rec.dir=d;
- }padPrev=current;if(!anyHeld)blockPad=false;
+// Use the same project controller reader as the launcher; native API remains a fallback.
+const sharedPadReader=typeof window.ShoodenPad?.readLocal==='function'?window.ShoodenPad.readLocal.bind(window.ShoodenPad):null;
+function padList(value){try{return Array.from(value||[]).filter(p=>p&&p.connected!==false)}catch{return []}}
+function readLocalPads(){
+ let pads=[];try{pads=padList(sharedPadReader?.())}catch{}
+ if(!pads.length)try{const get=navigator.getGamepads||navigator.webkitGetGamepads;pads=padList(get?.call(navigator))}catch{}
+ return pads;
 }
-window.addEventListener('message',e=>{if(parent===window||e.source!==parent||e.origin!==location.origin&&location.origin!=='null')return;if(e.data?.type==='shooden:pad-state'&&Array.isArray(e.data.pads)){externalPads=e.data.pads;lastExternal=performance.now()}else if(e.data?.type==='shooden:menu-touch')action(e.data.action)});
-function poll(t){let pads=[];try{pads=Array.from(navigator.getGamepads?.()||[]).filter(Boolean)}catch{}if(t-lastExternal<500){if(!pads.length)pads=externalPads}processPads(pads,t);requestAnimationFrame(poll)}
+// The launcher calls the child's ShoodenPad.readLocal when Safari/Chrome only
+// expose gamepads inside the focused game iframe. Preserve the shared helper.
+try{window.ShoodenPad={...window.ShoodenPad,readLocal:readLocalPads}}catch{}
+let lastExternal=-Infinity,externalPads=[],lastHostPad=-Infinity,hostPad=null,padPrev=new Map(),blockPad=true,padConnected=false;
+function padButton(p,i){const v=p.buttons?.[i];return typeof v==='number'?v>.5:typeof v==='boolean'?v:!!(v?.pressed||v?.value>.5)}
+function padInputs(p){
+ const x=Number(p.axes?.[0])||0,y=Number(p.axes?.[1])||0;
+ const horizontal=Math.abs(x)>=Math.abs(y),vertical=!horizontal;
+ return {up:padButton(p,12)||(vertical&&y<-.55),down:padButton(p,13)||(vertical&&y>.55),left:padButton(p,14)||(horizontal&&x<-.55),right:padButton(p,15)||(horizontal&&x>.55),confirm:padButton(p,0),back:padButton(p,1),pause:padButton(p,9),home:padButton(p,8)||padButton(p,16)};
+}
+function padStatus(v){if(v===padConnected)return;padConnected=v;document.body.classList.toggle('pad-connected',v);$('pad-status').textContent=v?'コントローラー接続中':'タッチ / キーボード';if(parent!==window)try{parent.postMessage({type:'shooden:gamepad-status',connected:v},location.origin==='null'?'*':location.origin)}catch{}fit()}
+function processPads(pads,t,hostOwnsPause=false){
+ padStatus(!!pads.length);
+ const current=new Map();const reset=blockPad;blockPad=false;
+ for(let n=0;n<pads.length;n++){
+  const p=pads[n],id=String(p.index??n),b=padInputs(p),old=padPrev.get(id);
+  // Block only buttons that were already held during launch/pause. A drifting
+  // stick or another connected controller must not lock all other buttons.
+  const latch=reset||!old?new Set(Object.keys(b).filter(k=>b[k])):new Set([...old.latch].filter(k=>b[k]));
+  const rec={b,latch,next:old?.next??0,dir:old?.dir??''};current.set(id,rec);
+  if(!old||reset||paused&&!localPause)continue;
+  const edge=k=>b[k]&&!old.b[k]&&!latch.has(k);
+  if(edge('home')&&parent===window){returnHome();return}
+  if(edge('pause')&&(!hostOwnsPause||localPause)){action('pause');continue}
+  if(edge('back')){action('back');continue}
+  if(edge('confirm')){action('confirm');continue}
+  const d=['up','down','left','right'].find(k=>b[k]&&!latch.has(k))||'';
+  if(d&&(d!==old.dir||t>=old.next)){action(d);rec.next=t+(d!==old.dir?300:105)}rec.dir=d;
+  if(blockPad)break;
+ }
+ padPrev=current;
+}
+// The launcher already calls this hook with a real standard Gamepad object.
+// Keep it as an additional input source without dispatching duplicate events.
+window.shoodenPauseHostPad=p=>{if(p){hostPad=p;lastHostPad=performance.now()}};
+window.addEventListener('message',e=>{
+ if(parent===window||e.source!==parent||e.origin!==location.origin&&location.origin!=='null')return;
+ if(e.data?.type==='shooden:pad-state'&&Array.isArray(e.data.pads)){externalPads=padList(e.data.pads);lastExternal=performance.now()}
+ else if(e.data?.type==='shooden:menu-touch')action(e.data.action)
+});
+let lastPadError=-Infinity;
+function poll(t){
+ try{
+ let hosted=[];
+ try{if(parent!==window&&typeof parent.shoodenHostedPads==='function')hosted=padList(parent.shoodenHostedPads())}catch{}
+ const recentHost=t-lastHostPad<250&&hostPad, recentMessage=t-lastExternal<400;
+ // Prefer the actual Gamepad objects from the same-origin launcher. Snapshots
+ // and local Gamepad API cover browsers that restrict iframe access.
+ const local=hosted.length?[]:readLocalPads();
+ let pads=hosted.length?hosted:recentHost?[hostPad]:local.length?local:recentMessage?externalPads:[];
+ processPads(pads,t,!!(hostPause()&&(hosted.length||recentHost||recentMessage&&externalPads.length)));
+ }catch(error){
+  if(t-lastPadError>3000){console.error('コントローラー入力エラー',error);lastPadError=t;}
+  padPrev.clear();blockPad=true;
+ }finally{requestAnimationFrame(poll);}
+}
+window.addEventListener('gamepadconnected',()=>{blockPad=true;});
+window.addEventListener('gamepaddisconnected',()=>{blockPad=true;});
 function fit(){const vp=$('viewport'),style=getComputedStyle(vp),w=vp.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight),h=vp.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom);const portrait=matchMedia('(orientation:portrait) and (max-width:700px)').matches;const touch=$('touchpad');touch.hidden=!portrait||padConnected;const reserve=touch.hidden?0:touch.offsetHeight+16;const scale=Math.max(.01,Math.min(w/1280,(h-reserve)/720));$('frame').style.width=1280*scale+'px';$('frame').style.height=720*scale+'px';$('plane').style.transform='scale('+scale+')'}
 window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);show('title');requestAnimationFrame(poll);
 </script>
