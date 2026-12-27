@@ -27,6 +27,14 @@ const catalog=Object.freeze([
     "keywords": "アクション ステージ action"
   },
   {
+    "id": "super-brothers",
+    "title": "NEWスーパーしょーでんブラザーズ",
+    "description": "しょーでんが3段階の銃と2秒バリアで敵を倒す横スクロールアクション。全5ステージ、スマホ・コントローラー対応。",
+    "file": "games/NEWスーパーしょーでんブラザーズ.html",
+    "icon": "icons/NEWスーパーしょーでんブラザーズアイコン.png",
+    "keywords": "スーパー しょーでん アクション 射撃 横スクロール action shooting super"
+  },
+  {
     "id": "nanpus",
     "title": "しょーでんなんぷす",
     "description": "9×9の数独パズル。初級・中級・上級、タッチ・キーボード・コントローラーで遊べます。",
