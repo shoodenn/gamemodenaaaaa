@@ -1,0 +1,1312 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b1328">
+<meta name="apple-mobile-web-app-capable" content="no">
+<meta name="apple-mobile-web-app-title" content="しょーでんゲームズ">
+<title>しょーでんゲームズ</title>
+<meta name="description" content="しょーでんゲームズ。SNSとブラウザゲームをまとめたゲームハブ。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://shoodenn.github.io/gamemodenaaaaa/">
+<meta property="og:title" content="しょーでんゲームズ">
+<meta property="og:description" content="しょーでんゲームズ。SNSとブラウザゲームをまとめたゲームハブ。">
+<meta property="og:image" content="https://shoodenn.github.io/gamemodenaaaaa/icons/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%BA.png?v=20261226-share2">
+<meta property="og:image:secure_url" content="https://shoodenn.github.io/gamemodenaaaaa/icons/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%BA.png?v=20261226-share2">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1672">
+<meta property="og:image:height" content="941">
+<meta property="og:image:alt" content="SHOODENN・GAMES しょーでんゲームズ">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:site" content="@tF9IIOylmBimfLh">
+<meta name="twitter:title" content="しょーでんゲームズ">
+<meta name="twitter:description" content="しょーでんゲームズ。SNSとブラウザゲームをまとめたゲームハブ。">
+<meta name="twitter:image" content="https://shoodenn.github.io/gamemodenaaaaa/icons/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%BA.png?v=20261226-share2">
+<meta name="twitter:image:alt" content="SHOODENN・GAMES しょーでんゲームズ">
+<link rel="icon" type="image/png" href="icons/しょーでんゲームズアイコン.png">
+<link rel="apple-touch-icon" href="icons/しょーでんゲームズアイコン.png">
+<style>
+:root{color-scheme:dark;--bg:#0b1328;--ink:#f4f8ff;--muted:#9eaec9;--line:rgba(180,209,255,.19);--accent:#86e5fa;--pad:clamp(21px,5.2vw,88px);font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP","Hiragino Kaku Gothic ProN",Meiryo,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);min-height:100vh;min-height:100dvh;overflow-x:hidden}
+button,a{-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}
+.shell{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;position:relative;isolation:isolate;overflow:hidden}
+.shell:before{content:"";position:absolute;inset:0;z-index:-2;background:radial-gradient(ellipse at 80% 30%,#294f75 0%,transparent 53%),radial-gradient(ellipse at 8% 81%,#242955 0%,transparent 56%),linear-gradient(128deg,#0d182d,#10162e 63%,#071323)}
+.shell:after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.25;background:repeating-linear-gradient(116deg,transparent 0,transparent 90px,rgba(176,221,255,.06) 91px,transparent 92px,transparent 180px)}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:clamp(22px,4vh,36px) var(--pad) 19px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:13px;min-width:0}
+.brand-mark{display:grid;place-items:center;width:39px;height:39px;flex:0 0 39px;background:linear-gradient(140deg,#70e0ef,#5c82ef);color:#0b1732;border-radius:12px;font-weight:950;font-size:24px;box-shadow:0 5px 22px #4ebae744}
+h1{font-size:clamp(20px,2.8vw,30px);margin:0;letter-spacing:.025em;font-weight:800;line-height:1.3}
+.top-actions{display:flex;align-items:center;gap:12px}
+.fullscreen{display:grid;place-items:center;gap:2px;min-width:58px;min-height:43px;padding:5px 9px;border:1px solid #a9c9ee55;border-radius:10px;background:#a5c9ff17;color:#f0f7ff;font-size:11px;white-space:nowrap;touch-action:manipulation}
+.fullscreen-mark{font-size:22px;line-height:1}
+.fullscreen[data-focused=true],.fullscreen:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.fullscreen:hover{background:#a5c9ff35}
+.sound-test{min-width:44px;padding:4px 6px}.sound-test .fullscreen-mark{font-size:18px}
+.notice{position:fixed;bottom:max(22px,calc(12px + env(safe-area-inset-bottom,0px)));left:calc(12px + env(safe-area-inset-left,0px));right:calc(12px + env(safe-area-inset-right,0px));margin-inline:auto;max-width:calc(100vw - 24px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px));width:max-content;z-index:10;background:#243958;color:#fff;border:1px solid #9ebfe066;border-radius:12px;padding:10px 16px;font-size:13px;box-shadow:0 6px 25px #0007}
+.notice[hidden]{display:none}
+.status{display:flex;align-items:center;gap:16px;color:var(--muted);font-size:12px;white-space:nowrap}
+#clock{font-size:18px;color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.pad-status{display:flex;align-items:center;gap:7px}
+.dot{width:7px;height:7px;border-radius:50%;background:#657792;box-shadow:0 0 8px #657792}
+.connected .dot{background:#7ef5c3;box-shadow:0 0 10px #7ef5c3}
+main{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;padding:clamp(20px,4vh,42px) 0 20px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;margin:0 var(--pad) 12px;gap:12px}
+.section-heading h2{font-size:13px;letter-spacing:.08em;font-weight:650;color:#bfd1e8;margin:0}
+.item-count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.rail{display:flex;gap:clamp(12px,1.8vw,24px);align-items:flex-start;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#6482aa55 transparent;padding:9px var(--pad) 14px;scroll-padding-inline:var(--pad);overscroll-behavior-x:contain}
+.tile{flex:0 0 clamp(105px,15vw,200px);min-width:0;display:flex;flex-direction:column;gap:10px;border-radius:14px;position:relative;outline:none!important}
+.tile-art{position:relative;display:block;aspect-ratio:1;border:2px solid transparent;border-radius:15px;overflow:hidden;background:#111c32;box-shadow:0 9px 22px #0004;transition:transform .18s,border-color .18s,box-shadow .18s}
+.tile-art img{width:100%;height:100%;display:block;object-fit:contain}
+.tile[aria-current=true] .tile-art{border-color:#a9f0ff;box-shadow:0 0 0 3px #73dcff36,0 0 28px #66dfff45;transform:translateY(-2px)}
+.tile[aria-current=true] .tile-title{color:#fff}
+.tile[aria-current=true] .tile-title:before{content:"";width:14px;height:3px;background:var(--accent);border-radius:3px;display:block;margin:0 0 6px}
+.tile:focus-visible .tile-art{outline:2px solid #fff;outline-offset:3px}
+.tile-title{font-size:clamp(11px,1.15vw,15px);font-weight:600;color:#aabbcf;line-height:1.4;overflow-wrap:anywhere}
+@media(hover:hover){.tile:hover .tile-art{transform:translateY(-3px);border-color:#8dd8f6}}
+.detail{position:relative;display:flex;align-items:center;justify-content:space-between;gap:26px;margin:clamp(12px,3vh,36px) var(--pad) 0;border:1px solid var(--line);border-radius:24px;overflow:hidden;isolation:isolate;min-height:clamp(180px,30vh,330px);padding:clamp(22px,4vw,48px);background:linear-gradient(112deg,rgba(6,15,34,.94) 18%,rgba(18,40,64,.75) 100%);box-shadow:0 15px 40px #0002}
+.detail:before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 88% 48%,var(--glow,#375d8f),transparent 62%);opacity:.76;transition:background .25s;pointer-events:none}
+.detail-content{max-width:70%;position:relative;z-index:1}
+.kind{display:inline-flex;gap:6px;align-items:center;color:var(--accent);font-size:11px;font-weight:700;letter-spacing:.08em;margin-bottom:9px}
+:is(#selected-title,.detail-title-measure){margin:0 0 12px;font-size:clamp(23px,3.7vw,52px);line-height:1.18;overflow-wrap:anywhere}
+:is(#selected-description,.detail-description-measure){margin:0 0 20px;color:#c6d6e8;font-size:clamp(12px,1.35vw,16px);line-height:1.65}
+.open{display:inline-flex;align-items:center;justify-content:center;gap:13px;background:#e3f4ff;color:#142638;border:2px solid transparent;padding:10px 24px;border-radius:10px;font-weight:750;font-size:15px;min-height:45px;box-shadow:0 7px 20px #0003}
+.open[data-focused=true],.open:focus-visible{outline:3px solid #7be4ff;outline-offset:4px}
+.open:hover{background:#fff}
+.preview{width:clamp(100px,21vw,248px);aspect-ratio:1;flex-shrink:0;object-fit:contain;border-radius:18px;box-shadow:0 16px 40px #0005;border:1px solid #ffffff25;background:#101a2b}
+.footer{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:16px var(--pad);padding-bottom:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.hints{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
+kbd{font:inherit;font-weight:700;color:#e3f1ff;background:#a5c9ff17;border:1px solid #9ebfe044;border-radius:5px;padding:3px 6px}
+.touch-controls{display:none;padding:12px var(--pad) 14px;background:#0a1126;border-top:1px solid #a5c2eb30;align-items:center;justify-content:space-between;gap:16px}
+.dpad{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:146px;height:146px;flex-shrink:0;gap:3px}
+.touch-button{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;background:#20334f;border:1px solid #526d93;border-radius:11px;color:#e5efff;touch-action:manipulation;user-select:none;-webkit-user-select:none;font-size:21px;font-weight:700;box-shadow:0 4px 0 #080f1e}
+.touch-button:active,.touch-button.pressed{transform:translateY(3px);background:#426482;box-shadow:none}
+.up{grid-area:1/2}.left{grid-area:2/1}.right{grid-area:2/3}.down{grid-area:3/2}.dpad-core{grid-area:2/2;background:#17243b;border-radius:10px;border:1px solid #32445d}
+.action-buttons{display:flex;gap:12px;align-items:center}
+.action-buttons .touch-button{width:73px;height:73px;border-radius:50%;font-size:25px}
+.action-buttons .confirm{background:#d5f0ff;color:#10263b;border-color:#acdcff}
+.action-buttons .touch-button span{font-size:11px;font-weight:600}
+@media (pointer:coarse),(any-pointer:coarse),(max-width:700px){
+ .touch-controls{display:flex}
+ .footer{display:none}
+ .topbar{padding-top:16px;padding-bottom:13px}
+ .status{gap:8px}.pad-status{font-size:10px}
+ main{justify-content:flex-start}
+}
+@media (max-width:700px) and (orientation:portrait){
+ :root{--pad:18px}
+ .shell{min-height:100dvh}
+ .brand{gap:9px}.brand-mark{width:32px;height:32px;flex-basis:32px;font-size:19px;border-radius:9px}
+ h1{font-size:clamp(15px,4.5vw,19px)}.topbar{gap:8px}.top-actions{gap:7px}.fullscreen{min-width:44px;min-height:42px;padding:4px;font-size:9px}.status{flex-direction:column;align-items:flex-end;gap:3px}#clock{font-size:15px}
+ main{padding-top:18px;padding-bottom:16px}
+ .rail{gap:12px}.tile{flex-basis:105px}
+ .tile-art{border-radius:11px}
+ .detail{min-height:0;flex:1;align-items:center;margin-top:10px;padding:20px;gap:12px;border-radius:18px}
+ .detail-content{max-width:100%;flex:1;min-width:0}
+ .preview{width:clamp(66px,23vw,115px);border-radius:12px}
+ :is(#selected-title,.detail-title-measure){font-size:clamp(21px,6.2vw,30px);margin-bottom:9px}
+ :is(#selected-description,.detail-description-measure){font-size:12px;margin-bottom:15px}
+ .open{font-size:13px;padding:9px 14px;min-height:42px}
+ .touch-controls{min-height:200px;padding-top:15px;padding-bottom:20px}
+}
+@media (max-height:550px) and (orientation:landscape){
+ :root{--pad:22px}
+ .topbar{padding-top:10px;padding-bottom:9px}.brand-mark{width:28px;height:28px;flex-basis:28px;font-size:18px}h1{font-size:19px}
+ main{padding-top:10px;padding-bottom:10px;justify-content:flex-start}.section-heading{margin-bottom:4px}
+ .rail{padding-top:5px;padding-bottom:6px;gap:12px}.tile{flex-basis:88px;gap:4px}.tile-art{border-radius:10px}.tile-title{font-size:10px}
+ .detail{margin-top:5px;padding:12px 18px;border-radius:15px;min-height:115px;gap:12px}.detail-content{max-width:80%}.kind{margin-bottom:3px;font-size:9px}
+ :is(#selected-title,.detail-title-measure){font-size:21px;margin-bottom:4px}:is(#selected-description,.detail-description-measure){font-size:11px;margin-bottom:7px}.open{font-size:12px;padding:5px 14px;min-height:31px}
+ .preview{width:80px;border-radius:10px}
+ .touch-controls{padding-top:8px;padding-bottom:12px}.dpad{width:96px;height:96px;gap:2px}.touch-button{font-size:15px;border-radius:6px}.action-buttons .touch-button{width:54px;height:54px;font-size:19px}
+}
+@media(max-width:360px){.dpad{width:125px;height:125px}.action-buttons{gap:8px}.action-buttons .touch-button{width:60px;height:60px}.touch-controls{gap:7px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;scroll-behavior:auto!important}}
+/* ブラウザの通常表示でも縦スクロール不要。小さい表示領域は自動フィット。 */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+#viewport{position:fixed;inset:0;overflow:hidden;isolation:isolate;
+ /* セーフエリアは縮小する対象の外側に確保し、物理的な余白を維持。 */
+ padding:0;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px);
+ background:#0b1328;
+}
+.shell{width:100%;min-height:100%;transform-origin:top left;overflow:hidden}
+.topbar,.rail,.section-heading,.footer,.touch-controls{flex-shrink:0}
+main{flex:1 0 auto;min-width:0}
+.detail{flex-shrink:0;min-width:0}
+.detail-content{min-width:0}
+:is(#selected-description,.detail-description-measure){overflow-wrap:anywhere}
+.rail{min-width:0}
+@media (max-width:700px) and (orientation:portrait){
+ .detail{flex:1 0 auto;min-height:0;padding:clamp(13px,3.6vw,20px)}
+ .touch-controls{min-height:0;padding-top:clamp(9px,2vh,15px);padding-bottom:12px}
+ .dpad{width:clamp(112px,33vw,146px);height:clamp(112px,33vw,146px)}
+ .action-buttons .touch-button{width:clamp(52px,16vw,73px);height:clamp(52px,16vw,73px)}
+ .tile{flex-basis:clamp(77px,24vw,105px)}
+ .status .pad-status{max-width:92px;overflow:hidden;text-overflow:ellipsis}
+}
+@media (max-height:500px) and (orientation:landscape) and (pointer:coarse),(max-height:500px) and (orientation:landscape) and (any-pointer:coarse){
+ :root{--pad:clamp(10px,2vw,20px)}
+ .shell{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto minmax(min-content,1fr)}
+ .topbar{grid-column:1/-1;padding-top:6px;padding-bottom:6px}
+ .topbar .fullscreen{min-height:34px;padding:3px 8px}
+ .fullscreen-mark{font-size:17px}
+ main{grid-column:1;grid-row:2;padding:6px 0}
+ .rail{padding:5px var(--pad) 7px;gap:10px}
+ .tile{flex-basis:clamp(64px,12vw,88px);gap:3px}
+ .detail{min-height:0;padding:9px 12px;flex:1 0 auto;margin-top:5px}
+ :is(#selected-title,.detail-title-measure){font-size:clamp(16px,3vw,21px)}
+ .preview{width:clamp(53px,12vw,80px)}
+ .touch-controls{grid-column:2;grid-row:2;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:12px;border-top:0;border-left:1px solid var(--line);padding:10px;min-width:110px}
+ .dpad{width:102px;height:102px}
+ .action-buttons{gap:8px}
+ .action-buttons .touch-button{width:45px;height:45px;font-size:16px}
+ .action-buttons .touch-button span{font-size:10px}
+}
+@media (max-height:550px) and (pointer:fine){
+ .footer{padding-top:7px;padding-bottom:7px}
+ .hints{gap:8px}
+}
+/* 物理コントローラー使用中：仮想ボタンの領域もホーム画面に使用。 */
+.shell.gamepad-mode .touch-controls{display:none!important}
+.shell.gamepad-mode{display:flex;flex-direction:column}
+.shell.gamepad-mode main{width:100%;flex:1 0 auto}
+@media (max-width:700px) and (orientation:portrait){
+ .shell.gamepad-mode .tile{flex-basis:clamp(96px,28vw,140px)}
+ .shell.gamepad-mode .preview{width:clamp(84px,29vw,148px)}
+ .shell.gamepad-mode .detail{flex:1 0 auto}
+}
+@media (max-height:500px) and (orientation:landscape){
+ .shell.gamepad-mode .rail{gap:12px}
+ .shell.gamepad-mode .detail{flex:1 0 auto}
+ .shell.gamepad-mode .preview{width:clamp(64px,13vw,115px)}
+}
+/* iPhoneの長押し選択・リンクプレビュー・ドラッグを抑止。横スワイプは維持。 */
+html,body,#viewport,#viewport *{
+ -webkit-touch-callout:none;
+ -webkit-user-select:none;user-select:none;
+ -webkit-user-drag:none;
+ -webkit-tap-highlight-color:transparent;
+}
+.touch-controls,.touch-controls *,.touch-button{touch-action:none}
+.rail,.rail .tile,.rail .tile *{touch-action:pan-x}
+.open,.fullscreen{touch-action:manipulation}
+.notice{white-space:pre-line;line-height:1.65;pointer-events:none}
+/* Safe areaは外側のviewportで一括確保。内側で二重に余白を取らない。 */
+/* iOSのブラウザUIは、実際のドキュメントスクロールに反応して縮む。
+   ゲーム画面はstickyのまま表示領域に固定し、縦スワイプ用の余裕だけを追加。 */
+html.ios-toolbar-mode{
+ height:auto;min-height:100%;overflow-x:clip;overflow-y:auto;overscroll-behavior:auto;
+}
+html.ios-toolbar-mode body{
+ height:auto;min-height:calc(100vh + 220px);min-height:calc(100lvh + 220px);
+ overflow:visible;overscroll-behavior:auto;
+}
+html.ios-toolbar-mode body::after{content:"";display:block;height:220px;pointer-events:none}
+html.ios-toolbar-mode #viewport{
+ position:-webkit-sticky;position:sticky;inset:auto;top:0;left:0;
+ overflow:hidden;overflow:clip;touch-action:pan-x pan-y;
+}
+html.ios-toolbar-mode .shell{overflow:clip}
+html.ios-toolbar-mode .rail,html.ios-toolbar-mode .rail .tile,html.ios-toolbar-mode .rail .tile *{
+ touch-action:pan-x pan-y;
+}
+html.ios-toolbar-mode .detail,html.ios-toolbar-mode .preview,html.ios-toolbar-mode .section-heading{
+ touch-action:pan-y;
+}
+/* プレイ中もホームのDocumentと音声コンテキストを生かしたままにする。 */
+html.game-open,html.game-open body{height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+html.game-open body::after{display:none}
+html.game-open #viewport{visibility:hidden;pointer-events:none}
+.game-session[hidden]{display:none!important}
+.game-session{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:#0b1328;overflow:hidden;
+ padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}
+#game-frame-slot{flex:1;min-height:0;min-width:0;position:relative}
+#game-frame-slot iframe{display:block;width:100%;height:100%;border:0;background:#000}
+
+.game-home-button{
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ width:76px;height:36px;box-sizing:border-box;padding:4px 7px;
+ border:1px solid #6c90ad;border-radius:11px;background:#12263c;
+ color:#f1f8ff;font:700 11px/1 system-ui,sans-serif;
+ cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent
+}
+.game-home-button:active{background:#265274}
+.game-home-button:focus-visible{outline:2px solid #87d8ff;outline-offset:2px}
+.home-glyph{position:relative;display:block;flex:0 0 19px;width:19px;height:18px;background:currentColor;clip-path:polygon(0 43%,50% 0,100% 43%,87% 43%,87% 100%,60% 100%,60% 66%,40% 66%,40% 100%,13% 100%,13% 43%)}
+
+/* Only a compact home key, below the game in portrait, beside it in landscape.
+   Keep the game and controls entirely inside the remaining safe viewport. */
+.game-session{height:100dvh;bottom:auto}
+#game-home-dock[hidden]{display:none!important}
+#game-home-dock{position:absolute;z-index:21;left:max(4px,env(safe-area-inset-left,0px));bottom:max(4px,env(safe-area-inset-bottom,0px));display:flex;align-items:center;padding:0;min-height:0;background:transparent;pointer-events:none}
+#game-home-dock #game-home{pointer-events:auto}
+@media(any-pointer:coarse){
+ .game-session[data-game-id="brothers"] #game-home-dock{bottom:calc(max(4px,env(safe-area-inset-bottom,0px)) + 94px)}
+}
+@media(any-pointer:coarse) and (orientation:landscape){
+ .game-session[data-game-id="brothers"] #game-home-dock{bottom:calc(max(4px,env(safe-area-inset-bottom,0px)) + 72px)}
+}
+#game-home{width:auto;height:23px;padding:2px 7px;gap:4px;font-size:9px;border-radius:6px}
+#game-home .home-glyph{width:12px;height:12px;flex-basis:12px}
+/* 接続中のプレイヤーだけをヘッダー右側に小さく表示 */
+.device-strip{display:flex;align-items:center;justify-content:flex-end;gap:7px;margin-left:auto;flex:0 0 auto;max-width:100%;flex-wrap:wrap}
+.device-strip[hidden],.device-card[hidden],.pad-status[hidden]{display:none!important}
+.device-card{display:inline-flex;align-items:center;justify-content:center;gap:3px;padding:2px 0;border:0;background:transparent;color:var(--muted);font-size:10px;line-height:1.2;white-space:nowrap;font-variant-numeric:tabular-nums}
+.device-card strong{font-weight:700;color:var(--ink)}
+.device-card .device-glyph{font-size:13px;line-height:1}
+.device-card .device-state{min-width:4ch;text-align:right;color:#c9d9ee}
+.device-card[data-low=true] .device-state{color:#ffbe8b}
+.device-card:disabled{cursor:default;opacity:1}
+.device-card:not(:disabled):hover{color:var(--accent)}
+@media(max-width:900px){.topbar{flex-wrap:wrap;row-gap:4px}.device-strip{order:2;gap:6px;flex-wrap:wrap;margin-left:auto}.device-card{font-size:9px}.device-card .device-glyph{font-size:12px}}
+/* ゲームの切替で詳細欄の行数・ボタン幅・一覧の高さが変化しないよう、全タイトルの最大サイズを予約。 */
+.detail-content{flex:1 1 0;max-width:none;min-width:0}
+.detail-content .kind{white-space:nowrap}
+.detail-size-slot{display:grid;min-width:0}
+.detail-size-slot>*{grid-area:1/1;min-width:0}
+.detail-measure{visibility:hidden;pointer-events:none}
+.open-label-wrap{display:inline-grid;align-items:center}
+.open-label-wrap>* ,.open-label-wrap::after{grid-area:1/1}
+.open-label-wrap::after{content:"ゲームを起動";visibility:hidden;white-space:nowrap}
+.tile-title:before{content:"";display:block;width:14px;height:3px;margin:0 0 6px;background:transparent}
+
+/* 共通ポーズ画面: ゲームから独立したランチャー側の唯一のデザイン */
+#common-pause[hidden]{display:none!important}
+#common-pause{position:absolute;inset:0;z-index:30;display:flex;align-items:center;justify-content:center;background:rgba(3,8,16,.83);padding:12px}
+#common-pause-card{width:min(320px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:24px;border:1px solid #455f79;border-radius:18px;background:#101f33;color:#f4f8ff;box-shadow:0 16px 46px #0005;text-align:center;font-family:system-ui,sans-serif}
+#common-pause-card h2{font-size:22px;line-height:1.25;margin:0 0 18px;font-weight:750}
+#common-pause-card button{display:block;width:100%;min-height:44px;padding:8px 10px;border:1px solid #455f79;border-radius:11px;color:#f4f8ff;background:#16283e;font-size:15px;font-weight:750;line-height:1.3;cursor:pointer;touch-action:manipulation}
+#common-pause-card button[hidden]{display:none!important}#common-pause-card button+button{margin-top:9px}
+#common-pause-card button[data-selected="true"]{border:3px solid #9bdfff;background:#204563;outline:none;box-shadow:none;padding:6px 8px}
+#common-pause-card button:focus-visible{outline:3px solid #9bdfff;outline-offset:2px}
+#common-pause-card p{font-size:10px;line-height:1.5;color:#a8bfd3;margin:14px 0 0;white-space:normal;font-weight:400}
+@media(max-height:280px){#common-pause-card{padding:12px}#common-pause-card h2{margin-bottom:10px;font-size:19px}#common-pause-card button{min-height:36px}#common-pause-card p{margin-top:9px}}
+
+/* 既存のアイコン幅・縦横別サイズは変更しない。追加タイトルは横スクロールの中だけに収める。 */
+.rail{width:100%;max-width:100%;min-width:0;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+.rail .tile{flex-shrink:0}
+.rail .tile-title{max-height:var(--rail-title-height,none);overflow:hidden}
+.detail-size-slot{position:relative}
+.detail-size-slot>#selected-title,.detail-size-slot>#selected-description{position:absolute;inset:0;overflow:auto;scrollbar-width:thin}
+/* HD 16:9 固定キャンバス。元の1280×720時のタイル幅（15%=192px）を維持。 */
+#viewport{background:#080e1b}
+#viewport .shell{
+ --pad:66.56px;position:absolute;display:flex;flex-direction:column;
+ width:1280px;height:720px;min-height:720px;max-height:720px;
+ transform-origin:top left;overflow:hidden;isolation:isolate;
+}
+#viewport .shell .topbar{display:flex;flex-wrap:nowrap;gap:16px;min-height:65px;padding:10px var(--pad);flex:0 0 auto}
+#viewport .shell .brand{gap:13px}
+#viewport .shell .brand-mark{width:39px;height:39px;flex-basis:39px;font-size:24px;border-radius:12px}
+#viewport .shell h1{font-size:30px}
+#viewport .shell .top-actions{gap:12px}
+#viewport .shell .fullscreen{min-height:43px;padding:5px 9px;font-size:11px}
+#viewport .shell .fullscreen-mark{font-size:22px}
+#viewport .shell .status{flex-direction:row;align-items:center;gap:10px}
+#viewport .shell #clock{font-size:18px}
+#viewport .shell .device-strip{order:0;flex-wrap:wrap}
+#viewport .shell main{width:100%;flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:flex-start;padding:13px 0 12px}
+#viewport .shell .section-heading{margin:0 var(--pad) 8px}
+#viewport .shell .rail{width:100%;max-width:100%;flex:0 0 auto;gap:23px;padding:9px var(--pad) 12px;padding-inline-start:128px;scroll-padding-inline:128px var(--pad)}
+#viewport .shell .tile{flex:0 0 192px;gap:10px}
+#viewport .shell .tile-art{border-radius:15px}
+#viewport .shell .tile-title{font-size:14.72px}
+#viewport .shell .detail{flex:1 1 0;min-height:0;margin:12px var(--pad) 0;padding:16px 30px;gap:26px;border-radius:24px}
+#viewport .shell .detail-content{max-width:none;min-width:0;flex:1 1 0}
+#viewport .shell .kind{font-size:11px;margin-bottom:7px}
+#viewport .shell :is(#selected-title,.detail-title-measure){font-size:38px;line-height:1.18;margin-bottom:5px}
+#viewport .shell :is(#selected-description,.detail-description-measure){font-size:15px;line-height:1.4;margin-bottom:8px}
+#viewport .shell .preview{width:180px;max-height:100%;object-fit:contain;border-radius:18px}
+#viewport .shell .open{font-size:15px;min-height:40px;padding:7px 24px}
+#viewport .shell .footer{flex:0 0 auto;padding:10px var(--pad)}
+/* タッチコントローラーはHD画面の外、右側。画面と一緒に縮小しない。 */
+#viewport #touchControls[hidden]{display:none!important}
+#viewport #touchControls:not([hidden]){position:absolute;display:flex;box-sizing:border-box;
+ flex-direction:column;justify-content:center;align-items:center;gap:18px;padding:8px;
+ border-top:0;border-left:1px solid var(--line);background:#0a1126;
+ overflow:auto;transform:none;min-width:0;min-height:0}
+#viewport #touchControls .dpad{
+ width:clamp(88px,calc(var(--touch-panel-width,180px) - 20px),184px);
+ height:clamp(88px,calc(var(--touch-panel-width,180px) - 20px),184px);
+ flex:0 0 auto;gap:3px}
+#viewport #touchControls .touch-button{font-size:22px;border-radius:10px}
+#viewport #touchControls .action-buttons{display:flex;flex:0 0 auto;gap:8px;align-items:center;justify-content:center;width:100%}
+#viewport #touchControls .action-buttons .touch-button{
+ width:clamp(40px,calc((var(--touch-panel-width,180px) - 28px)/2),88px);
+ height:clamp(40px,calc((var(--touch-panel-width,180px) - 28px)/2),88px);
+ flex:0 0 auto;border-radius:50%;font-size:24px}
+#viewport #touchControls .action-buttons .touch-button span{font-size:12px}
+@media(max-height:300px){#viewport #touchControls:not([hidden]){gap:7px;justify-content:flex-start;padding-top:7px}}
+/* 縦画面だけは独立タッチパネルを下へ。HD表示部は上の空き領域で等比フィット。 */
+#viewport #touchControls[data-layout="bottom"]:not([hidden]){
+ flex-direction:row;justify-content:space-between;align-items:center;
+ gap:8px;padding:9px 14px;border-left:0;border-top:1px solid var(--line);
+}
+#viewport #touchControls[data-layout="bottom"] .dpad{
+ width:var(--touch-dpad-size,146px);height:var(--touch-dpad-size,146px);
+}
+#viewport #touchControls[data-layout="bottom"] .action-buttons{width:auto;gap:8px}
+#viewport #touchControls[data-layout="bottom"] .action-buttons .touch-button{
+ width:var(--touch-action-size,73px);height:var(--touch-action-size,73px);
+}
+
+#viewport .shell.gamepad-mode .footer{display:flex}
+</style>
+<link rel="stylesheet" href="console.css"><link rel="stylesheet" href="pause-ui.css">
+</head>
+<body>
+<div id="screen-dimmer" aria-hidden="true"></div>
+<div id="viewport"><div class="shell" id="shell">
+ <header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true">S</span><h1>しょーでんゲームズ</h1></div>
+  <div class="device-strip" id="device-strip" aria-label="接続中のプレイヤーとBluetooth機器の電池残量" hidden>
+   <button class="device-card" type="button" data-device-slot="0" hidden disabled><strong>1</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="1" hidden disabled><strong>2</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="2" hidden disabled><strong>3</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="3" hidden disabled><strong>4</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="4" hidden disabled><strong>5</strong><span class="device-glyph" aria-hidden="true">🎮</span><span class="device-state">--%</span></button>
+   <button class="device-card" type="button" data-device-slot="5" hidden><span class="device-glyph" aria-hidden="true">🎧</span><span class="device-state">--%</span></button>
+  </div>
+  <div class="top-actions">
+   <div class="status" id="status"><span class="pad-status" hidden><span class="dot"></span><span id="pad-text">未接続</span></span><time id="clock"></time></div>
+   <button class="fullscreen sound-test" id="sound-test" type="button" aria-label="操作音を確認・有効化" title="操作音を鳴らす"><span class="fullscreen-mark" aria-hidden="true">♫</span><span>音確認</span></button>
+   <button class="fullscreen" id="fullscreen" type="button" aria-label="全画面にする" aria-pressed="false"><span class="fullscreen-mark" id="fullscreen-mark" aria-hidden="true">⛶</span><span id="fullscreen-label">全画面</span></button>
+  </div>
+ </header>
+ <main>
+   <div class="section-heading"><h2>ホーム</h2><span class="item-count" id="count"></span></div>
+   <nav class="rail" id="rail" aria-label="ホームのアプリとゲーム"><a class="tile" href="しょーでんストア.html" data-kind="store" data-id="store" data-description="おすすめ・検索からゲームをゲットしてホームに追加できます。" aria-label="しょーでんストア" tabindex="-1"><span class="tile-art"><img src="icons/しょーでんストアアイコン.webp" alt="" draggable="false"></span><span class="tile-title">しょーでんストア</span></a>
+    <a class="tile" href="https://x.com/tF9IIOylmBimfLh" data-kind="x" data-description="しょーでんのXを開く" aria-label="しょーでんのX" tabindex="0" >
+      <span class="tile-art"><img src="icons/X.webp" alt="" draggable="false"></span>
+      <span class="tile-title">しょーでんのX</span>
+    </a>
+<a class="tile" href="https://www.youtube.com/@1-rs1vx" data-kind="youtube" data-description="しょーでんのYouTubeチャンネルを開く" aria-label="しょーでんのYouTube" tabindex="-1" >
+      <span class="tile-art"><img src="icons/YouTube.png" alt="" draggable="false"></span>
+      <span class="tile-title">しょーでんのYouTube</span>
+    </a>
+
+
+
+   
+    
+<a class="tile" href="設定.html" data-kind="settings" data-id="settings" data-description="一般・接続・操作・音量・画面・データ設定" aria-label="設定" tabindex="-1"><span class="tile-art"><img src="icons/設定アイコン.webp" alt="" draggable="false"></span><span class="tile-title">設定</span></a>
+   </nav>
+   <section class="detail" id="detail" aria-label="選択中のタイトル">
+    <div class="detail-content">
+     <div class="kind" id="kind">SNS</div>
+     <div class="detail-size-slot" id="title-size-slot"><h2 id="selected-title" aria-live="polite">しょーでんのX</h2></div>
+     <div class="detail-size-slot" id="description-size-slot"><p id="selected-description">しょーでんのXを開く</p></div>
+     <a class="open" id="open" href="https://x.com/tF9IIOylmBimfLh"><span class="open-label-wrap"><span id="open-label">開く</span></span><span aria-hidden="true">›</span></a>
+    </div>
+    <img class="preview" id="preview" alt="" draggable="false">
+   </section>
+ </main>
+ <footer class="footer">
+   <span>しょーでん制作</span>
+   <div class="hints" id="hints"><span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span></div>
+ </footer>
+ </div><!-- HDゲーム表示部分のみ -->
+ <section class="touch-controls" id="touchControls" aria-label="タッチコントローラー" hidden>
+   <div class="dpad">
+    <button class="touch-button up" type="button" data-action="up" aria-label="上">▲</button>
+    <button class="touch-button left" type="button" data-action="left" aria-label="左">◀</button>
+    <span class="dpad-core" aria-hidden="true"></span>
+    <button class="touch-button right" type="button" data-action="right" aria-label="右">▶</button>
+    <button class="touch-button down" type="button" data-action="down" aria-label="下">▼</button>
+   </div>
+   <div class="action-buttons">
+    <button class="touch-button" data-action="back" type="button" aria-label="戻る">↶<span>戻る</span></button>
+    <button class="touch-button confirm" data-action="confirm" type="button" aria-label="決定">✓<span>決定</span></button>
+   </div>
+ </section>
+</div>
+<div class="notice" id="notice" role="status" hidden></div>
+<section class="game-session" id="game-session" aria-label="ゲームプレイ画面" hidden>
+ <div id="game-frame-slot">
+ <div id="common-pause" role="dialog" aria-modal="true" aria-labelledby="common-pause-title" hidden>
+  <div id="common-pause-card"><h2 id="common-pause-title">ポーズ</h2>
+   <button id="common-pause-resume" type="button" data-selected="true">ゲーム再開</button>
+   <button id="common-pause-title-return" type="button" data-selected="false" hidden>タイトルに戻る</button>
+   <button id="common-pause-home" type="button" data-selected="false">ホームに戻る</button>
+   <p>↑↓ / 左スティック　× / A 決定　○ / B 戻る</p>
+  </div>
+ </div>
+ </div><div id="game-home-dock"><button id="game-home" class="game-home-button" type="button" aria-label="しょーでんゲームズのホームに戻る" title="ホームへ戻る（Homeキー / SHARE・Create・View / L3＋R3長押し）"><span class="home-glyph" aria-hidden="true"></span><span class="home-caption">しょーでんゲームズ ホーム</span></button></div>
+
+</section>
+<script src="console-layout.js"></script>
+<script src="controller.js"></script>
+<script src="game-library.js?v=20261227-super-3"></script>
+<script src="system-settings.js"></script>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+let osPrefs=ShoodenSettings.read().prefs;
+function applyOsPrefs(prefs){
+ osPrefs=prefs;
+ document.documentElement.style.setProperty('--screen-dim',String(1-prefs.brightness/100));
+ if(gameAudioBus?.destination)gameAudioBus.destination.gain.value=ShoodenSettings.gameGain(prefs);
+}
+window.addEventListener('storage',e=>{if(e.key===ShoodenSettings.key)applyOsPrefs(ShoodenSettings.read().prefs);});
+const tiles=Array.from(document.querySelectorAll('.tile'));
+const staticTiles=tiles.slice();
+function refreshGames(bind=false){
+ const known=ShoodenLibrary.read().ids;
+ const oldIds=tiles.filter(t=>t.dataset.kind==='game').map(t=>t.dataset.id);
+ if(JSON.stringify(known)===JSON.stringify(oldIds))return false;
+ for(const tile of tiles.slice(staticTiles.length))tile.remove();
+ tiles.splice(staticTiles.length);
+ for(const id of known){
+  const game=ShoodenLibrary.catalog.find(g=>g.id===id);if(!game)continue;
+  const tile=document.createElement('a');tile.className='tile';tile.href='./'+game.file;tile.dataset.kind='game';tile.dataset.id=id;tile.dataset.description=game.description;tile.setAttribute('aria-label',game.title);tile.tabIndex=-1;
+  const art=document.createElement('span');art.className='tile-art';const img=document.createElement('img');img.src='./'+game.icon;img.alt='';img.draggable=false;art.append(img);
+  const label=document.createElement('span');label.className='tile-title';label.textContent=game.title;tile.append(art,label);
+  tiles.push(tile);document.getElementById('rail').append(tile);if(bind)bindTile(tile,tiles.length-1);
+ }
+ return true;
+}
+refreshGames();
+ // Measure only the original six cards, whose sizes were supplied by the user.
+ // New games can grow the scrollable list, not the reserved launcher layout.
+ const layoutReferenceTiles=[...staticTiles,...ShoodenLibrary.catalog.map(g=>{
+  const el=document.createElement('div');el.dataset.description=g.description;
+  const label=document.createElement('span');label.className='tile-title';label.textContent=g.title;el.append(label);return el;
+ })];
+ for(const tile of layoutReferenceTiles){
+ const title=document.createElement('h2'),description=document.createElement('p');
+ title.className='detail-title-measure detail-measure';
+ description.className='detail-description-measure detail-measure';
+ title.textContent=tile.querySelector('.tile-title').textContent;
+ description.textContent=tile.dataset.description;
+ title.setAttribute('aria-hidden','true');description.setAttribute('aria-hidden','true');
+ $('title-size-slot').appendChild(title);$('description-size-slot').appendChild(description);
+}
+const rail=$('rail'),open=$('open'),fullscreen=$('fullscreen');
+const viewport=$('viewport'),shell=$('shell'),touchControls=$('touchControls');
+const gameHost=$('game-session'),gameSlot=$('game-frame-slot');
+let gameSession=null,gameFrame=null,gameHomeUrl='',homePadLocked=false;
+let childPadConnected=false,gameAudioBus=null;applyOsPrefs(osPrefs);
+let commonPaused=false,commonChoice=0,commonPadPrevious=new Map(),commonPauseFrame=null;
+const commonOverlay=$('common-pause'),commonButtons=[$('common-pause-resume'),$('common-pause-title-return'),$('common-pause-home')];
+function commonVisibleButtons(){return commonButtons.filter(b=>!b.hidden)}
+function commonGameWindow(){try{return gameFrame?.contentWindow||null}catch{return null}}
+function commonGameSupportsPause(){try{return typeof commonGameWindow()?.shoodenSetPaused==='function'}catch{return false}}
+function commonSelect(index,focus=false){
+ const buttons=commonVisibleButtons();commonChoice=((index%buttons.length)+buttons.length)%buttons.length;
+ commonButtons.forEach(b=>{b.dataset.selected=String(b===buttons[commonChoice]);b.tabIndex=b===buttons[commonChoice]?0:-1});
+ if(focus)buttons[commonChoice].focus({preventScroll:true});
+}
+function showCommonPause(){
+ if(gameSession===null||commonPaused||!commonGameSupportsPause())return false;
+ // The game owns its actual simulation state; the launcher owns the single dialog.
+ const child=commonGameWindow();try{if(child.shoodenSetPaused(true)===false)return false;}catch{return false}
+ commonPaused=true;commonPauseFrame=gameFrame;commonOverlay.hidden=false;gameFrame.inert=true;
+ try{$('common-pause-title-return').hidden=typeof child.shoodenReturnToTitle!=='function'}catch{$('common-pause-title-return').hidden=true}
+ commonSelect(0,true);syncGameHomeDock();return true;
+}
+function clearCommonPause(resume=true){
+ if(!commonPaused)return false;
+ let frame=commonPauseFrame;commonPaused=false;commonPauseFrame=null;commonOverlay.hidden=true;
+ if(frame){frame.inert=false;if(resume){try{frame.contentWindow.shoodenSetPaused(false)}catch{}if(frame===gameFrame)frame.focus({preventScroll:true})}}
+ syncGameHomeDock();return true;
+}
+function commonReturnToTitle(){let child=commonGameWindow();if(typeof child?.shoodenReturnToTitle!=='function')return;clearCommonPause();child.shoodenReturnToTitle()}
+function commonConfirm(){let chosen=commonVisibleButtons()[commonChoice];if(chosen===$('common-pause-resume'))clearCommonPause();else if(chosen===$('common-pause-title-return'))commonReturnToTitle();else returnFromGame()}
+function commonInput(cmd){
+ if(!commonPaused)return false;
+ if(cmd==='up'||cmd==='down')commonSelect(commonChoice+(cmd==='up'?-1:1),true);
+ else if(cmd==='confirm')commonConfirm();
+ else if(cmd==='back'||cmd==='pause')clearCommonPause();
+ return true;
+}
+window.shoodenRequestPause=(owner)=>owner===commonGameWindow()&&showCommonPause();
+function ownPausePad(p){
+ if(!p||!commonGameSupportsPause())return false;
+ const id=(p.index??0)+':'+(p.id||'pad'),down=i=>!!(p.buttons?.[i]?.pressed||p.buttons?.[i]?.value>.5);
+ const y=p.axes?.[1]||0,b={pause:down(9),confirm:down(0),back:down(1),up:down(12)||y<-.55,down:down(13)||y>.55};
+ const old=commonPadPrevious.get(id);commonPadPrevious.set(id,b);
+ if(!old)return commonPaused;
+ const edge=k=>b[k]&&!old[k];
+ if(edge('pause')){if(commonPaused)clearCommonPause();else showCommonPause();return true}
+ if(commonPaused){if(edge('up'))commonInput('up');else if(edge('down'))commonInput('down');if(edge('back'))commonInput('back');else if(edge('confirm'))commonInput('confirm');return true}
+ return false;
+}
+window.shoodenCommonPausePad=(owner,p)=>owner===commonGameWindow()&&ownPausePad(p);
+commonButtons[0].addEventListener('click',()=>clearCommonPause());
+$('common-pause-title-return').addEventListener('click',commonReturnToTitle);
+$('common-pause-home').addEventListener('click',()=>returnFromGame());
+commonButtons.forEach(button=>button.addEventListener('pointerenter',()=>{if(commonPaused&&!button.hidden)commonSelect(commonVisibleButtons().indexOf(button))}));
+
+function syncGameHomeDock(parentConnected=!!getConnectedPads().length){
+ const dock=$('game-home-dock');if(dock)dock.hidden=!!(parentConnected||!touchControls.hidden||childPadConnected||commonPaused||['store','settings'].includes(tiles[gameSession]?.dataset.kind));
+}
+const gameHomeHold=new Map();
+const wiredGameDocuments=new WeakSet();
+let fitScale=1,fitQueued=false;
+ function lockRailTitleHeight(){
+  rail.style.removeProperty('--rail-title-height');
+  let max=0;for(const tile of tiles){const label=tile.querySelector('.tile-title');if(label)max=Math.max(max,label.offsetHeight)}
+  if(max>0)rail.style.setProperty('--rail-title-height',Math.ceil(max)+'px');
+ }
+// ブラウザのアドレスバー・ウィンドウサイズ・画面回転にも追従。
+// レイアウトの自然な実寸を測り、縦横どちらも収まるまで縮小する。
+function fitViewport(){
+ if(!viewport||!shell)return;
+ const vv=window.visualViewport;
+ const layoutWidth=document.documentElement.clientWidth||window.innerWidth||1;
+ const visualAtNormal=vv&&(!vv.scale||Math.abs(vv.scale-1)<.01);
+ const fullWidth=Math.floor(visualAtNormal&&vv.width>0?Math.min(layoutWidth,vv.width):layoutWidth);
+ const fullHeight=Math.floor(visualAtNormal&&vv.height>0?vv.height:(window.innerHeight||document.documentElement.clientHeight||1));
+ if(fullWidth<1||fullHeight<1)return;
+ viewport.style.width=fullWidth+'px';viewport.style.height=fullHeight+'px';
+ if(gameHost){gameHost.style.width=fullWidth+'px';gameHost.style.height=fullHeight+'px';gameHost.style.left=(visualAtNormal?vv.offsetLeft||0:0)+'px';gameHost.style.top=(visualAtNormal?vv.offsetTop||0:0)+'px';}
+ // ノッチ、Dynamic Island、角丸、ホームインジケーターを避けるため、
+ // ブラウザが返す四辺のセーフエリアを引いた領域だけで拡大縮小する。
+ const computed=window.getComputedStyle?.(viewport);
+ const px=value=>Math.max(0,Math.ceil(parseFloat(value)||0));
+ const inset=v=>{const n=px(v);return n>0?n+2:0}; // 2pxの余裕を報告された切り欠きから追加
+ const safe={top:inset(computed?.paddingTop),right:inset(computed?.paddingRight),bottom:inset(computed?.paddingBottom),left:inset(computed?.paddingLeft)};
+ // Both the touch panel and 16:9 plane share one geometry across every section.
+ const hdWidth=1280,hdHeight=720;
+ const mobileLike=window.matchMedia('(pointer:coarse), (any-pointer:coarse), (max-width:700px)').matches;
+ const kind=gameSession===null?'home':tiles[gameSession]?.dataset.kind;
+ // Native search uses the same 16:9 frame. The keyboard can reduce the
+ // available height but never replaces the store layout with a different one.
+ const portrait=window.matchMedia('(orientation: portrait)').matches;
+ const geometry=ShoodenConsole.screen(fullWidth,fullHeight,safe,{kind,physical:physicalMode,mobile:mobileLike,portrait});
+ const showTouch=geometry.panel.visible;
+ const {x,y,scale,panel}=geometry;
+ if(touchControls){
+  touchControls.hidden=!showTouch;touchControls.dataset.layout=panel.bottom?'bottom':'right';
+  touchControls.style.left=panel.x+'px';touchControls.style.top=panel.y+'px';
+  touchControls.style.width=panel.width+'px';touchControls.style.height=panel.height+'px';
+  touchControls.style.setProperty('--touch-panel-width',panel.width+'px');
+  if(panel.bottom){
+   const dpad=Math.max(56,Math.min(174,Math.floor(panel.width*.40),panel.height-20));
+   const actionSize=Math.max(32,Math.min(82,Math.floor((panel.width-dpad-38)/2),panel.height-20));
+   touchControls.style.setProperty('--touch-dpad-size',dpad+'px');
+   touchControls.style.setProperty('--touch-action-size',actionSize+'px');
+  }
+ }
+ fitScale=scale;
+ if(gameSession!==null){
+  gameHost.dataset.nativeTouch=String(geometry.native);
+  gameSlot.style.width=geometry.frameWidth+'px';gameSlot.style.height=geometry.frameHeight+'px';
+  gameSlot.style.left=geometry.frameX+'px';gameSlot.style.top=geometry.frameY+'px';
+  gameSlot.style.transform='scale('+geometry.frameScale+')';
+  return;
+ }
+ shell.style.width=hdWidth+'px';shell.style.height=hdHeight+'px';shell.style.minHeight=hdHeight+'px';
+ shell.style.left=x+'px';
+ shell.style.top=y+'px';
+ shell.style.transform='scale('+scale+')';
+ lockRailTitleHeight();
+ revealSelected(false,true);
+}
+function scheduleFit(){
+ if(fitQueued)return;
+ fitQueued=true;
+ requestAnimationFrame(()=>{fitQueued=false;fitViewport();});
+}
+function revealSelected(smooth=true,force=false){
+ const tile=tiles[selected];if(!tile)return;
+  const a=tile.getBoundingClientRect(),b=rail.getBoundingClientRect(),scale=Math.max(.01,fitScale);
+  const max=Math.max(0,rail.scrollWidth-rail.clientWidth);if(!max)return;
+  // Xへ戻ったときは開始の余白まで復元。最後のカードも終端の余白まで見せる。
+  if(selected===0||selected===tiles.length-1){
+   const endpoint=selected===0?0:max;
+   if(Math.abs(rail.scrollLeft-endpoint)>.5)rail.scrollTo({left:endpoint,behavior:smooth&&!reduced?'smooth':'auto'});
+   return;
+  }
+  const left=(a.left-b.left)/scale,right=(a.right-b.left)/scale,visible=rail.clientWidth;
+  // Scroll just far enough to show the selected icon. Clamp to the actual rail extent.
+  let destination=rail.scrollLeft;
+  if(right-left>visible-12)destination+=(left+right-visible)/2;
+  else if(left<6)destination+=left-6;
+  else if(right>visible-6)destination+=right-visible+6;
+  destination=Math.max(0,Math.min(max,destination));
+  if(Math.abs(destination-rail.scrollLeft)>.5)rail.scrollTo({left:destination,behavior:smooth&&!reduced?'smooth':'auto'});
+}
+window.addEventListener('resize',scheduleFit);
+window.addEventListener('orientationchange',()=>{
+ scheduleFit();
+ // 回転直後のiOSではセーフエリア値が後から更新されることがある。
+ setTimeout(scheduleFit,120);setTimeout(scheduleFit,350);
+});
+window.visualViewport?.addEventListener('resize',scheduleFit);
+window.visualViewport?.addEventListener('scroll',scheduleFit);
+document.addEventListener('fullscreenchange',scheduleFit);
+document.addEventListener('webkitfullscreenchange',scheduleFit);
+document.fonts?.ready?.then(scheduleFit);
+let selected=0, zone='rail', launching=false;
+let audioContext=null,noticeTimer,audioPrimed=false;
+const soundFiles={move:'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',confirm:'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'};
+const soundBuffers={},mediaPlayers={};
+let soundReady=false,lastSoundNotice=0;
+function unlockAudio(event){
+ try{
+  const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return null;
+  if(!audioContext||audioContext.state==='closed'){audioContext=new AC();audioPrimed=false;}
+  if(audioContext.state!=='running')audioContext.resume().catch(()=>{});
+  // Prime the shared context inside an actual trusted input, not a gamepad poll.
+  if(event?.isTrusted&&(!audioPrimed||audioContext.state!=='running')){
+   try{
+    const source=audioContext.createBufferSource();source.buffer=audioContext.createBuffer(1,1,22050);
+    source.connect(audioContext.destination);source.onended=()=>{try{source.disconnect()}catch{}};source.start(0);audioPrimed=true;
+   }catch(e){}
+  }
+  return audioContext;
+ }catch{return null;}
+}
+// The game is a same-origin iframe. Reuse this already unlocked context, with
+// an isolated output bus so returning home never leaves game audio playing.
+function releaseGameAudio(){
+ try{gameFrame?.contentWindow?.shoodenDisposeAudio?.();}catch(e){}
+ try{gameAudioBus?.destination?.disconnect();}catch(e){}
+ gameAudioBus=null;
+}
+window.shoodenGetGameAudio=(owner,event)=>{
+ if(!gameFrame||owner!==gameFrame.contentWindow)return null;
+ const ac=unlockAudio(event);
+ if(!ac)return null;
+ if(!gameAudioBus||gameAudioBus.context!==ac){
+  try{gameAudioBus?.destination?.disconnect();}catch(e){}
+  try{const output=ac.createGain();output.gain.value=ShoodenSettings.gameGain(osPrefs);output.connect(ac.destination);gameAudioBus={context:ac,destination:output};}
+  catch(e){return null;}
+ }
+ return gameAudioBus;
+};
+// タップ終了・クリックでも有効化するため、iOS等の操作イベントに対応。
+for(const event of ['pointerdown','pointerup','touchend','click','keydown']){
+ document.addEventListener(event,unlockAudio,{capture:true,passive:true});
+}
+function bufferFor(ac,kind){
+ if(soundBuffers[kind]?.context===ac)return soundBuffers[kind].buffer;
+ const raw=atob(soundFiles[kind]),bytes=new Uint8Array(raw.length);
+ for(let i=0;i<raw.length;i++)bytes[i]=raw.charCodeAt(i);
+ const view=new DataView(bytes.buffer),rate=view.getUint32(24,true),length=view.getUint32(40,true)/2;
+ const buffer=ac.createBuffer(1,length,rate),channel=buffer.getChannelData(0);
+ for(let i=0;i<length;i++)channel[i]=view.getInt16(44+i*2,true)/32768;
+ soundBuffers[kind]={context:ac,buffer};return buffer;
+}
+function playContext(ac,kind){
+ if(!ac||ac.state!=='running')return false;
+ try{
+  const source=ac.createBufferSource();source.buffer=bufferFor(ac,kind);
+  const gain=ac.createGain();gain.gain.value=ShoodenSettings.uiGain(osPrefs);source.connect(gain);gain.connect(ac.destination);source.onended=()=>{try{gain.disconnect()}catch{}};source.start(0);
+  soundReady=true;return true;
+ }catch{return false;}
+}
+function audioBlocked(){
+ const now=Date.now();
+ if(now-lastSoundNotice>3500){
+  lastSoundNotice=now;
+  showNotice('音が出ない場合は右上の「音確認」を一度押してください。');
+ }
+}
+function getPlayer(kind){
+ if(!mediaPlayers[kind]){
+  const player=new Audio('data:audio/wav;base64,'+soundFiles[kind]);
+  player.preload='auto';mediaPlayers[kind]=player;
+ }
+ return mediaPlayers[kind];
+}
+try{getPlayer('move');getPlayer('confirm');}catch{}
+function effect(kind){
+ if(!["move","confirm"].includes(kind)||ShoodenSettings.uiGain(osPrefs)<=0)return;
+ const ac=unlockAudio();
+ if(playContext(ac,kind))return;
+ // Web Audio が一時停止中・非対応でも、埋め込みWAVを直接再生する。
+ const requested=Date.now();
+ try{
+  const player=getPlayer(kind);
+  player.muted=false;player.volume=ShoodenSettings.uiGain(osPrefs);
+  try{player.currentTime=0;}catch{}
+  const pending=player.play();
+  if(pending&&typeof pending.then==='function'){
+   pending.then(()=>{soundReady=true;}).catch(error=>{
+    if(error?.name==='AbortError')return;
+    if(Date.now()-requested<220&&playContext(ac,kind))return;
+    audioBlocked();
+   });
+  }else soundReady=true;
+ }catch{
+  if(!playContext(ac,kind))audioBlocked();
+ }
+}
+window.shoodenUiSound=(owner,kind,event)=>{
+ if(!gameFrame||owner!==gameFrame.contentWindow||!['store','settings'].includes(tiles[gameSession]?.dataset.kind)||!['move','confirm'].includes(kind))return false;
+ if(ShoodenSettings.uiGain(osPrefs)>0){unlockAudio(event);effect(kind);}return true;
+};
+const soundTest=$('sound-test');
+soundTest.addEventListener('click',()=>{unlockAudio();effect('move');});
+function showNotice(message,duration=3500){
+ const n=$('notice');n.textContent=message;n.hidden=false;clearTimeout(noticeTimer);
+ noticeTimer=setTimeout(()=>{n.hidden=true;},duration);
+}
+function isFullscreen(){return !!(document.fullscreenElement||document.webkitFullscreenElement);}
+function isStandalone(){return navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;}
+function isAppleMobile(){return /iPhone|iPad|iPod/i.test(navigator.userAgent||'')||(/Macintosh/i.test(navigator.userAgent||'')&&navigator.maxTouchPoints>1);}
+function configureToolbarMode(){
+ // 通常ブラウザでのみスクロールを許可。デスクトップ・Webアプリ表示は従来の固定レイアウト。
+ document.documentElement.classList.toggle('ios-toolbar-mode',isAppleMobile()&&!isStandalone()&&!isFullscreen());
+}
+function getConnectedPads(){
+ const pads=ShoodenPad.readLocal();
+ if(pads.length)return pads;
+ try{return gameFrame?.contentWindow?.ShoodenPad?.readLocal?.()||[]}catch{return []}
+}
+function inputPads(){return getConnectedPads();}
+window.shoodenHostedPads=inputPads;
+
+function syncFullscreen(){
+ const native=isFullscreen(),standalone=isStandalone(),active=native||standalone;
+ configureToolbarMode();
+ const appleFallback=isAppleMobile()&&!document.documentElement.requestFullscreen&&!document.documentElement.webkitRequestFullscreen;
+ fullscreen.setAttribute('aria-pressed',String(active));
+ fullscreen.setAttribute('aria-label',native?'全画面を解除':standalone?'アプリ表示中':appleFallback?'Safariの画面拡大方法':'全画面にする');
+ $('fullscreen-label').textContent=native?'解除':standalone?'全画面中':appleFallback?'画面拡大':'全画面';
+ $('fullscreen-mark').textContent=active?'▣':'⛶';
+}
+function showFullscreenHelp(){
+ if(isAppleMobile()){
+  const chrome=/CriOS/i.test(navigator.userAgent||'');
+  if(isStandalone()){
+   showNotice('コントローラーが反応しない場合は通常のSafariで同じサイトを開いてください。\nホーム画面へ追加する場合は「Webアプリとして開く」をオフにしてください。',14000);
+  }else{
+   showNotice(chrome?'画面の空いている部分を下から上にスワイプしてください。Chromeがツールバーを隠せる場合に表示領域が広がります。':'画面の空いている部分を下から上にスワイプしてください。Safariのページメニュー → その他 →「ツールバーを非表示」も試せます。',14000);
+  }
+ }else showNotice('このブラウザは全画面表示に対応していないか、制限されています。全画面ボタンを直接タップしてください。',6000);
+}
+async function toggleFullscreen(){
+ const root=document.documentElement;
+ if(isStandalone()&&!isFullscreen()){
+  if(isAppleMobile()&&!getConnectedPads().length)showFullscreenHelp();
+  else showNotice('アプリ表示中です。コントローラーが反応しないときはSafariの通常タブで開いてください。',8000);
+  return;
+ }
+ try{
+  if(isFullscreen()){
+   const exit=document.exitFullscreen||document.webkitExitFullscreen;
+   if(!exit)throw Error('unsupported');await exit.call(document);
+  }else{
+   const request=root.requestFullscreen||root.webkitRequestFullscreen;
+   if(!request)throw Error('unsupported');await request.call(root);
+  }
+  syncFullscreen();
+ }catch{showFullscreenHelp();}
+}
+document.addEventListener('fullscreenchange',syncFullscreen);
+document.addEventListener('webkitfullscreenchange',syncFullscreen);
+fullscreen.addEventListener('click',()=>{effect('confirm');toggleFullscreen();});
+fullscreen.addEventListener('focus',()=>{zone='fullscreen';fullscreen.dataset.focused='true';open.dataset.focused='false';});
+fullscreen.addEventListener('blur',()=>{fullscreen.dataset.focused='false';});
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function remember(){try{if(osPrefs.restoreSelection)sessionStorage.setItem('shooden-selected',String(selected));else sessionStorage.removeItem('shooden-selected');}catch{}}
+function select(index,opts={}){
+ selected=Math.max(0,Math.min(tiles.length-1,index));
+ const tile=tiles[selected],kind=tile.dataset.kind;
+ tiles.forEach((el,i)=>{el.tabIndex=i===selected?0:-1;if(i===selected)el.setAttribute('aria-current','true');else el.removeAttribute('aria-current');});
+ $('count').textContent=(selected+1)+' / '+tiles.length;
+ $('selected-title').textContent=tile.querySelector('.tile-title').textContent;
+ $('selected-description').textContent=tile.dataset.description;
+ $('kind').textContent=kind==='game'?'ブラウザゲーム':kind==='x'?'SNS · X':kind==='youtube'?'動画 · YouTube':kind==='store'?'ゲームストア':'システム設定';
+ $('open-label').textContent=kind==='game'?'ゲームを起動':kind==='store'?'ストアを開く':'開く';
+ open.href=tile.href;
+ $('preview').src=tile.querySelector('img').src;
+ $('detail').style.setProperty('--glow',kind==='youtube'?'#8a293c':kind==='x'?'#31466c':'#285d79');
+ open.dataset.focused=String(zone==='open');
+ fullscreen.dataset.focused=String(zone==='fullscreen');
+ if(opts.focus){(zone==='fullscreen'?fullscreen:zone==='open'?open:tile).focus({preventScroll:true});}
+ if(opts.scroll!==false)revealSelected(!opts.instant);
+}
+// 同じDocumentにゲームを表示するため、ホームに戻っても音声の許可とコンテキストが失われにくい。
+function resumeHomeAudio(){
+ if(document.hidden)return;
+ if(audioContext&&audioContext.state!=='running'){
+  try{audioContext.resume().catch(()=>{});}catch{}
+ }
+}
+function restoreHomeAudio(){
+ resumeHomeAudio();
+ // iOSの音声セッションが戻るタイミングに備えて再試行。操作音そのものは操作時にのみ再生。
+ setTimeout(resumeHomeAudio,80);setTimeout(resumeHomeAudio,280);
+}
+window.addEventListener('focus',restoreHomeAudio);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)restoreHomeAudio();});
+function hideGame(){
+ if(gameSession===null)return;
+ const index=gameSession;
+  clearCommonPause(false);commonPadPrevious.clear();
+ releaseGameAudio();
+ viewport.appendChild(touchControls);
+ gameSession=null;homePadLocked=true;gameHomeHold.clear();childPadConnected=false;syncGameHomeDock();
+ if(gameFrame){gameFrame.remove();gameFrame=null;}
+ gameHost.hidden=true;
+ viewport.inert=false;viewport.removeAttribute('aria-hidden');
+ document.documentElement.classList.toggle('game-open',false);
+ launching=false;zone='rail';
+ refreshGames(true);select(index,{focus:true,instant:true});
+ restoreHomeAudio();scheduleFit();
+}
+function homeAddress(value,base){
+ try{
+  const u=new URL(value,base);
+  const path=u.pathname.replace(/\/index\.html?$/i,'/');
+  return u.origin+path;
+ }catch{return '';}
+}
+function isHomeAddress(value,base){
+ const home=homeAddress(gameHomeUrl||location.href,location.href);
+ const target=homeAddress(value,base||gameHomeUrl||location.href);
+ return !!(home&&target===home);
+}
+function isReturnControl(control,childURL){
+ const labels=[control.textContent,control.getAttribute?.('aria-label'),control.value,control.getAttribute?.('title')];
+ const named=labels.some(v=>typeof v==='string'&&/(?:ゲーム|タイトル)一覧(?:に|へ)?(?:戻る|もどる)|^(?:←|‹|＜)?(?:ゲーム|タイトル)一覧(?:へ)?$/.test(v.replace(/[\s　]+/g,'')));
+ const href=control.getAttribute?.('href')||control.href;
+ return named||!!(href&&isHomeAddress(href,childURL));
+}
+function onGameFrameLoad(frame){
+ if(gameFrame!==frame)return;
+ try{
+  const child=frame.contentDocument,childURL=frame.contentWindow.location.href;
+  // 同じサイトの一覧にゲーム内で移動したとき、子フレームの一覧ではなく親へ戻す。
+  if(isHomeAddress(childURL)||child&&(
+    child.querySelector('#viewport .tile')||
+    /^(しょーでんゲームズ|しょーでんのブラウザゲーム)$/.test(child.title||'')
+  )){
+   returnFromGame(true);return;
+  }
+  // 同一オリジンなら各ゲームの既存の「ゲーム一覧に戻る」クリックを編集なしで受け取る。
+  if(child&&!wiredGameDocuments.has(child)){
+   wiredGameDocuments.add(child);
+   child.addEventListener('click',event=>{
+    if(frame!==gameFrame)return;
+    const control=event.target.closest?.('a,button,input[type=button],input[type=submit],[role=button],[onclick]');
+    if(!control||!isReturnControl(control,child.baseURI||childURL))return;
+    event.preventDefault();event.stopImmediatePropagation();
+    returnFromGame();
+   },true);
+  }
+ }catch{/* 別オリジンの場合はブラウザの戻る、またはゲームからの連携メッセージを利用。 */}
+ if(gameFrame===frame)frame.focus({preventScroll:true});
+}
+function showGame(index,push=true){
+ const tile=tiles[index];
+ if(!tile||!['game','store','settings'].includes(tile.dataset.kind)||!gameHost||!gameSlot)return false;
+ try{
+  if(gameSession!==null)hideGame();
+  const frame=document.createElement('iframe');
+  frame.title=tile.querySelector('.tile-title').textContent;
+  frame.setAttribute("allow",tile.dataset.kind==="game"?"gamepad; fullscreen; autoplay":"gamepad; autoplay");
+  if(tile.dataset.kind==="game")frame.setAttribute("allowfullscreen","");
+  frame.width='1280';frame.height='720';frame.style.minWidth='0';frame.style.minHeight='0';frame.src=tile.href;
+  gameHomeUrl=String((push?location.href:history.state?.shoodenHome)||location.href).replace(/#shooden-game-\d+$/,'');
+  if(push)history.pushState({shoodenGame:index,shoodenId:tile.dataset.id,shoodenHome:gameHomeUrl},'', '#shooden-game-'+index);
+  if(tile.dataset.kind!=="game")gameHost.appendChild(touchControls);
+  else touchControls.hidden=true;
+  gameSession=index;gameFrame=frame;commonPadPrevious.clear();gameHomeHold.clear();childPadConnected=false;syncGameHomeDock();
+  gameHost.hidden=false;gameHost.dataset.gameIndex=String(index);gameHost.dataset.gameId=tile.dataset.id||"";
+  viewport.setAttribute('aria-hidden','true');viewport.inert=true;
+  document.documentElement.classList.toggle('game-open',true);
+  frame.addEventListener('load',()=>onGameFrameLoad(frame));
+  gameSlot.insertBefore(frame,commonOverlay);
+  launching=false;fitViewport();
+  return true;
+ }catch{
+  if(gameSession!==null)hideGame();
+  return false;
+ }
+}
+function returnFromGame(afterFrameNavigation=false){
+ if(gameSession===null)return;
+ hideGame();
+ if(history.state&&Number.isInteger(history.state.shoodenGame)){
+  if(afterFrameNavigation&&gameHomeUrl){
+   // 子フレームが先にナビゲートした場合は、追加の履歴を踏まずURLも一覧へ戻す。
+   try{history.replaceState(null,'',gameHomeUrl);}catch{history.back();}
+  }else history.back();
+ }
+}
+// The common home key never navigates the launcher document.
+$('game-home').addEventListener('click',()=>returnFromGame());
+$('game-home').addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('keydown',e=>{
+ if(gameSession!==null&&e.code==='Home'){e.preventDefault();returnFromGame();return}
+  if(gameSession===null)return;
+  if(commonPaused){const cmd={ArrowUp:'up',ArrowDown:'down',KeyW:'up',KeyS:'down',Enter:'confirm',Space:'confirm',Escape:'back',KeyP:'pause'}[e.code];if(cmd){e.preventDefault();e.stopImmediatePropagation();if(!e.repeat)commonInput(cmd)}return}
+  if((e.code==='Escape'||e.code==='KeyP')&&commonGameSupportsPause()){e.preventDefault();e.stopImmediatePropagation();showCommonPause();}
+},true);
+// 別オリジンのゲームで必要な場合も、明示的な復帰通知を受け取れる。
+window.addEventListener('message',event=>{
+ if(gameSession===null||!gameFrame||event.source!==gameFrame.contentWindow)return;
+ try{
+  if(event.origin!==new URL(tiles[gameSession].href).origin)return;
+  const appKind=tiles[gameSession].dataset.kind;
+  if(['store','settings'].includes(appKind)&&event.data?.type==='shooden:settings'){
+   const {action,name,value,request}=event.data;let state;
+   if(action==='read')state=ShoodenSettings.read();
+   else if(appKind==='settings'&&['set','reset'].includes(action)){state=ShoodenSettings.change(action,name,value);if(state.ok)applyOsPrefs(state.prefs);}
+   else return;
+   event.source.postMessage({type:'shooden:settings-result',request,state},event.origin==='null'?'*':event.origin);return;
+  }
+  if(['store','settings'].includes(appKind)&&event.data?.type==='shooden:ui-sound'&&['move','confirm'].includes(event.data.kind)){effect(event.data.kind);return;}
+
+  if(appKind==='store'&&event.data?.type==='shooden:search-focus'){if(event.data.focused===true)scheduleFit();else setTimeout(scheduleFit,180);return;}
+  if(appKind==='store'&&event.data?.type==='shooden:play'){
+   const id=event.data.id;
+   if(!ShoodenLibrary.read().ids.includes(id))return;
+   hideGame();const i=tiles.findIndex(t=>t.dataset.kind==='game'&&t.dataset.id===id);
+   if(i>=0){history.replaceState({shoodenGame:i,shoodenId:id,shoodenHome:gameHomeUrl},'', '#shooden-game-'+i);showGame(i,false);}
+   return;
+  }
+  if(event.data?.type==='shooden:library'&&['store','settings'].includes(appKind)){
+   const {action,id,request}=event.data;
+   let state;
+   if(action==='read')state=ShoodenLibrary.read();
+   else if(action==='install'&&appKind==='store')state=ShoodenLibrary.change('install',id);
+   else if(['remove','reset'].includes(action)&&appKind==='settings'){
+    state=ShoodenLibrary.change(action,id);
+    if(action==='reset'&&state.ok){const reset=ShoodenSettings.change('reset');if(reset.ok)applyOsPrefs(reset.prefs);else state={...state,ok:false};}
+   }
+   else return;
+   event.source.postMessage({type:'shooden:library-result',request,state},event.origin==='null'?'*':event.origin);
+   return;
+  }
+  if(event.data==='shooden:return-home'||event.data?.type==='shooden:return-home')returnFromGame();
+  else if(event.data?.type==='shooden:pause-request'){showCommonPause();}
+   else if(event.data?.type==='shooden:gamepad-status'){
+   childPadConnected=event.data.connected===true;syncGameHomeDock();
+  }
+ }catch{}
+});
+window.addEventListener('popstate',event=>{
+ const index=resolveSession(event.state);
+ if(index>=0){
+  if(gameSession!==index)showGame(index,false);
+ }else hideGame();
+ restoreHomeAudio();
+});
+function resolveSession(state){return state?.shoodenId?tiles.findIndex(t=>t.dataset.id===state.shoodenId):-1;}
+function activate(){
+ if(launching||gameSession!==null)return;
+ if(!osPrefs.network&&['x','youtube'].includes(tiles[selected]?.dataset.kind)){showNotice('インターネット設定でSNSへのアクセスがオフになっています。');return;}
+ launching=true;remember();effect('confirm');
+ const index=selected,destination=tiles[index].href;
+ // ゲームはホームと同じDocument内、SNSは従来通り直接開く。
+ setTimeout(()=>{if(['game','store','settings'].includes(tiles[index].dataset.kind)&&showGame(index))return;location.href=destination;},245);
+ setTimeout(()=>{launching=false;},1000);
+}
+function input(action,focus=true){
+ if(launching||gameSession!==null)return;
+ if(action==='confirm'){
+  if(zone==='fullscreen'){effect('confirm');toggleFullscreen();}else activate();
+  return;
+ }
+ effect('move');
+ if(action==='left'||action==='right'){
+  zone='rail';
+  select(selected+(action==='right'?1:-1),{focus});
+ }
+ else if(action==='down'){zone=zone==='fullscreen'?'rail':'open';select(selected,{focus});}
+ else if(action==='up'){zone=zone==='open'?'rail':'fullscreen';select(selected,{focus});}
+ else if(action==='back'){
+  if(zone!=='rail'){zone='rail';select(selected,{focus});}
+  else if(isFullscreen()){toggleFullscreen();}
+  else select(0,{focus});
+ }
+}
+function bindTile(tile,i){
+ tile.addEventListener('focus',()=>{const changed=zone!=='rail'||selected!==i;zone='rail';if(changed)select(i);});
+ tile.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse'&&!launching){if(i!==selected&&(soundReady||audioContext?.state==='running'))effect('move');zone='rail';select(i,{scroll:false});}});
+ tile.addEventListener('click',e=>{if(!osPrefs.network&&['x','youtube'].includes(tile.dataset.kind)){e.preventDefault();showNotice('インターネット設定でSNSへのアクセスがオフになっています。');return;}zone='rail';select(i,{scroll:false});remember();if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();activate();}});
+}
+tiles.forEach(bindTile);
+open.addEventListener('focus',()=>{zone='open';open.dataset.focused='true';});
+open.addEventListener('blur',()=>{open.dataset.focused='false';});
+open.addEventListener('click',e=>{remember();if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();activate();}});
+const keymap={w:'up',a:'left',s:'down',d:'right',arrowup:'up',arrowleft:'left',arrowdown:'down',arrowright:'right',enter:'confirm',escape:'back'};
+document.addEventListener('keydown',e=>{
+ if(gameSession!==null){if(['store','settings'].includes(tiles[gameSession]?.dataset.kind)){const a=e.key==='F10'||e.key.toLowerCase()==='p'?'pause':keymap[e.key.toLowerCase()];if(a){e.preventDefault();gameFrame?.contentWindow?.postMessage({type:'shooden:menu-touch',action:a},location.origin==='null'?'*':location.origin);}return;}if(e.key==='Escape'){e.preventDefault();returnFromGame();}return;}
+ if(e.ctrlKey||e.metaKey||e.altKey||e.target.matches('input,textarea,select,[contenteditable=true]'))return;
+ const action=keymap[e.key.toLowerCase()];if(!action)return;
+ if((e.target===soundTest||e.target.closest('.touch-controls,.device-strip'))&&action==='confirm')return; // Enter on virtual buttons uses their native action
+ e.preventDefault();
+ if(e.repeat&&(action==='confirm'||action==='back'))return;
+ input(action);
+});
+// タッチの長押し・スワイプと通常タップを区別し、誤起動を防止する。
+// 通常クリック・キーボード・ゲームパッドの操作は従来通り。
+let touchGesture=null,blockedTouchClick=null;
+function beginTouch(e){
+ const target=e.target.closest?.('#viewport button,#viewport a');
+ if(touchGesture&&e.touches.length>1){touchGesture.moved=true;return;}
+ blockedTouchClick=null;
+ if(!target||e.touches.length!==1){touchGesture=null;return;}
+ const t=e.touches[0];
+ touchGesture={target,x:t.clientX,y:t.clientY,started:Date.now(),moved:false};
+}
+function moveTouch(e){
+ if(!touchGesture)return;
+ if(e.touches.length!==1){touchGesture.moved=true;return;}
+ const t=e.touches[0];
+ if(Math.hypot(t.clientX-touchGesture.x,t.clientY-touchGesture.y)>12)touchGesture.moved=true;
+}
+function endTouch(e){
+ const g=touchGesture;touchGesture=null;if(!g)return;
+ const t=e.changedTouches?.[0];
+ const moved=g.moved||!!(t&&Math.hypot(t.clientX-g.x,t.clientY-g.y)>12);
+ const blocked=e.type==='touchcancel'||moved||Date.now()-g.started>=550;
+ if(blocked){
+  blockedTouchClick={target:g.target,until:Date.now()+900};
+  if(e.cancelable)e.preventDefault();
+  window.getSelection?.()?.removeAllRanges();
+ }
+}
+function blockGestureClick(e){
+ const b=blockedTouchClick;if(!b)return;
+ if(Date.now()>b.until){blockedTouchClick=null;return;}
+ const target=e.target.closest?.('#viewport button,#viewport a');
+ if(target===b.target&&(e.detail!==0||e.sourceCapabilities?.firesTouchEvents||e.pointerType==='touch')){e.preventDefault();e.stopImmediatePropagation();blockedTouchClick=null;}
+}
+document.addEventListener('touchstart',beginTouch,{capture:true,passive:true});
+document.addEventListener('touchmove',moveTouch,{capture:true,passive:true});
+document.addEventListener('touchend',endTouch,{capture:true,passive:false});
+document.addEventListener('touchcancel',endTouch,{capture:true,passive:false});
+document.addEventListener('click',blockGestureClick,{capture:true});
+for(const event of ['contextmenu','selectstart','dragstart']){
+ document.addEventListener(event,e=>{
+  if(e.target.closest?.('#viewport')){
+   e.preventDefault();
+   if(event==='contextmenu'&&touchGesture)touchGesture.moved=true;
+  }
+ },{capture:true});
+}
+
+document.querySelectorAll('#touchControls .touch-button').forEach(btn=>{
+ btn.addEventListener('click',()=>{
+  const action=btn.dataset.action;
+  if(gameSession===null){input(action,false);return;}
+  if(['store','settings'].includes(tiles[gameSession]?.dataset.kind)&&gameFrame){
+   try{gameFrame.contentWindow.postMessage({type:'shooden:menu-touch',action},location.origin==='null'?'*':location.origin);}catch{}
+  }
+ });
+});
+function updateClock(){const now=new Date();$('clock').textContent=new Intl.DateTimeFormat('ja-JP',{hour:'2-digit',minute:'2-digit',hour12:false}).format(now);$('clock').dateTime=now.toISOString();}
+updateClock();setInterval(updateClock,15000);
+// 標準 Gamepad API: DualSense / DUALSHOCK 4 / Backbone（ブラウザが標準配列として認識する場合）
+let previous=new Map(),activeDirection='',nextRepeat=0,lastStatus='';
+let physicalMode=false;
+// 接続状態だけでタッチパネルの表示を決める。タップでは復活させない。
+function setPhysicalMode(active){
+ active=!!active;
+ if(physicalMode===active)return;
+ physicalMode=active;
+ shell.classList.toggle('gamepad-mode',active);
+ if(active&&touchControls)touchControls.hidden=true;
+ scheduleFit();
+}
+window.addEventListener('gamepadconnected',()=>setPhysicalMode(true));
+// Gamepad APIで取得できる最大5台を固定のプレイヤー枠へ割り当てる。
+// Bluetoothの電池残量は標準Battery Serviceを公開する機器のみ、ユーザーが選択して取得する。
+const playerSlots=Array(5).fill(null);
+const deviceCards=Array.from(document.querySelectorAll('[data-device-slot]'));
+const batteryLinks=Array.from({length:6},()=>({device:null,characteristic:null,level:null,busy:false,generation:0,error:false,onDisconnect:null}));
+const bluetoothSupported=typeof navigator.bluetooth?.requestDevice==='function';
+function renderDevices(){
+ let layoutChanged=false,anyVisible=false;
+ for(let i=0;i<deviceCards.length;i++){
+  const card=deviceCards[i],entry=batteryLinks[i],player=i<5?playerSlots[i]:null;
+  const connected=i<5?!!player:!!entry.device?.gatt?.connected;
+  const available=i===5||!!player;
+  const visible=i<5?!!player:connected;
+  anyVisible=anyVisible||visible;
+  if(card.hidden===visible){card.hidden=!visible;layoutChanged=true;}
+  const label=i<5?'プレイヤー '+(i+1):'イヤホン / ヘッドセット';
+  let state,info;
+  if(!available){state='--%';info=label+'：未接続';}
+  else if(!bluetoothSupported){state='--%';info=label+'：このブラウザでは機器の電池取得に対応していません。';}
+  else if(entry.busy){state='…';info=label+'の電池残量を取得しています。';}
+  else if(entry.level!==null){state=entry.level+'%';info=label+'：'+(entry.device?.name||'選択した機器')+' '+entry.level+'%。押すと電池測定の接続を解除します。';}
+  else if(entry.error){state='--%';info=label+'：電池残量を取得できません。押して別の機器を選択できます。';}
+  else{state='--%';info=label+'：押して同じBluetooth機器を選択すると対応機器のみ電池を表示します。';}
+  if(player)info+=' コントローラー：'+player.id;
+  const text=card.querySelector('.device-state');
+  if(text.textContent!==state)text.textContent=state;
+  if(card.title!==info){card.title=info;card.setAttribute('aria-label',info);}
+  const disabled=!available||!bluetoothSupported||entry.busy;
+  if(card.disabled!==disabled)card.disabled=disabled;
+  if(card.dataset.connected!==String(connected))card.dataset.connected=String(connected);
+  const low=String(entry.level!==null&&entry.level<=20);if(card.dataset.low!==low)card.dataset.low=low;
+ }
+ const strip=$('device-strip');
+ if(strip.hidden===anyVisible){strip.hidden=!anyVisible;layoutChanged=true;}
+ if(layoutChanged)scheduleFit();
+}
+function clearBattery(slot,failed=false){
+ const e=batteryLinks[slot];
+ e.generation++;
+ if(e.device&&e.onDisconnect)e.device.removeEventListener('gattserverdisconnected',e.onDisconnect);
+ try{if(e.device?.gatt?.connected)e.device.gatt.disconnect();}catch{}
+ e.device=null;e.characteristic=null;e.level=null;e.busy=false;e.error=failed;e.onDisconnect=null;
+}
+function assignPlayers(pads){
+ const byIndex=new Map(pads.map(p=>[p.index,p]));
+ for(let i=0;i<5;i++){
+  const old=playerSlots[i];
+  if(old&&(!byIndex.has(old.index)||byIndex.get(old.index).id!==old.id)){
+   clearBattery(i);previous.delete(old.index);gameHomeHold.delete(old.index);playerSlots[i]=null;
+  }
+ }
+ for(const pad of pads){
+  if(playerSlots.some(p=>p?.index===pad.index))continue;
+  const free=playerSlots.indexOf(null);if(free<0)break;
+  playerSlots[free]={index:pad.index,id:pad.id};
+ }
+ renderDevices();
+ return playerSlots.map(p=>p?byIndex.get(p.index):null).filter(Boolean);
+}
+async function chooseBattery(slot){
+ const e=batteryLinks[slot];
+ if(e.busy||!bluetoothSupported||(slot<5&&!playerSlots[slot]))return;
+ if(e.device){clearBattery(slot);renderDevices();return;}
+ e.busy=true;e.error=false;const token=++e.generation;renderDevices();
+ try{
+  const device=await navigator.bluetooth.requestDevice({acceptAllDevices:true,optionalServices:['battery_service']});
+  if(e.generation!==token)return;
+  if(!device.gatt)throw Error('No GATT');
+  if(batteryLinks.some((other,i)=>i!==slot&&other.device?.id===device.id)){
+   clearBattery(slot,true);renderDevices();showNotice('このBluetooth機器は別のプレイヤー枠またはイヤホン枠で登録済みです。');return;
+  }
+  e.device=device;
+  e.onDisconnect=()=>{if(e.generation===token){clearBattery(slot,true);renderDevices();}};
+  device.addEventListener('gattserverdisconnected',e.onDisconnect);
+  const server=await device.gatt.connect();
+  if(e.generation!==token){if(!batteryLinks.some(b=>b.device?.id===device.id))device.gatt.disconnect();return;}
+  const service=await server.getPrimaryService('battery_service');
+  if(e.generation!==token)return;
+  const characteristic=await service.getCharacteristic('battery_level');
+  if(e.generation!==token)return;
+  e.characteristic=characteristic;
+  const value=await characteristic.readValue();
+  if(e.generation!==token)return;
+  const level=value.getUint8(0);if(level>100)throw Error('Invalid battery level');
+  e.level=level;e.busy=false;renderDevices();
+ }catch(error){
+  if(e.generation!==token)return;
+  const failed=!!e.device||error?.name!=='NotFoundError';
+  clearBattery(slot,failed);renderDevices();
+  if(failed)showNotice('この機器の電池残量を取得できません。標準Bluetooth電池サービスに対応する機器のみ表示できます。',6000);
+ }
+}
+deviceCards.forEach((card,i)=>card.addEventListener('click',()=>chooseBattery(i)));
+if(bluetoothSupported){
+ soundTest.title='操作音を鳴らす／イヤホンの電池確認：右クリック・長押し・Shift+クリック';
+ soundTest.setAttribute('aria-label','操作音を確認・有効化（イヤホン電池確認：長押しまたはShift+クリック）');
+ let soundHeldAt=0;
+ soundTest.addEventListener('pointerdown',e=>{if(e.isPrimary)soundHeldAt=Date.now();});
+ soundTest.addEventListener('pointerup',e=>{
+  if(e.isPrimary&&e.pointerType!=='mouse'&&soundHeldAt&&Date.now()-soundHeldAt>=550){
+   e.preventDefault();chooseBattery(5);
+  }
+  soundHeldAt=0;
+ });
+ soundTest.addEventListener('contextmenu',e=>{e.preventDefault();if(e.pointerType!=='touch')chooseBattery(5);});
+ soundTest.addEventListener('click',e=>{if(e.shiftKey)chooseBattery(5);});
+}
+window.addEventListener('gamepaddisconnected',event=>{
+ setPhysicalMode(getConnectedPads().some(p=>p.index!==event.gamepad.index));
+ const i=playerSlots.findIndex(p=>p?.index===event.gamepad.index);
+ if(i>=0){clearBattery(i);playerSlots[i]=null;previous.delete(event.gamepad.index);gameHomeHold.delete(event.gamepad.index);renderDevices();}
+});
+setInterval(async()=>{
+ for(let i=0;i<batteryLinks.length;i++){
+  const e=batteryLinks[i];
+  if(!e.characteristic||e.busy||!e.device?.gatt?.connected)continue;
+  const token=e.generation;
+  try{
+   const value=await e.characteristic.readValue();
+   if(e.generation!==token)continue;
+   const level=value.getUint8(0);if(level>100)throw Error('Invalid battery level');
+   e.level=level;renderDevices();
+  }catch{if(e.generation===token){clearBattery(i,true);renderDevices();}}
+ }
+},30000);
+renderDevices();
+const pressed=(pad,i)=>!!(pad.buttons[i]&&(pad.buttons[i].pressed||pad.buttons[i].value>.5));
+let appPadSequence=0;
+function poll(t){
+ const realPads=assignPlayers(getConnectedPads());
+ if(physicalMode!==!!realPads.length)setPhysicalMode(!!realPads.length);
+ syncGameHomeDock(realPads.length>0);
+ const pads=realPads;
+ if(gameFrame){
+  const snapshots=pads.map(ShoodenPad.snapshot),seq=++appPadSequence;
+  if(['store','settings'].includes(tiles[gameSession]?.dataset.kind)){
+   try{gameFrame.contentWindow.shoodenAppPadState?.(snapshots,seq);}catch{}
+  }
+  try{gameFrame.contentWindow.postMessage({type:'shooden:pad-state',pads:snapshots,seq},location.origin==='null'?'*':location.origin);}catch{}
+ }
+ const label=realPads.length?realPads.length+'/5台 接続':'未接続';
+ const statusKey=label+':'+osPrefs.swapConfirm;
+ if(lastStatus!==statusKey){lastStatus=statusKey;$('pad-text').textContent=label;$('status').classList.toggle('connected',!!realPads.length);$('hints').innerHTML=realPads.length?'<span><kbd>方向キー / Lスティック</kbd> 選択</span><span><kbd>'+ (osPrefs.swapConfirm?'○ / B':'× / A') +'</kbd> 決定</span><span><kbd>'+ (osPrefs.swapConfirm?'× / A':'○ / B') +'</kbd> 戻る</span>':'<span><kbd>W A S D</kbd> / <kbd>↑ ← ↓ →</kbd> 選択</span><span><kbd>Enter</kbd> 決定</span><span><kbd>Esc</kbd> 戻る</span>';}
+ let direction='',homeRequested=false;
+ const current=new Map();
+ for(const p of pads){
+   const a=pressed(p,gameSession===null&&osPrefs.swapConfirm?1:0),b=pressed(p,gameSession===null&&osPrefs.swapConfirm?0:1),old=previous.get(p.index);
+   const buttons=Array.from(p.buttons,(_,i)=>pressed(p,i));
+   const axes=Array.from(p.axes,v=>v>.55?1:v<-.55?-1:0);
+   current.set(p.index,{a,b,buttons,axes});
+   if(gameSession!==null&&!document.hidden){
+    // Let the game render the identical pause dialog, including child fullscreen.
+    // A same-origin frame receives pad state without stealing its focus.
+    try{if(current.size===1){
+       if(commonGameSupportsPause())ownPausePad(p);
+       // Legacy games already have the matching native menu; preserve their working pause implementation.
+       if(!['store','settings'].includes(tiles[gameSession]?.dataset.kind))gameFrame?.contentWindow?.shoodenPauseHostPad?.(p);
+     }}catch(e){}
+    if(old&&((buttons[8]&&!old.buttons[8])||(buttons[16]&&!old.buttons[16])))homeRequested=true;
+    if(buttons[10]&&buttons[11]){
+     if(!gameHomeHold.has(p.index))gameHomeHold.set(p.index,t);
+     else if(t-gameHomeHold.get(p.index)>=650)homeRequested=true;
+    }else gameHomeHold.delete(p.index);
+   }
+   if(gameSession===null&&old&&!document.hidden&&!homePadLocked){if(buttons[8]&&!old.buttons[8])select(0,{focus:true});else if(a&&!old.a)input('confirm');else if(b&&!old.b)input('back');}
+   const x=p.axes[0]||0,y=p.axes[1]||0;
+   if(!direction){
+    if(pressed(p,14))direction='left';else if(pressed(p,15))direction='right';
+    else if(pressed(p,12))direction='up';else if(pressed(p,13))direction='down';
+    else if(Math.max(Math.abs(x),Math.abs(y))>.55)direction=Math.abs(x)>=Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down');
+   }
+ }
+ previous=current;
+ if(gameSession!==null&&homeRequested){returnFromGame();requestAnimationFrame(poll);return;}
+ if(gameSession!==null){activeDirection=direction;nextRepeat=t+350;requestAnimationFrame(poll);return;}
+ if(homePadLocked){
+  if(!direction&&![...current.values()].some(v=>v.a||v.b||v.buttons[8]||v.buttons[9]||v.buttons[16]))homePadLocked=false;
+  activeDirection=direction;nextRepeat=t+350;requestAnimationFrame(poll);return;
+ }
+ if(document.hidden)direction='';
+ if(direction!==activeDirection){activeDirection=direction;nextRepeat=t+350;if(direction)input(direction);}
+ else if(direction&&t>=nextRepeat){nextRepeat=t+osPrefs.menuRepeat;input(direction);}
+ requestAnimationFrame(poll);
+}
+window.addEventListener('storage',e=>{if(e.key===ShoodenLibrary.key&&gameSession===null&&refreshGames(true)){select(selected,{instant:true});scheduleFit();}});
+window.addEventListener('pageshow',()=>{if(gameSession===null)refreshGames(true);launching=false;let n=0;try{n=osPrefs.restoreSelection?Number(sessionStorage.getItem('shooden-selected')||0):0;}catch{}zone='rail';select(Number.isFinite(n)?n:0,{instant:true});syncFullscreen();restoreHomeAudio();});
+select(0,{scroll:false});syncFullscreen();setPhysicalMode(!!getConnectedPads().length);fitViewport();requestAnimationFrame(poll);
+try{const i=resolveSession(history.state);if(i>=0)showGame(i,false);else if(history.state?.shoodenGame!=null)history.replaceState(null,'',location.href.replace(/#shooden-game-\d+$/,''));}catch{}
+// Standalone store pages can launch an acquired game through the home page.
+try{const u=new URL(location.href),id=u.searchParams.get('play');if(id){u.searchParams.delete('play');history.replaceState(null,'',u);const i=tiles.findIndex(t=>t.dataset.kind==='game'&&t.dataset.id===id);if(i>=0)showGame(i);}}catch{}
+// 既存のホーム画面Webアプリでは端末・iOSによってコントローラーが検出されないことがある。
+if(isAppleMobile()&&isStandalone()){
+ setTimeout(()=>{if(!getConnectedPads().length&&!document.hidden)showFullscreenHelp();},2400);
+}
+</script>
+</body>
+</html>
