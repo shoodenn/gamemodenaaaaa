@@ -1,0 +1,1207 @@
+<!doctype html><html lang="ja"><head><meta name="robots" content="noindex, nofollow"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>設定 | しょーでんゲームズ</title><link rel="icon" href="設定アイコン.webp"><style data-sg-source="../../../os/Shared/app.css">
+:root{color-scheme:dark;--bg:#0b1328;--panel:#172942;--muted:#a8bad1;--accent:#86e5fa;--line:#91b4dd38;font-family:-apple-system,BlinkMacSystemFont,"Noto Sans JP",Meiryo,sans-serif}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 85% 0,#294f75 0%,transparent 52%),linear-gradient(128deg,#0d182d,#10162e);color:#f4f8ff}
+button,input,a{font:inherit}button,a{cursor:pointer}a{text-decoration:none;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:4px}button:disabled{cursor:default;opacity:.65}header{position:sticky;top:0;background:#101e33f5;z-index:2;border-bottom:1px solid var(--line);padding:16px clamp(16px,5vw,64px);display:flex;align-items:center;gap:14px}header img{width:42px;height:42px;border-radius:10px}h1{font-size:clamp(21px,3vw,30px);margin:0;line-height:1.4}header a{margin-left:auto}main{max-width:1150px;margin:auto;padding:clamp(20px,4vw,42px) clamp(16px,4vw,48px) 50px}h2{font-size:clamp(20px,2.8vw,28px);margin:0 0 12px}p{line-height:1.65;margin:0;color:var(--muted)}.control,.primary,.danger{display:inline-flex;justify-content:center;align-items:center;min-height:44px;border-radius:10px;padding:9px 16px;border:1px solid #91b4dd55;background:#253e5a;color:#f4f8ff;font-weight:700;white-space:nowrap}.primary{background:#a3edff;color:#12283c;border-color:#a3edff}.danger{background:#602c3a;border-color:#dc8792;color:#fff}.search{display:flex;gap:10px;margin:18px 0 30px}.search input{min-width:0;flex:1;min-height:49px;border-radius:12px;border:1px solid #8cb5df70;background:#0d1c32;color:white;padding:12px 16px;font-size:16px}.catalog{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:14px}.card{display:flex;gap:15px;padding:15px;border-radius:17px;background:#172942;border:1px solid var(--line);align-items:center}.card img{width:92px;height:92px;object-fit:contain;background:#101c2b;border-radius:12px;flex-shrink:0}.card h3{font-size:17px;margin:0 0 5px;overflow-wrap:anywhere}.card p{font-size:13px;margin-bottom:10px}.card-body{flex:1;min-width:0}.card button{min-height:38px;font-size:14px}.status{min-height:26px;margin:14px 0;color:#b0f3dd;font-weight:600}.status.error{color:#ffb8b8}.section{padding:20px;border:1px solid var(--line);background:#14243c;border-radius:16px;margin-bottom:18px}.section-row{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}.list{display:grid;gap:10px;margin-top:18px}.empty{padding:24px;border:1px dashed var(--line);border-radius:12px;text-align:center}.tabs{display:flex;gap:10px;margin-bottom:22px;flex-wrap:wrap}.tabs [aria-selected=true]{background:#a3edff;color:#143149}.hint{font-size:12px;margin-top:24px} [hidden]{display:none!important} 
+
+.get-button{display:inline-flex;justify-content:center;align-items:center;min-height:44px;border-radius:10px;padding:9px 16px;border:1px solid #75e7a3;background:#38c979;color:#092f1d;font-weight:800;white-space:nowrap}.get-button:hover{background:#7ceba9}.get-button:disabled{opacity:.65}
+/* Match launcher desktop geometry without relying on the physical phone viewport. The inner
+   iframe is always 1280 × 720; only its parent scales. Standalone pages remain responsive. */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden;overscroll-behavior:none}
+body{display:flex;flex-direction:column;-webkit-text-size-adjust:100%;text-size-adjust:100%;background:radial-gradient(ellipse at 80% 30%,#294f75 0%,transparent 53%),radial-gradient(ellipse at 8% 81%,#242955 0%,transparent 56%),linear-gradient(128deg,#0d182d,#10162e 63%,#071323)}
+header{position:relative;flex:0 0 auto;min-width:0;padding:20px 64px;gap:14px;background:#101e33b0}
+header img{width:56px;height:56px;object-fit:contain;flex-shrink:0}
+h1{font-size:32px;min-width:0;overflow-wrap:anywhere}
+main{flex:1 1 auto;min-height:0;width:100%;max-width:none;overflow-y:auto;overflow-x:hidden;margin:0;padding:24px 64px 32px;overscroll-behavior:contain;scrollbar-gutter:stable}
+h2{font-size:28px}p{font-size:18px}
+.control,.primary,.danger,.get-button{min-height:52px;font-size:20px}
+.search{margin:14px 0 20px;align-items:stretch}.search input{font-size:23px}
+.catalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.card{min-width:0;padding:16px;min-height:150px;align-items:center}.card img{width:105px;height:105px}
+.card h3{font-size:21px}.card p{font-size:15px;line-height:1.5}.card button{min-height:44px;font-size:19px}
+.status{font-size:17px;min-height:20px;margin:6px 0 12px}
+.app-footer{display:flex;gap:16px;justify-content:space-between;padding:11px 64px;border-top:1px solid var(--line);font-size:15px;color:var(--muted);flex:0 0 auto}
+[data-pad-focus=true]{outline:3px solid #a9f0ff!important;outline-offset:3px!important;box-shadow:0 0 20px #66dfff55!important}
+.app-overlay{position:absolute;inset:0;z-index:20;background:#050c1cdf;display:grid;place-items:center;padding:28px;overflow:hidden}
+.modal-panel{width:min(660px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:18px;background:#14253f;border:1px solid #91b4dd70;border-radius:20px;padding:26px;box-shadow:0 20px 70px #0008}
+.modal-actions{display:flex;justify-content:flex-end;gap:12px;flex-wrap:wrap;flex-shrink:0}
+
+
+
+
+
+
+
+.settings-tabs{gap:9px;display:flex;flex-wrap:wrap}
+.settings-tabs .control{font-size:17px;min-height:44px;white-space:normal;overflow-wrap:anywhere;text-align:center}
+.settings-row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:15px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.settings-row:last-child{border-bottom:0}
+.settings-row>div:first-child{min-width:0;flex:1 1 250px}
+.settings-row h3{font-size:20px;margin:0 0 5px}
+.settings-row p{font-size:15px}
+.setting-stepper{display:flex;align-items:center;gap:9px;flex:0 0 auto;max-width:100%}
+.setting-stepper output{min-width:75px;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.setting-stepper button{min-width:46px}
+.device-list{display:grid;gap:8px;margin:10px 0}.device-list p{padding:10px;background:#1c324a;border-radius:9px;overflow-wrap:anywhere;font-size:15px}
+.app-quick-menu{width:min(480px,100%);text-align:center}.app-quick-menu button{width:100%}.app-quick-menu p{font-size:15px}
+.app-dimmer{position:fixed;inset:0;background:#000;pointer-events:none;opacity:var(--screen-dim,0);z-index:999}
+
+
+/* Native search field, no custom keyboard UI. */
+.app-quick-menu{width:min(320px,100%);padding:24px;background:#102036;border-color:#45617c}.app-quick-menu .modal-actions{display:grid;grid-template-columns:1fr;gap:9px}.app-quick-menu .modal-actions button{background:#172a42;color:#f4f7fc;border:1px solid #49617c;min-height:44px;font-size:16px}.app-quick-menu .modal-actions button[data-pad-focus=true]{background:#21486b}
+
+/* Same virtual canvas, header baseline, margins and footer as the home screen. */
+html:has(body.embedded),body.console-plane{width:1280px!important;height:720px!important;min-width:1280px!important;min-height:720px!important;max-width:1280px!important;max-height:720px!important;overflow:hidden!important}
+body.embedded{background:radial-gradient(ellipse at 80% 30%,#294f75 0%,transparent 53%),radial-gradient(ellipse at 8% 81%,#242955 0%,transparent 56%),linear-gradient(128deg,#0d182d,#10162e 63%,#071323)}
+body.console-plane header{height:65px;min-height:65px;padding:10px 66.56px;gap:13px;border-bottom:1px solid var(--line)}
+body.console-plane header img{width:39px;height:39px}
+body.console-plane header h1{font-size:30px;line-height:1.2}
+body.console-plane header #app-pause{margin-left:auto}
+body.console-plane header a{margin-left:0;min-height:43px;font-size:15px;padding:5px 12px}
+body.console-plane main{padding:18px 66.56px 24px;min-height:0;overflow-x:hidden;overflow-y:auto}
+body.console-plane .app-footer{padding:10px 66.56px;min-height:42px;font-size:15px}
+body.console-plane .catalog{grid-template-columns:repeat(2,minmax(0,1fr))}
+body.console-plane .settings-tabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}
+body.console-plane .settings-tabs .control{font-size:16px;min-height:48px;padding:6px;white-space:normal;line-height:1.35}
+body.console-plane .settings-row{flex-wrap:nowrap;min-width:0}
+body.console-plane .settings-row>div:first-child{min-width:0;flex:1 1 auto}
+body.console-plane .setting-stepper{flex:0 0 auto}
+body.console-plane .search{flex-wrap:nowrap}
+body.console-plane .search input{flex:1 1 auto;min-width:0;font-size:23px}
+body:not(.console-plane) header #app-pause{margin-left:auto}
+body:not(.console-plane) header #home{margin-left:0}
+
+
+body.standalone-plane{position:fixed;transform-origin:top left;margin:0!important;isolation:isolate}html:has(body.standalone-plane){background:#080f1e;overflow:hidden}
+body.console-plane .control,body.console-plane .primary,body.console-plane .danger,body.console-plane .get-button{min-height:52px;font-size:20px;padding:9px 16px}
+body.console-plane .settings-tabs .control{font-size:16px;min-height:48px;padding:6px}
+body.console-plane .card{min-height:150px}.console-plane .card img{width:105px;height:105px}.console-plane .card h3{font-size:21px}.console-plane .card p{font-size:15px}
+body.console-plane .settings-row h3{font-size:20px}.console-plane .settings-row p{font-size:15px}
+body.console-plane .settings-row{padding:15px 0}.console-plane .setting-stepper output{font-size:20px}
+
+/* Store shelves and filters */
+.store-categories{margin-bottom:18px}
+.category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body[data-app=store] .category-grid .control{white-space:normal;min-height:45px;font-size:17px;padding:7px 12px;text-align:center;line-height:1.25}
+.controller-filter{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+body[data-app=store] .controller-filter .control{font-size:16px;min-height:41px;padding:6px 14px}
+body[data-app=store] button[aria-pressed=true]{background:#a3edff;color:#143149;border-color:#a3edff}
+.store-section{margin:20px 0 30px}
+.store-section .catalog{align-items:stretch}
+.store-section .card{align-items:flex-start}
+.store-section .card img{width:112px;height:112px;object-fit:contain}
+.game-meta{display:flex;align-items:flex-start;flex-wrap:wrap;gap:5px 8px;margin:3px 0 6px;font-size:12px;color:#c0d3e7}
+.controller-tag{display:inline-block;padding:3px 7px;background:#243a51;border:1px solid #536b83;border-radius:6px;white-space:nowrap}
+.controller-tag.recommended{color:#afffdb;border-color:#4c9a7b;background:#183f39}
+.game-category{font-size:13px;line-height:1.7}
+body[data-app=store] .more-button{width:100%;margin:14px 0 0}
+body[data-app=store] .status:empty{display:none}
+.manual-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+body[data-app=manual] .manual-tabs .control{white-space:normal;font-size:18px;min-height:48px}
+.manual-panel h3{font-size:22px;margin:18px 0 6px}
+.manual-panel p{font-size:19px;line-height:1.7}
+.manual-panel ul,.manual-panel ol{font-size:19px;line-height:1.8;color:#c8d9e9;padding-left:28px}
+.manual-panel li{padding:3px 0}
+
+body[data-app=manual] header #home{margin-left:auto} body[data-app=manual] header h1{font-size:28px}
+
+/* Independent data management in the settings app. */
+.data-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:0 0 12px}
+.save-record{padding:12px 0}
+.save-record h3{overflow-wrap:anywhere}
+.save-record p{white-space:normal}
+
+/* Keep the store's category list collapsed until requested. */
+body[data-app=store] .category-toggle{width:100%;justify-content:space-between;text-align:left}
+.category-toggle::after{content:"▾";font-size:20px}
+.category-toggle[aria-expanded=true]::after{content:"▴"}
+#category-panel{padding-top:12px}
+#category-panel[hidden]{display:none!important}
+
+</style><style data-sg-source="../../../os/Shared/pause-ui.css">
+/* One pause appearance for the launcher, apps and all five games. */
+.pause-trigger {
+  display:inline-flex;align-items:center;justify-content:center;gap:5px;
+  min-height:32px;min-width:32px;padding:5px 9px;box-sizing:border-box;
+  background:#203c59!important;color:#f4f8ff!important;border:1px solid #6c90ad!important;border-radius:8px!important;
+  font-family:system-ui,-apple-system,sans-serif;font-weight:750;line-height:1.2;white-space:nowrap;
+  cursor:pointer;touch-action:manipulation;flex-shrink:0;
+}
+.pause-trigger:focus-visible,.pause-trigger[data-pad-focus=true]{outline:3px solid #9bdfff!important;outline-offset:2px}
+.pause-trigger[hidden]{display:none!important}
+:is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause){
+  background:rgba(3,8,16,.83)!important;backdrop-filter:none!important;display:flex;align-items:center;justify-content:center;
+  padding:12px;box-sizing:border-box;overflow:auto;color:#f4f8ff;
+}
+:is(#shoden-pause:not([open]),#common-pause[hidden],.app-overlay[hidden],.overlay.common-pause:not(.open)){display:none!important}
+:is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause) :is(.pause-card,#common-pause-card,.app-quick-menu,.common-pause-dialog){
+  display:block;box-sizing:border-box;width:min(360px,100%);max-width:100%;max-height:100%;overflow:auto;
+  padding:24px;border:1px solid #455f79;border-radius:18px;background:#101f33!important;
+  color:#f4f8ff;text-align:center;box-shadow:0 16px 46px #0008;font-family:system-ui,-apple-system,sans-serif;
+}
+:is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause) h2{
+  margin:0 0 18px;color:#f4f8ff;font:750 24px/1.25 system-ui,sans-serif;text-align:center;letter-spacing:normal;
+}
+:is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause) :is(.pause-choice,#common-pause-card button,.common-pause-dialog .btn){
+  display:block;box-sizing:border-box;width:100%;min-height:44px;margin:0 0 9px;padding:8px 10px;
+  border:1px solid #455f79;border-radius:11px;background:#16283e!important;color:#f4f8ff!important;
+  font:750 16px/1.3 system-ui,sans-serif;text-align:center;cursor:pointer;touch-action:manipulation;box-shadow:none;white-space:normal;
+}
+:is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause) :is(.pause-choice,#common-pause-card button,.common-pause-dialog .btn):is(.is-selected,.padfocus,[data-selected=true],[data-pad-focus=true],:focus-visible){
+  border:3px solid #9bdfff!important;background:#204563!important;padding:6px 8px;outline:none!important;box-shadow:none!important;
+}
+:is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause) p{
+  font:400 11px/1.5 system-ui,sans-serif;color:#a8bfd3;margin:12px 0 0;white-space:normal;text-align:center;
+}
+.app-overlay.app-paused .modal-actions{display:block}
+@media(min-width:900px) and (min-height:500px){
+ :is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause) :is(.pause-card,#common-pause-card,.app-quick-menu,.common-pause-dialog){width:min(480px,100%);padding:32px}
+ :is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause) h2{font-size:30px}
+ :is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause) :is(.pause-choice,#common-pause-card button,.common-pause-dialog .btn){min-height:60px;font-size:23px}
+ :is(#shoden-pause,#common-pause,.app-overlay.app-paused,.overlay.common-pause) p{font-size:17px}
+}
+@media(max-height:320px){
+ :is(#shoden-pause,.app-overlay.app-paused,.overlay.common-pause) :is(.pause-card,.app-quick-menu,.common-pause-dialog){padding:10px 14px}
+ :is(#shoden-pause,.app-overlay.app-paused,.overlay.common-pause) h2{font-size:19px;margin-bottom:8px}
+ :is(#shoden-pause,.app-overlay.app-paused,.overlay.common-pause) :is(.pause-choice,.common-pause-dialog .btn){min-height:34px;font-size:14px;margin-bottom:5px}
+}
+/* The hosted parent pause have a fixed 1280x720 plane, even when the
+   outer Safari viewport is small. Match the iframe menus' desktop metrics. */
+#game-session:not([data-native-touch=true]) #common-pause-card{width:min(480px,100%);padding:32px}
+#game-session:not([data-native-touch=true]) #common-pause-card h2{font-size:30px}
+#game-session:not([data-native-touch=true]) #common-pause-card button{min-height:60px;font-size:23px}
+#game-session:not([data-native-touch=true]) #common-pause-card p{font-size:17px}
+
+</style><style>@media(pointer:coarse),(any-pointer:coarse),(max-width:700px){html.sg-hosted #app-pause{display:none!important}}</style><script>if(parent!==window)document.documentElement.classList.add("sg-hosted");</script><style data-sg-source="../../../os/Shared/device-battery.css">
+[data-sg-battery]{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto;white-space:nowrap;color:#e6f7ff;font:700 15px/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+[data-sg-battery]::before{content:"";display:block;width:25px;height:13px;border:1.5px solid currentColor;border-radius:3px;box-sizing:border-box;background:linear-gradient(90deg,#8be9ae var(--battery-level,0%),transparent var(--battery-level,0%));box-shadow:3px 0 0 -1px currentColor}
+[data-sg-battery][data-known="false"]::before{background:transparent;opacity:.65}
+
+</style></head><body class="console-plane" data-app="settings">
+<header><img src="設定アイコン.webp" alt=""><h1>設定</h1><button id="app-pause" class="pause-trigger" type="button" aria-label="ポーズ" title="ポーズ">Ⅱ ポーズ</button><a class="control" href="../../../index.html" id="home">⌂ ホーム</a><span data-sg-battery>端末 --%</span></header>
+<main>
+<nav class="tabs settings-tabs" aria-label="設定項目">
+<button class="control" id="general-tab" data-settings-tab="general" aria-selected="true">一般</button>
+<button class="control" data-settings-tab="network" aria-selected="false">インターネット設定</button>
+<button class="control" data-settings-tab="devices" aria-selected="false">デバイス接続設定</button>
+<button class="control" data-settings-tab="controls" aria-selected="false">操作設定</button>
+<button class="control" data-settings-tab="audio" aria-selected="false">音声・音量設定</button>
+<button class="control" data-settings-tab="display" aria-selected="false">画面設定</button>
+<button class="control" id="data-tab" data-settings-tab="data" aria-selected="false">データ設定</button>
+</nav>
+<section id="general" data-settings-panel class="section"><h2>一般</h2>
+<div class="settings-row"><div><h3>アプリ情報</h3><p>しょーでんゲームズ ブラウザ版</p></div></div>
+<div class="settings-row"><div><h3>最後のホーム選択を復元</h3><p>再表示したときに前回の選択を保持します。</p></div><button class="control" data-toggle="restoreSelection">オン</button></div>
+<div class="settings-row"><div><h3>初期化</h3><p>ゲットしたゲーム・OSのセーブデータ・設定を初期状態に戻します。</p></div><button id="reset" class="danger">初期化する</button></div></section>
+<section id="network" data-settings-panel class="section" hidden><h2>インターネット設定</h2>
+<div class="settings-row"><div><h3>接続状態</h3><p>ブラウザが報告するネットワーク状態</p></div><strong id="network-status">確認中</strong></div>
+<div class="settings-row"><div><h3>ウェブ・SNSへのアクセス</h3><p>しょーでんブラウザ・X・YouTubeへのアクセスを許可します。端末の通信設定は変更しません。</p></div><button class="control" data-toggle="network">オン</button></div></section>
+<section id="devices" data-settings-panel class="section" hidden><h2>デバイス接続設定</h2><p>ブラウザが認識したPS4・PS5・Backbone・Switch Proコン・ホリコン・Joy-Conなどのコントローラーを表示します。</p><div class="settings-row"><div><h3>接続中のコントローラー</h3><p id="connected-count">未接続</p></div><button class="control" id="device-refresh">再確認</button></div><div id="device-list" class="device-list"></div><p class="hint">Bluetooth・USBの接続やペアリングは端末の設定で行ってください。Switchの通常配列では B＝×、A＝○、Y＝□、X＝△、＋＝OPTIONS。Joy-Conは左右セット、または左を横持ち・右を縦持ち（対応ブラウザ）で使えます。機種やブラウザにより認識・利用できるボタンは異なります。</p></section>
+<section id="controls" data-settings-panel class="section" hidden><h2>操作設定</h2>
+<div class="settings-row"><div><h3>決定・戻るボタンの入れ替え</h3><p>ホーム・ストア・設定・説明書のみ。ゲーム固有の操作は変更しません。</p></div><button class="control" data-toggle="swapConfirm">オフ</button></div>
+<div class="settings-row"><div><h3>メニュー移動の連続速度</h3><p>方向キーを押し続けたときの間隔</p></div><div class="setting-stepper"><button class="control" data-adjust="menuRepeat" data-delta="-25" aria-label="連続移動を速くする">速く</button><output data-value="menuRepeat">125ms</output><button class="control" data-adjust="menuRepeat" data-delta="25" aria-label="連続移動を遅くする">遅く</button></div></div>
+<div class="settings-row"><div><h3>コントローラー入力テスト</h3><p>ボタンや左・右スティックの入力を確認します。</p></div><button class="control" id="pad-test">テスト</button></div></section>
+<section id="audio" data-settings-panel class="section" hidden><h2>音声・音量設定</h2>
+<div class="settings-row"><div><h3>操作音</h3><p>ホーム・ストア・設定・説明書の移動音と決定音</p></div><button class="control" data-toggle="uiSound">オン</button></div>
+<div class="settings-row"><div><h3>操作音の音量</h3></div><div class="setting-stepper"><button class="control" data-adjust="uiVolume" data-delta="-5" aria-label="操作音量を下げる">−</button><output data-value="uiVolume">100%</output><button class="control" data-adjust="uiVolume" data-delta="5" aria-label="操作音量を上げる">＋</button></div></div>
+<div class="settings-row"><div><h3>全体音量</h3><p>共通の音声出力に適用します。</p></div><div class="setting-stepper"><button class="control" data-adjust="master" data-delta="-5" aria-label="全体音量を下げる">−</button><output data-value="master">100%</output><button class="control" data-adjust="master" data-delta="5" aria-label="全体音量を上げる">＋</button></div></div>
+<div class="settings-row"><div><h3>ゲーム音量</h3><p>共通音声出力を利用するゲームに適用します。</p></div><div class="setting-stepper"><button class="control" data-adjust="gameVolume" data-delta="-5" aria-label="ゲーム音量を下げる">−</button><output data-value="gameVolume">100%</output><button class="control" data-adjust="gameVolume" data-delta="5" aria-label="ゲーム音量を上げる">＋</button></div></div>
+<div class="settings-row"><div><h3>操作音テスト</h3></div><button class="control" id="sound-preview">音を鳴らす</button></div></section>
+<section id="display" data-settings-panel class="section" hidden><h2>画面設定</h2>
+<div class="settings-row"><div><h3>画面の明るさ</h3><p>アプリ内のみの明るさを調整します。</p></div><div class="setting-stepper"><button class="control" data-adjust="brightness" data-delta="-5" aria-label="画面を暗くする">−</button><output data-value="brightness">100%</output><button class="control" data-adjust="brightness" data-delta="5" aria-label="画面を明るくする">＋</button></div></div>
+<div class="settings-row"><div><h3>画面表示</h3><p>ホームの全画面ボタンから切替できます。全ゲームはHD（16:9）表示。スマホの操作ボタンは必要に応じて半透明で表示します。</p></div></div></section>
+<section id="data" data-settings-panel hidden>
+<nav class="tabs data-tabs" aria-label="データの種類"><button class="control" id="game-data-tab" data-data-tab="game-data" aria-selected="true">ゲームデータ</button><button class="control" id="save-data-tab" data-data-tab="save-data" aria-selected="false">セーブデータ</button></nav>
+<div id="game-data" data-data-panel class="section"><div class="section-row"><div><h2>ゲームデータ</h2><p id="game-count"></p></div><button class="danger" id="clear-games">すべて削除</button></div><p>ゲットしたゲームをホームから削除します。セーブデータは残ります。</p><div class="list" id="catalog"></div><p class="hint">削除したゲームはストアから再びゲットできます。</p></div>
+<div id="save-data" data-data-panel class="section" hidden><div class="section-row"><div><h2>セーブデータ</h2><p id="save-count">読み込み中</p></div><button class="danger" id="clear-saves">すべて削除</button></div><p>OSでセーブしたプレイ記録・対応ゲームの進行状況を管理します。ゲームデータは削除されません。</p><div id="save-list" class="list"></div><p class="hint">ゲーム独自の保存機能で作られたデータは、この一覧には含まれません。</p></div>
+</section>
+<p id="status" class="status" role="status" aria-live="polite"></p>
+</main><script data-sg-source="../../../os/Shared/pad-normalization.js">
+/* Convert browser device layouts to SHOODENN's position-based PS-style layout.
+   Standard full-size gamepads must never be swapped by brand name.
+   Unknown raw layouts remain untouched instead of guessing at button indices. */
+(function(g){
+'use strict';
+const chromium=()=>/Chrom(?:e|ium)\/|Edg\//i.test(g.navigator?.userAgent||'')&&!/CriOS|EdgiOS/i.test(g.navigator?.userAgent||'');
+const number=v=>Number.isFinite(Number(v))?Math.max(-1,Math.min(1,Number(v))):0;
+function button(b){const value=Math.max(0,number(typeof b==='object'?b?.value:b));return {pressed:typeof b?.pressed==='boolean'?b.pressed:value>.5,touched:typeof b?.touched==='boolean'?b.touched:value>0,value};}
+const neutral=()=>button(0);
+function state(p,buttons,axes,id=p.id){return {id,index:p.index,mapping:'standard',connected:p.connected!==false,physical:p.physical!==false,timestamp:p.timestamp,buttons,axes};}
+function kind(p){
+ const id=String(p?.id||'').toLowerCase();
+ const pid=v=>new RegExp('(?:vendor[: ]+057e.*product[: ]+'+v+'|057e[-: ]+'+v+')','i').test(id);
+ if(/joy[- ]?con.*(?:\(l\)|\bleft\b|[- ]l\b)/i.test(id)||pid('2006'))return 'left';
+ if(/joy[- ]?con.*(?:\(r\)|\bright\b|[- ]r\b)/i.test(id)||pid('2007'))return 'right';
+ if(/joy[- ]?con|nintendo|switch|horipad|hori|057e/i.test(id))return 'switch';
+ return '';
+}
+function horipad(p){
+ const id=String(p.id||'');
+ // HORIPAD 0f0d:00c1 DirectInput layout (only when the raw layout matches).
+ if(p.mapping==='standard'||!/0f0d.*00c1/i.test(id)||p.axes?.length<10||p.buttons?.length<14)return p;
+ const b=Array.from({length:17},(_,i)=>button(p.buttons[i]));
+ [b[0],b[1],b[2]]=[button(p.buttons[1]),button(p.buttons[2]),button(p.buttons[0])];
+ b[16]=button(p.buttons[12]);
+ const hat=Number(p.axes[9]),n=Math.round((hat+1)*3.5),valid=Number.isFinite(hat)&&n>=0&&n<=7&&Math.abs(hat-(n*2/7-1))<.08;
+ for(const [i,positions] of [[12,[7,0,1]],[13,[3,4,5]],[14,[5,6,7]],[15,[1,2,3]]])b[i]=button(valid&&positions.includes(n)?1:0);
+ return state(p,b,[0,1,2,5].map(i=>number(p.axes[i])));
+}
+function isHorizontalJoy(p,side){return chromium()&&kind(p)===side&&p.mapping==='standard'&&p.axes?.length===2&&p.buttons?.length>=17;}
+function rightVertical(p){
+ // Chromium exposes a single horizontal right Joy-Con with rotated positions.
+ // Restore the printed A/B/X/Y labels and upright stick for SHOODENN.
+ const b=Array.from({length:17},neutral);
+ for(const [dst,src] of [[0,2],[1,0],[2,3],[3,1],[5,8],[7,7],[9,9],[10,10],[16,16]])b[dst]=button(p.buttons[src]);
+ // SL/SR are useful substitutes for the missing left shoulder in one-hand play.
+ b[4]=button(p.buttons[4]);b[6]=button(p.buttons[5]);
+ return state(p,b,[number(p.axes[1]),-number(p.axes[0]),0,0]);
+}
+function pair(l,r){
+ const b=Array.from({length:17},neutral);
+ for(const [dst,src] of [[4,8],[6,6],[8,9],[10,10],[12,2],[13,1],[14,0],[15,3]])b[dst]=button(l.buttons[src]);
+ for(const [dst,src] of [[0,2],[1,0],[2,3],[3,1],[5,8],[7,7],[9,9],[11,10],[16,16]])b[dst]=button(r.buttons[src]);
+ const result=state(l,b,[-number(l.axes[1]),number(l.axes[0]),number(r.axes[1]),-number(r.axes[0])],'Nintendo Joy-Con (L/R) - SHOODENN');
+ result.timestamp=Math.max(Number(l.timestamp)||0,Number(r.timestamp)||0);return result;
+}
+function normalizeList(list){
+ const pads=Array.from(list||[]).filter(p=>p&&p.connected!==false);
+ const left=pads.filter(p=>isHorizontalJoy(p,'left')),right=pads.filter(p=>isHorizontalJoy(p,'right'));
+ // Browser-provided composite pads already have four axes: leave them alone.
+ // Only combine unambiguous separate Chromium Joy-Con halves.
+ if(left.length===1&&right.length===1){
+  const l=left[0],r=right[0],first=pads.indexOf(l)<pads.indexOf(r)?l:r,out=pair(l,r);
+  return pads.flatMap(p=>p===first?[out]:p===l||p===r?[]:[horipad(p)]);
+ }
+ return pads.map(p=>isHorizontalJoy(p,'right')?rightVertical(p):horipad(p));
+}
+g.ShoodenPadMapping={normalizeList,kind};
+})(window);
+
+</script><script data-sg-source="../../../os/Shared/controller.js">
+/* One logical Gamepad input: physical pads + keyboard + on-screen components.
+   Game developers read ShoodenPad.read(); readLocal() is ONLY physical hardware. */
+(function(g){
+'use strict';
+const finite=v=>Number.isFinite(Number(v))?Math.max(-1,Math.min(1,Number(v))):0;
+const KEY_MAP=Object.freeze({KeyW:12,ArrowUp:12,KeyS:13,ArrowDown:13,KeyA:14,ArrowLeft:14,KeyD:15,ArrowRight:15,Space:1,Enter:0,NumpadEnter:0,Escape:9,KeyP:9,F10:9});
+const held=new Map(),released=new Map();const MIN_PULSE=42;
+const now=()=>performance.now();
+function editable(e){return e.isComposing||e.keyCode===229||e.target?.closest?.('input,textarea,select,[contenteditable]:not([contenteditable="false"])');}
+function clearKeyboard(){held.clear();released.clear();}
+function keyDown(e){
+ const i=KEY_MAP[e.code];if(i===undefined||e.ctrlKey||e.metaKey||e.altKey||editable(e))return;
+ // The mapped key is exclusively owned by the common Gamepad adapter.
+ e.preventDefault();e.stopImmediatePropagation();
+ if(e.repeat&&!held.has(e.code))return;
+ if(!held.has(e.code)){held.set(e.code,{i,start:now()});released.delete(e.code);try{g.shoodenInputGesture?.(e)}catch{}}
+}
+function keyUp(e){
+ const h=held.get(e.code);if(!h)return;held.delete(e.code);const until=h.start+MIN_PULSE;
+ if(until>now())released.set(e.code,{i:h.i,until});
+ e.preventDefault();e.stopImmediatePropagation();
+}
+g.addEventListener('keydown',keyDown,true);g.addEventListener('keyup',keyUp,true);
+g.addEventListener('blur',clearKeyboard);g.addEventListener('pagehide',clearKeyboard);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearKeyboard()});
+function button(v){const value=typeof v==='number'||typeof v==='boolean'?Math.max(0,finite(Number(v))):Math.max(0,finite(v?.value));return {pressed:typeof v?.pressed==='boolean'?v.pressed:value>.5,touched:typeof v?.touched==='boolean'?v.touched:value>0,value};}
+function snapshot(p){
+ if(!p)return null;return {id:String(p.id||'Controller'),index:Number(p.index)||0,mapping:p.mapping||'standard',connected:p.connected!==false,physical:p.physical!==false,timestamp:Number(p.timestamp)||0,axes:Array.from(p.axes||[],finite),buttons:Array.from({length:Math.max(17,p.buttons?.length||0)},(_,i)=>button(p.buttons?.[i]))};
+}
+function neutral(){return {id:'SHOODENN Unified Controller',index:99,mapping:'standard',connected:true,physical:false,timestamp:now(),axes:[0,0,0,0],buttons:Array.from({length:17},()=>button(0))};}
+function keyboardState(){const p=neutral(),t=now();for(const [k,h] of released){if(t>=h.until)released.delete(k);else p.buttons[h.i]=button(1);}for(const h of held.values())p.buttons[h.i]=button(1);return p;}
+function combine(real=[],...virtual){
+ const pads=Array.from(real||[]).filter(p=>p&&p.connected!==false).map(snapshot);
+ const p=pads[0]||neutral();
+ for(const v of virtual){if(!v)continue;for(let i=0;i<Math.max(17,v.buttons?.length||0);i++){const a=p.buttons[i]||button(0),b=button(v.buttons?.[i]);p.buttons[i]={value:Math.max(a.value,b.value),pressed:a.pressed||b.pressed,touched:a.touched||b.touched};}
+ for(let i=0;i<4;i++){const x=finite(v.axes?.[i]);if(Math.abs(x)>Math.abs(p.axes[i]||0))p.axes[i]=x;}}
+ p.timestamp=now();return [p,...pads.slice(1)];
+}
+function readLocal(){try{const get=navigator.getGamepads||navigator.webkitGetGamepads;if(typeof get!=='function')return [];const raw=get.call(navigator);return g.ShoodenPadMapping?.normalizeList(raw)||Array.from(raw||[]).filter(p=>p&&p.connected!==false)}catch{return []}}
+let remote=[],received=-Infinity;
+g.addEventListener('message',e=>{if(g.parent===g||e.source!==g.parent||e.origin!==(g.origin&&g.origin!=='null'?g.origin:location.origin)||e.data?.type!=='shooden:pad-state'||!Array.isArray(e.data.pads))return;remote=e.data.pads.map(snapshot).filter(Boolean);received=now()});
+function read(){
+ if(g.parent!==g){try{if(typeof parent.shoodenHostedPads==='function')return parent.shoodenHostedPads();}catch{}if(now()-received<350&&remote.length)return combine(remote,keyboardState());}
+ return combine(readLocal(),keyboardState());
+}
+function isPhysical(p){return !!p&&p.physical!==false;}
+const pressed=(p,i)=>!!(p?.buttons?.[i]?.pressed||p?.buttons?.[i]?.value>.5);
+function direction(p){
+ if(pressed(p,12))return 'up';if(pressed(p,13))return 'down';if(pressed(p,14))return 'left';if(pressed(p,15))return 'right';
+ const x=p?.axes?.[0]||0,y=p?.axes?.[1]||0;return Math.max(Math.abs(x),Math.abs(y))>.55?(Math.abs(x)>=Math.abs(y)?(x<0?'left':'right'):(y<0?'up':'down')):'';
+}
+g.ShoodenPad={read,readLocal,snapshot,combine,keyboardState,clearKeyboard,isPhysical,pressed,direction,KEY_MAP};
+})(window);
+
+</script><script data-sg-source="../../../os/Shared/game-library.js">
+/* Shared game catalog and persistent, project-scoped library. */
+(function(){
+'use strict';
+const catalog=Object.freeze(/* AUTO_CATALOG_START */
+[
+  {
+    "id": "super-brothers",
+    "title": "NEWスーパーしょーでんブラザーズ",
+    "description": "しょーでんが3段階の銃と2秒バリアで敵を倒す横スクロールアクション。全5ステージ、スマホ・コントローラー対応。",
+    "file": "Games/NEW%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA/NEW%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA.html",
+    "icon": "Games/NEW%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA/NEW%E3%82%B9%E3%83%BC%E3%83%91%E3%83%BC%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png",
+    "iconThumb": "Shared/store-icons/2ec1c7c85f1cdec8a07fe43970cbc4d9.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "スーパー しょーでん アクション 射撃 横スクロール action shooting super",
+    "categories": [
+      "アクション・シューティング"
+    ],
+    "controllerRecommended": true,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "shucream",
+    "title": "シュークリームゲーム",
+    "description": "敵をよけて倒して高得点を狙う シューティングゲームです",
+    "file": "Games/%E3%82%B7%E3%83%A5%E3%83%BC%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0%E3%82%B2%E3%83%BC%E3%83%A0/%E3%82%B7%E3%83%A5%E3%83%BC%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0%E3%82%B2%E3%83%BC%E3%83%A0.html",
+    "icon": "Games/%E3%82%B7%E3%83%A5%E3%83%BC%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0%E3%82%B2%E3%83%BC%E3%83%A0/%E3%82%B7%E3%83%A5%E3%83%BC%E3%82%AF%E3%83%AA%E3%83%BC%E3%83%A0%E3%82%B2%E3%83%BC%E3%83%A0%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png",
+    "iconThumb": "Shared/store-icons/59b53c154b2dc0a1bd65b4a0e9681584.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "シューティング 射撃 しゃげき shooting",
+    "categories": [
+      "アクション・シューティング"
+    ],
+    "controllerRecommended": true,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "shogi",
+    "title": "しょーでんの将棋",
+    "description": "本将棋です　ルール説明とプレイヤー二人で対局ができます　AI対局も！",
+    "file": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E5%B0%86%E6%A3%8B/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E5%B0%86%E6%A3%8B.html",
+    "icon": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E5%B0%86%E6%A3%8B/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E5%B0%86%E6%A3%8B%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png",
+    "iconThumb": "Shared/store-icons/45a1cf0d5dfaf68a8750e72ce4ec6c6f.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "将棋 ボード AI しょうぎ shogi",
+    "categories": [
+      "パズル・ボード・カードゲーム"
+    ],
+    "controllerRecommended": false,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "nanpus",
+    "title": "しょーでんなんぷす",
+    "description": "9×9の数独パズル。初級・中級・上級、タッチ・キーボード・コントローラーで遊べます。",
+    "file": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AA%E3%82%93%E3%81%B7%E3%81%99/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AA%E3%82%93%E3%81%B7%E3%81%99.html",
+    "icon": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AA%E3%82%93%E3%81%B7%E3%81%99/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AA%E3%82%93%E3%81%B7%E3%81%99%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png",
+    "iconThumb": "Shared/store-icons/0ca010a7accf7ef833956340dad6f2f7.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "数独 すうどく パズル sudoku ナンプレ なんぷす",
+    "categories": [
+      "パズル・ボード・カードゲーム"
+    ],
+    "controllerRecommended": false,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "othello",
+    "title": "しょーでんのオセロ",
+    "description": "4段階のAI対戦と、同じデバイスで二人対戦が楽しめるオセロゲーム。スマホ・キーボード・コントローラー対応。",
+    "file": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E3%82%AA%E3%82%BB%E3%83%AD/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E3%82%AA%E3%82%BB%E3%83%AD.html",
+    "icon": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E3%82%AA%E3%82%BB%E3%83%AD/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%AE%E3%82%AA%E3%82%BB%E3%83%AD%E3%82%A2%E3%82%A4%E3%82%B3%E3%83%B3.png",
+    "iconThumb": "Shared/store-icons/d407471a41995daa656871389cf6f400.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "オセロ おせろ リバーシ ボードゲーム AI 対戦 二人 reversi othello",
+    "categories": [
+      "パズル・ボード・カードゲーム"
+    ],
+    "controllerRecommended": false,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "game-d95e5e80cc828117573762db",
+    "title": "NEON DODGE（ネオンドッジ）",
+    "description": "迫りくるネオンカラーの障害物を避け続け、どれだけ長い時間生き残れるかを競うハイスピード・サバイバルゲームです。 PS5コントローラーの左スティック・十字キー（またはキーボードの矢印キー/WASD）で操作し、×ボタン（またはスペースキー）で即座にリスタートできます。",
+    "file": "Games/NEON%20DODGE%EF%BC%88%E3%83%8D%E3%82%AA%E3%83%B3%E3%83%89%E3%83%83%E3%82%B8%EF%BC%89/gemini-code-1798617065811.html",
+    "icon": "Games/NEON%20DODGE%EF%BC%88%E3%83%8D%E3%82%AA%E3%83%B3%E3%83%89%E3%83%83%E3%82%B8%EF%BC%89/icon.png",
+    "iconThumb": "Shared/store-icons/80b1d780be0dca42050199461e5ea550.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "NEON DODGE（ネオンドッジ）",
+    "categories": [
+      "パズル・ボード・カードゲーム"
+    ],
+    "controllerRecommended": false,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "game-2b41599850d302f7de779ebb",
+    "title": "NEON DRIFT（Gemini無料版）",
+    "description": "「何でもいいから作って」と丸投げされた、無料枠の一番しょぼいGeminiがアイデアからノリだけで適当に組んだシューティングゲーム（PS5コントローラー全操作対応）。",
+    "file": "Games/NEON%20DRIFT%EF%BC%88Gemini%E7%84%A1%E6%96%99%E7%89%88%EF%BC%89/neon_drift.html",
+    "icon": "Games/NEON%20DRIFT%EF%BC%88Gemini%E7%84%A1%E6%96%99%E7%89%88%EF%BC%89/icon.png",
+    "iconThumb": "Shared/store-icons/82fd962662c97045f8e1963253641f67.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "NEON DRIFT（Gemini無料版）",
+    "categories": [
+      "アクション・シューティング",
+      "AI生成されたゲーム"
+    ],
+    "controllerRecommended": true,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "game-3e3ceb39bd43c97b6a8f51df",
+    "title": "NEWしょーでんブラザーズ",
+    "description": "コピーしやすいようにもう一回送るね。ダッシュタックルでロボを止めて担ぎ、ワープゲートへ投げ入れて回収しよう。ステージごとに変わる5つのマップで、99ステージに挑戦できるロボ回収アクション。",
+    "file": "Games/NEW%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA/NEW%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA.html",
+    "icon": "Games/NEW%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%96%E3%83%A9%E3%82%B6%E3%83%BC%E3%82%BA/icon.png",
+    "iconThumb": "Shared/store-icons/b7c72d7fef0d62a8ecfda20a25b8831f.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "NEWしょーでんブラザーズ",
+    "categories": [
+      "アクション・シューティング"
+    ],
+    "controllerRecommended": true,
+    "releasedAt": 1796050800000,
+    "releaseDate": "2026年12月",
+    "recommended": true
+  },
+  {
+    "id": "game-3f8784961609ad5a0a7a5884",
+    "title": "オーロラ回路",
+    "description": "ChatGPTがユーザーから「何でもいいからゲームを作って」と指示され、ゼロから考案・開発した回路パズルゲーム。パネルを回転させ、すべての回路に電気を届けよう！",
+    "file": "Games/%E3%82%AA%E3%83%BC%E3%83%AD%E3%83%A9%E5%9B%9E%E8%B7%AF/aurora-circuit.html",
+    "icon": "Games/%E3%82%AA%E3%83%BC%E3%83%AD%E3%83%A9%E5%9B%9E%E8%B7%AF/icon.png",
+    "iconThumb": "Shared/store-icons/c11ee90c7a56ecc822dea6423e5d04df.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "オーロラ回路",
+    "categories": [
+      "パズル・ボード・カードゲーム",
+      "AI生成されたゲーム"
+    ],
+    "controllerRecommended": false,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "game-8d0596e059eb071b35b1db12",
+    "title": "しょーでんNESエミュレータ",
+    "description": "ファミコン・NESのROMをブラウザ上で遊べる独自開発のエミュレータ。 PS5コントローラーやGame Genieによるチート機能にも対応！ ROMは自己吸い出し・完全自作・著作権フリーのものをご使用ください。",
+    "file": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93NES%E3%82%A8%E3%83%9F%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%BF/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93NES%E3%82%A8%E3%83%9F%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%BF.html",
+    "icon": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93NES%E3%82%A8%E3%83%9F%E3%83%A5%E3%83%AC%E3%83%BC%E3%82%BF/icon.png",
+    "iconThumb": "Shared/store-icons/10c77d35cc7258f48323736df3ba2b6a.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "しょーでんNESエミュレータ",
+    "categories": [
+      "その他のゲーム"
+    ],
+    "controllerRecommended": true,
+    "releasedAt": 1798642800000,
+    "releaseDate": "2026年12月31日",
+    "recommended": true
+  },
+  {
+    "id": "game-eec0940eec36a90791cdfb78",
+    "title": "しょーでんすごろーゲーム",
+    "description": "サイコロを振って街を巡り、土地を購入・発展させて大富豪を目指すすごろくゲーム！\\ 最大15人で対戦でき、家族や友達と白熱した資産争奪戦を楽しもう！",
+    "file": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%99%E3%81%94%E3%82%8D%E3%83%BC%E3%82%B2%E3%83%BC%E3%83%A0/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%99%E3%81%94%E3%82%8D%E3%83%BC%E3%82%B2%E3%83%BC%E3%83%A0.html",
+    "icon": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%81%99%E3%81%94%E3%82%8D%E3%83%BC%E3%82%B2%E3%83%BC%E3%83%A0/icon.png",
+    "iconThumb": "Shared/store-icons/a27c569d4ec43bec65c5419b219c85c7.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "しょーでんすごろーゲーム",
+    "categories": [
+      "パズル・ボード・カードゲーム"
+    ],
+    "controllerRecommended": false,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "game-c20782932dd6a198285c0c1e",
+    "title": "しょーでんデラックスカート",
+    "description": "しょーでんやゆーでんたちと、全10コースを駆け抜ける爽快カートレース！\\ アイテムやドリフトを駆使して、最大4人の対戦を楽しもう！",
+    "file": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%87%E3%83%A9%E3%83%83%E3%82%AF%E3%82%B9%E3%82%AB%E3%83%BC%E3%83%88/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%87%E3%83%A9%E3%83%83%E3%82%AF%E3%82%B9%E3%82%AB%E3%83%BC%E3%83%88.html",
+    "icon": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E3%83%87%E3%83%A9%E3%83%83%E3%82%AF%E3%82%B9%E3%82%AB%E3%83%BC%E3%83%88/icon.png",
+    "iconThumb": "Shared/store-icons/08a043e838d99fea364ddce3188fe9fe.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "しょーでんデラックスカート",
+    "categories": [
+      "レースゲーム"
+    ],
+    "controllerRecommended": true,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  },
+  {
+    "id": "game-745e79fd276df2f54923ce6d",
+    "title": "しょーでん矢印ぶっかー",
+    "description": "黒いグネグネ矢印を外へ逃がし、金色のボス矢印も消してクリア！矢印パズルゲーム。",
+    "file": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E7%9F%A2%E5%8D%B0%E3%81%B6%E3%81%A3%E3%81%8B%E3%83%BC/game.html",
+    "icon": "Games/%E3%81%97%E3%82%87%E3%83%BC%E3%81%A7%E3%82%93%E7%9F%A2%E5%8D%B0%E3%81%B6%E3%81%A3%E3%81%8B%E3%83%BC/sdk-icon.png",
+    "iconThumb": "Shared/store-icons/074ee416ceedb7a033f9a59bc6e1a133.webp",
+    "defaultThumbnail": "Shared/default-game-icon.webp",
+    "keywords": "しょーでん矢印ぶっかー",
+    "categories": [
+      "パズル・ボード・カードゲーム"
+    ],
+    "controllerRecommended": false,
+    "releasedAt": null,
+    "releaseDate": "",
+    "recommended": true
+  }
+]
+/* AUTO_CATALOG_END */);
+const key='shooden-games-library-v1:';
+const normalize=ids=>Array.isArray(ids)?[...new Set(ids.filter(id=>catalog.some(g=>g.id===id)))]:[];
+function read(){
+ try{return {ids:normalize(JSON.parse(localStorage.getItem(key)||'[]')),ok:true};}
+ catch{return {ids:[],ok:false};}
+}
+function change(action,id){
+ const state=read();
+ if(!state.ok)return state;
+ let ids=state.ids;
+ if(action==='install'&&catalog.some(g=>g.id===id))ids=normalize([...ids,id]);
+ else if(action==='remove')ids=ids.filter(x=>x!==id);
+ else if(action==='reset'||action==='clearGames')ids=[];
+ try{
+  localStorage.setItem(key,JSON.stringify(ids));
+  if(action==='reset'){
+   // Only clear known project data; never clear unrelated websites' data.
+   for(const k of ['shoden-high','shucream-menu-top'])localStorage.removeItem(k);
+   try{sessionStorage.removeItem('shooden-selected')}catch{}
+  }
+  return {ids,ok:true};
+ }catch{return {...state,ok:false};}
+}
+window.ShoodenLibrary={catalog,key,read,change};
+})();
+
+</script><script data-sg-source="../../../os/Shared/system-settings.js">
+/* Browser OS preferences. Defaults preserve the existing layout and controls. */
+(function(g){
+'use strict';
+const defaults=Object.freeze({restoreSelection:true,network:true,swapConfirm:false,menuRepeat:125,uiSound:true,uiVolume:100,master:100,gameVolume:100,brightness:100});
+const key='shooden-games-settings-v1:';
+const ranges={menuRepeat:[80,250],uiVolume:[0,100],master:[0,100],gameVolume:[0,100],brightness:[20,100]};
+function normalize(raw){
+ const state={...defaults};
+ for(const k of Object.keys(defaults)){
+  const v=raw?.[k];
+  if(typeof defaults[k]==='boolean'){if(typeof v==='boolean')state[k]=v;}
+  else if(typeof v==='number'&&Number.isFinite(v)){const [lo,hi]=ranges[k];state[k]=Math.max(lo,Math.min(hi,Math.round(v)));}
+ }return state;
+}
+function read(){try{return {ok:true,prefs:normalize(JSON.parse(localStorage.getItem(key)||'{}'))};}catch{return {ok:false,prefs:{...defaults}};}}
+function change(action,name,value){
+ const previous=read();if(!previous.ok)return previous;
+ if(!['set','reset'].includes(action))return {...previous,ok:false};
+ if(action==='set'&&!Object.prototype.hasOwnProperty.call(defaults,name))return {...previous,ok:false};
+ if(action==='set'&&typeof value!==typeof defaults[name])return {...previous,ok:false};
+ const prefs=action==='reset'?{...defaults}:normalize({...previous.prefs,[name]:value});
+ try{localStorage.setItem(key,JSON.stringify(prefs));return {ok:true,prefs};}catch{return {...previous,ok:false};}
+}
+const uiGain=p=>p.uiSound?p.master*p.uiVolume/10000:0;
+const gameGain=p=>p.master*p.gameVolume/10000;
+g.ShoodenSettings={defaults,key,read,change,normalize,uiGain,gameGain};
+})(window);
+
+</script><script data-sg-source="../../../os/Shared/save-data.js">
+/* OS-managed game records. Independent from the installed-game library. */
+(function(g){
+'use strict';
+const key='shooden-games-saves-v1:';
+const validId=id=>typeof id==='string'&&/^[A-Za-z0-9_-]{1,100}$/.test(id);
+function read(){
+ try{
+  const records=JSON.parse(localStorage.getItem(key)||'[]');
+  if(!Array.isArray(records)||records.some(r=>!r||!validId(r.id)||typeof r.title!=='string'||!Number.isFinite(r.savedAt)||!Number.isFinite(r.playMs)||r.playMs<0))throw Error('Invalid save data');
+  return {ok:true,records};
+ }catch{return {ok:false,records:[]};}
+}
+function get(id){const state=read();return state.ok?{ok:true,record:state.records.find(r=>r.id===id)||null}:{ok:false,record:null};}
+function change(action,id,input){
+ const state=read();if(!state.ok)return state;
+ try{
+  let records=state.records;
+  if(action==='save'&&validId(id)&&input&&typeof input.title==='string'){
+   const old=records.find(r=>r.id===id),delta=Math.max(0,Number(input.playMs)||0);
+   const next={id,title:input.title,savedAt:Date.now(),playMs:Math.min(Number.MAX_SAFE_INTEGER,(old?.playMs||0)+Math.round(delta)),hasSnapshot:!!old?.hasSnapshot};
+   if(old?.hasSnapshot){next.snapshot=old.snapshot;next.snapshotSavedAt=old.snapshotSavedAt||old.savedAt;}
+   if(input.hasSnapshot===true){
+    const json=JSON.stringify(input.snapshot);
+    if(json===undefined||new TextEncoder().encode(json).length>512*1024)throw Error('Save payload too large or invalid');
+    next.snapshot=JSON.parse(json);next.hasSnapshot=true;next.snapshotSavedAt=next.savedAt;
+   }
+   records=[next,...records.filter(r=>r.id!==id)];
+  }else if(action==='remove'&&validId(id))records=records.filter(r=>r.id!==id);
+  else if(action==='clear')records=[];
+  else return {...state,ok:false};
+  localStorage.setItem(key,JSON.stringify(records));
+  return {ok:true,records};
+ }catch{return {...state,ok:false};}
+}
+function list(){const state=read();return {ok:state.ok,records:state.records.map(({snapshot,...r})=>({...r,bytes:new TextEncoder().encode(JSON.stringify(r.hasSnapshot?snapshot:null)).length}))};}
+g.ShoodenSaves={key,read,get,change,list};
+})(window);
+
+</script><script data-sg-source="../../../os/Shared/システム/controller-client.js">
+/* Game-side API. The game decides WHEN to add controls and exactly how they look. */
+(function(g){
+'use strict';
+function host(){try{return parent!==g?parent.shoodenController?.(g,document):null}catch{return null}}
+const Controller={};
+for(const name of ['createButton','createStick','updateButton','updateStick','showButton','hideButton','removeButton','removeStick','clear','setInputMode','setSlideHandler','getState'])Controller[name]=(...args)=>host()?.[name](...args);
+Controller.read=()=>g.ShoodenPad?.read()||[];Controller.getState=()=>Controller.read()[0]||null;
+Controller.requestPause=()=>{try{return parent!==g&&parent.shoodenRequestPause?.(g)}catch{return false}};
+Controller.bindScene=(getScene,build)=>{
+ let last,previousHost,stopped=false,raf;
+ function tick(){
+  if(stopped)return;const scene=getScene();const a=(!previousHost||scene!==last)?host():previousHost;
+  if(a&&(a!==previousHost||scene!==last)){a.clear();a.setSlideHandler(null);previousHost=a;last=scene;build(scene,Controller);}
+  raf=requestAnimationFrame(tick);
+ }
+ tick();return ()=>{stopped=true;cancelAnimationFrame(raf);host()?.clear();host()?.setSlideHandler(null);};
+};
+g.Controller=Controller;
+})(window);
+
+</script><script data-sg-source="../../../os/Shared/game-icons.js">
+// Shared home/store icon loader. Each image is fetched and decoded once per page.
+// Keep a local fallback visible while loading; never leave a broken image icon.
+(function(g){
+'use strict';
+const defaultArt='data:image/webp;base64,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';
+const requests=new Map(), bindings=new WeakMap();
+const waitMs=8000, retryAfter=10000;
+function asset(path){
+ if(typeof path!=='string'||!path||!(/^(?:Games|Shared)\//).test(path))return '';
+ return '../../../os/'+path;
+}
+function candidates(game){return [...new Set([asset(game.iconThumb),asset(game.icon)].filter(Boolean))];}
+function verify(url,signal){
+ return new Promise((resolve,reject)=>{
+  const test=new Image();let done=false;
+  const complete=ok=>{if(done)return;done=true;test.onload=test.onerror=null;signal.removeEventListener('abort',abort);ok?resolve(url):reject(new Error('icon decode'));};
+  const abort=()=>complete(false);
+  if(signal.aborted){abort();return;}
+  signal.addEventListener('abort',abort,{once:true});
+  test.onload=()=>complete(!!test.naturalWidth);test.onerror=()=>complete(false);test.src=url;
+ });
+}
+async function load(url,retry){
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),waitMs);
+ let object='';
+ try{
+  const request=retry?url+(url.includes('?')?'&':'?')+'icon_retry='+Date.now():url;
+  const response=await fetch(request,{signal:controller.signal,cache:retry?'reload':'default'});
+  if(!response.ok)throw new Error('icon HTTP '+response.status);
+  const blob=await response.blob();
+  if(!blob.size)throw new Error('empty icon');
+  object=URL.createObjectURL(blob);
+  return await verify(object,controller.signal);
+ }catch(error){if(object)URL.revokeObjectURL(object);throw error;}
+ finally{clearTimeout(timer);}
+}
+function get(paths){
+ const key=JSON.stringify(paths);let record=requests.get(key);
+ if(record&&(record.pending||record.url||Date.now()<record.retryAt))return record;
+ record={pending:true,url:'',retryAt:0,promise:null};requests.set(key,record);
+ record.promise=(async()=>{
+  // Optimized thumb first, then original. Retry both once with a fresh URL.
+  for(const retry of [false,true]){
+   for(const path of paths){
+    try{return await load(path,retry);}catch{}
+   }
+  }
+  return '';
+ })().then(url=>{record.pending=false;record.url=url;record.retryAt=url?0:Date.now()+retryAfter;return url;});
+ return record;
+}
+function set(img,game,options={}){
+ if(!img||!game)return;
+ const paths=candidates(game),fallback=options.fallback||defaultArt,key=JSON.stringify(paths);
+ const old=bindings.get(img);
+ // Avoid replacing an already loaded image on focus/selection changes.
+ if(old&&old.key===key&&(old.pending||old.loaded))return;
+ const record=paths.length?get(paths):null;
+ if(old&&old.key===key&&old.record===record)return;
+ const state={key,pending:!!record,loaded:false,record};bindings.set(img,state);
+ img.decoding='async';img.src=fallback;
+ img.onerror=()=>{if(bindings.get(img)!==state)return;img.onerror=null;img.src=defaultArt;};
+ if(!record)return;
+ const show=url=>{
+  if(bindings.get(img)!==state)return; // selection may have changed while loading
+  state.pending=false;state.loaded=!!url;
+  if(url){img.onerror=()=>{if(bindings.get(img)===state){state.loaded=false;img.onerror=null;img.src=fallback;}};img.src=url;}
+ };
+ if(record.url)show(record.url);else record.promise.then(show);
+}
+function clear(img){if(!img)return;bindings.delete(img);img.onerror=null;}
+function retryFailed(){for(const [k,r] of requests)if(!r.pending&&!r.url)requests.delete(k);}
+g.ShoodenIcons={set,clear,retryFailed,placeholder:defaultArt};
+})(window);
+
+</script><script data-sg-source="../../../os/Shared/app.js">
+(function(){
+'use strict';
+const library=window.ShoodenLibrary,store=document.body.dataset.app==='store',embedded=window.parent!==window,manual=document.body.dataset.app==='manual';
+const $=id=>document.getElementById(id);
+// srcdoc inherits the document's origin, even though its URL is about:srcdoc.
+const messageOrigin=window.origin&&window.origin!=='null'?window.origin:location.origin;
+const targetOrigin=messageOrigin==='null'?'*':messageOrigin;
+let ids=[],ready=false,busy=false,request=0,selected=null,modal=null,padMode=false,currentTab="general",prefs=ShoodenSettings.read().prefs,prefsBusy=false;
+const pending=new Map();
+window.addEventListener('message',e=>{
+ if(e.source!==window.parent||e.origin!==messageOrigin||!['shooden:library-result','shooden:settings-result','shooden:saves-result'].includes(e.data?.type))return;
+ const entry=pending.get(e.data.request);if(entry){pending.delete(e.data.request);clearTimeout(entry.timer);entry.resolve(e.data.state);}
+});
+function exchange(action,id){
+ if(!embedded)return Promise.resolve(action==='read'?library.read():library.change(action,id));
+ return new Promise(resolve=>{
+  const n=++request,timer=setTimeout(()=>{pending.delete(n);resolve({ids,ok:false});},2500);
+  pending.set(n,{resolve,timer});parent.postMessage({type:'shooden:library',action,id,request:n},targetOrigin);
+ });
+}
+function prefExchange(action,name,value){
+ if(!embedded)return Promise.resolve(action==='read'?ShoodenSettings.read():ShoodenSettings.change(action,name,value));
+ return new Promise(resolve=>{
+  const n=++request,timer=setTimeout(()=>{pending.delete(n);resolve({prefs,ok:false});},2500);
+  pending.set(n,{resolve,timer});parent.postMessage({type:'shooden:settings',action,name,value,request:n},targetOrigin);
+ });
+}
+function saveExchange(action,id){
+ if(!embedded){
+  const changed=action==='read'?{ok:true}:ShoodenSaves.change(action,id);
+  const state=ShoodenSaves.list();return Promise.resolve({...state,ok:state.ok&&changed.ok});
+ }
+ return new Promise(resolve=>{
+  const n=++request,timer=setTimeout(()=>{pending.delete(n);resolve({ok:false,records:[]});},2500);
+  pending.set(n,{resolve,timer});parent.postMessage({type:'shooden:saves',action,id,request:n},targetOrigin);
+ });
+}
+let saveRecords=[],savesReady=false,savesBusy=false;
+function renderSaves(){
+ const list=$('save-list');if(!list)return;
+ const focused=selected?.dataset?.saveId;
+ $('save-count').textContent=savesReady?saveRecords.length+'件のセーブデータ':'読み込み・保存エラー';
+ $('clear-saves').disabled=!savesReady||savesBusy||!saveRecords.length;
+ list.replaceChildren();
+ if(!saveRecords.length){const empty=document.createElement('p');empty.className='empty';empty.textContent=savesReady?'セーブデータはありません。':'セーブデータを読み込めません。';list.append(empty);}
+ for(const record of saveRecords){
+  const row=document.createElement('div');row.className='settings-row save-record';
+  const info=document.createElement('div');const title=document.createElement('h3');title.textContent=record.title;
+  const minutes=Math.floor(record.playMs/60000),seconds=Math.floor(record.playMs/1000)%60;
+  const summary=document.createElement('p');summary.textContent='最終セーブ：'+new Date(record.savedAt).toLocaleString('ja-JP')+'　プレイ記録：'+minutes+'分'+seconds+'秒';
+  const kind=document.createElement('p');kind.textContent=record.hasSnapshot?'進行状況あり（'+Math.max(1,Math.ceil(record.bytes/1024))+' KB）':'プレイ記録のみ';
+  if(record.hasSnapshot&&record.snapshotSavedAt!==record.savedAt)kind.textContent+='　進行状況の保存：'+new Date(record.snapshotSavedAt||record.savedAt).toLocaleString('ja-JP');
+  const del=button('削除',()=>ask('セーブデータの削除',record.title+' のセーブデータを削除しますか？ 元に戻せません。ゲームデータは残ります。',()=>mutateSaves('remove',record.id),del),'danger');
+  del.dataset.saveId=record.id;del.disabled=!savesReady||savesBusy;del.setAttribute('aria-label',record.title+' のセーブデータを削除');
+  info.append(title,summary,kind);row.append(info,del);list.append(row);
+ }
+ if(focused&&!modal&&!savesBusy&&!active()&&!$('save-data').hidden)focus([...list.querySelectorAll('button')].find(b=>b.dataset.saveId===focused)||list.querySelector('button:not(:disabled)')||$('save-data-tab'));
+}
+async function loadSaves(){
+ if(savesBusy)return;
+ const state=await saveExchange('read');if(savesBusy)return;
+ saveRecords=state.records||[];savesReady=state.ok;renderSaves();
+ if(!state.ok)say('セーブデータを読み込めませんでした。',true);
+}
+async function mutateSaves(action,id){
+ if(savesBusy||!savesReady)return;
+ savesBusy=true;renderSaves();
+ const state=await saveExchange(action,id);
+ savesBusy=false;if(state.ok)saveRecords=state.records||[];savesReady=state.ok;renderSaves();
+ if(!active())focus($('save-list').querySelector('button:not(:disabled)')||$('save-data-tab'));
+ say(state.ok?'セーブデータを削除しました。':'セーブデータを削除できませんでした。',!state.ok);
+}
+function dataTab(name){
+ for(const el of document.querySelectorAll('[data-data-panel]'))el.hidden=el.id!==name;
+ for(const b of document.querySelectorAll('[data-data-tab]'))b.setAttribute('aria-selected',String(b.dataset.dataTab===name));
+ say('');focus($(name+'-tab'));if(name==='save-data')loadSaves();
+}
+const sounds={};
+function ui(kind,event){
+ const gain=ShoodenSettings.uiGain(prefs);if(gain<=0)return;
+ if(embedded){try{if(parent.shoodenUiSound?.(window,kind,event))return;}catch{}}
+ try{const a=sounds[kind]||(sounds[kind]=new Audio('../../../os/Shared/sounds/'+kind+'.wav'));a.volume=gain;a.currentTime=0;a.play()?.catch(()=>{});}catch{}
+}
+document.addEventListener('click',e=>{const b=e.target.closest('button,a[href]');if(b&&!b.disabled&&b.id!=='sound-preview')ui('confirm',e);},true);
+function applyPrefs(state){
+ prefs=state.prefs;
+ guide.textContent='方向キー / L　'+(prefs.swapConfirm?'○/B (Switch A) 決定　×/A (Switch B) 戻る':'×/A (Switch B) 決定　○/B (Switch A) 戻る')+'　START ポーズ';guide.title='START / OPTIONS / Menu ボタンでポーズ';
+ if(!embedded)document.documentElement.style.setProperty('--screen-dim',String(1-prefs.brightness/100));
+ for(const b of document.querySelectorAll('[data-toggle]')){b.textContent=prefs[b.dataset.toggle]?'オン':'オフ';b.setAttribute('aria-pressed',String(prefs[b.dataset.toggle]));}
+ for(const o of document.querySelectorAll('[data-value]'))o.textContent=prefs[o.dataset.value]+(o.dataset.value==='menuRepeat'?'ms':'%');
+}
+async function loadPrefs(){const state=await prefExchange('read');applyPrefs(state);if(!state.ok&&!store&&!manual)say('設定を読み込めませんでした。',true);}
+async function updatePref(name,value){
+ if(prefsBusy)return;prefsBusy=true;
+ const state=await prefExchange('set',name,value);prefsBusy=false;applyPrefs(state);if(name==='swapConfirm'){armed=false;old='';}
+ say(state.ok?'設定を保存しました。':'設定を保存できませんでした。',!state.ok);
+}
+function say(message,error=false){$('status').textContent=message;$('status').classList.toggle('error',error);}
+function home(e){if(embedded){e?.preventDefault();parent.postMessage({type:'shooden:return-home'},targetOrigin);}else if(!e)location.href='../../../index.html';}
+$('home').addEventListener('click',home);
+document.body.classList.toggle('embedded',embedded);
+document.body.classList.add('console-plane');
+if(!embedded){
+ document.body.classList.add('standalone-plane');
+ const fit=()=>{const vv=window.visualViewport,w=vv?.width||innerWidth,h=vv?.height||innerHeight;const k=Math.min(w/1280,h/720);Object.assign(document.body.style,{left:((vv?.offsetLeft||0)+(w-1280*k)/2)+'px',top:((vv?.offsetTop||0)+(h-720*k)/2)+'px',transform:'scale('+k+')'});};
+ window.addEventListener('resize',fit);window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);fit();
+}
+const main=document.querySelector('main');
+const footer=document.createElement('footer');footer.className='app-footer';footer.textContent='しょーでん制作';
+const guide=document.createElement('span');guide.textContent='方向キー / Lスティック　　× / A (Switch B) 決定　　○ / B (Switch A) 戻る';footer.append(guide);document.body.append(footer);
+const overlay=document.createElement('section');overlay.className='app-overlay';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');document.body.append(overlay);
+if(!embedded){const d=document.createElement('div');d.className='app-dimmer';d.setAttribute('aria-hidden','true');document.body.append(d);}
+function controls(){const root=modal?overlay:document.body;return [...root.querySelectorAll('a[href],button:not(:disabled),input,textarea')].filter(el=>el.getClientRects().length&&!el.closest('[hidden]')&&(!modal||overlay.contains(el)));}
+function focus(el,{scroll=true,dom=true}={}){
+ if(!el||el.disabled)return;
+ selected?.removeAttribute('data-pad-focus');selected=el;el.setAttribute('data-pad-focus','true');
+ // Directional selection does not summon the keyboard. Confirm focuses the native input.
+ if(dom&&!el.matches('input,textarea')){try{el.focus({preventScroll:true});}catch{try{el.focus();}catch{}}}
+ if(scroll){try{el.scrollIntoView({block:'nearest',inline:'nearest',behavior:'auto'});}catch{try{el.scrollIntoView(false);}catch{}}}
+}
+function active(){return controls().includes(selected)?selected:null;}
+document.addEventListener('focusin',e=>{if(controls().includes(e.target))focus(e.target,{scroll:false,dom:false});});
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('button,a,input,textarea');if(el&&controls().includes(el))focus(el,{scroll:false,dom:false});});
+function navigate(dir){
+ const items=controls();if(!items.length)return;
+ const current=active();if(!current){focus(items[0]);ui('move');return;}
+ if(manual&&!modal&&current.matches('[data-manual-tab][aria-selected=true]')&&current.dataset.manualTab!=='manual-contact'){
+  if(dir==='down'&&main.scrollTop+main.clientHeight<main.scrollHeight-2){main.scrollTop+=Math.max(100,main.clientHeight*0.7);return;}
+  if(dir==='up'&&main.scrollTop>0){main.scrollTop-=Math.max(100,main.clientHeight*0.7);return;}
+ }
+ if(!store&&!manual&&!modal&&current.matches('[data-settings-tab]')){
+  const tabs=[...document.querySelectorAll('[data-settings-tab]')];
+  if(dir==='left'||dir==='right'){focus(tabs[(tabs.indexOf(current)+(dir==='left'?-1:1)+tabs.length)%tabs.length]);ui('move');return;}
+  if(dir==='down'){const panel=document.querySelector('[data-settings-panel]:not([hidden])');const first=items.find(el=>panel?.contains(el));if(first){focus(first);ui('move');return;}}
+ }
+ const a=current.getBoundingClientRect(),ax=a.left+a.width/2,ay=a.top+a.height/2;
+ let best=null,score=Infinity;const horiz=dir==='left'||dir==='right',sign=dir==='left'||dir==='up'?-1:1;
+ for(const el of items){if(el===current)continue;const r=el.getBoundingClientRect(),dx=r.left+r.width/2-ax,dy=r.top+r.height/2-ay;
+  const forward=(horiz?dx:dy)*sign,lateral=Math.abs(horiz?dy:dx);if(forward<5)continue;
+  const val=forward+lateral*3+(lateral>forward*1.4?180:0);if(val<score){best=el;score=val;}
+ }
+ if(best){focus(best);ui('move');return;}
+ const idx=items.indexOf(current);const next=items[(idx+sign+items.length)%items.length];if(next!==current){focus(next);ui('move');}
+}
+function activate(){const el=active();if(!el){focus(controls()[0]);return;}if(el=== $('search')){ui('confirm');openSearch();}else if(manual&&el.matches('input,textarea'))el.focus();else el.click();}
+function openModal(kind,origin){
+ modal={kind,origin:origin||active()};overlay.hidden=false;overlay.classList.toggle('app-paused',kind==='quick');overlay.replaceChildren();
+ main.inert=true;document.querySelector('header').inert=true;
+ const panel=document.createElement('div');panel.className='modal-panel';overlay.append(panel);return panel;
+}
+function closeModal(){if(!modal)return;const el=modal.origin;modal=null;overlay.hidden=true;overlay.classList.remove('app-paused');overlay.replaceChildren();main.inert=false;document.querySelector('header').inert=false;focus(el?.isConnected&&!el.disabled?el:(store?$('search'):manual?$('manual-first'):$('data-tab')));}
+function button(label,fn,cls='control'){
+ const b=document.createElement('button');b.type='button';b.className=cls;b.textContent=label;b.addEventListener('click',fn);return b;
+}
+function ask(title,body,fn,origin){
+ const panel=openModal('confirm',origin);const h=document.createElement('h2');h.textContent=title;const p=document.createElement('p');p.textContent=body;
+ const row=document.createElement('div');row.className='modal-actions';
+ const cancel=button('キャンセル',closeModal),ok=button('実行する',()=>{closeModal();fn();},'danger');
+ row.append(cancel,ok);panel.append(h,p,row);focus(cancel);
+}
+function setCardIcon(img,g){
+ if(window.ShoodenIcons){ShoodenIcons.set(img,g);return;}
+ const src='../../../os/'+(g.icon||g.iconThumb||'Shared/default-game-icon.webp');
+ if(img.dataset.fallbackIcon===src)return;img.dataset.fallbackIcon=src;
+ img.onerror=()=>{img.onerror=null;img.src='../../../os/Shared/default-game-icon.webp';};img.src=src;
+}
+function card(g){
+ const item=document.createElement('article');item.className='card';
+ const img=document.createElement('img');img.alt='';img.dataset.gameId=g.id;img.decoding='async';img.loading='eager';img.width=105;img.height=105;
+ setCardIcon(img,g);
+ const content=document.createElement('div');content.className='card-body';
+ const title=document.createElement('h3');title.textContent=g.title;
+ const desc=document.createElement('p');desc.textContent=g.description;
+ const have=ids.includes(g.id);
+ const b=button(store?(have?'プレイ':'ゲット'):'削除',()=>{
+  if(store&&ids.includes(g.id)){if(embedded)parent.postMessage({type:'shooden:play',id:g.id},targetOrigin);else location.href='../../../index.html?play='+encodeURIComponent(g.id);return;}
+  if(store)mutate('install',g.id,g.title);
+  else ask('ゲームの削除',g.title+' をホームから削除しますか？',()=>mutate('remove',g.id,g.title),b);
+ },store?(have?'primary':'get-button'):'danger');
+ b.dataset.id=g.id;b.disabled=busy||!ready;b.setAttribute('aria-label',g.title+' '+b.textContent);
+ content.append(title);
+ if(store){const meta=document.createElement('div');meta.className='game-meta';
+ const tag=document.createElement('span');tag.className='controller-tag'+(g.controllerRecommended?' recommended':'');tag.textContent=g.controllerRecommended?'🎮 コントローラー推奨':'推奨なし';meta.append(tag);
+ const cat=document.createElement('span');cat.className='game-category';cat.textContent=(g.categories||['その他のゲーム']).join(' / ');meta.append(cat);content.append(meta);if(g.releaseDate){const date=document.createElement('p');date.className='game-date';date.textContent='リリース日・発売日：'+g.releaseDate;content.append(date);}}
+ content.append(desc,b);item.append(img,content);return item;
+}
+function normalize(s){return String(s).normalize('NFKC').toLowerCase().replace(/[\s　]+/g,'').replace(/[ァ-ヶ]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));}
+const categoryNames=['アクション・シューティング','パズル・ボード・カードゲーム','脳トレゲーム','真面目な学習ゲーム','RPG','謎解き・脱出ゲーム','AI生成されたゲーム','恋愛系ゲーム','レースゲーム','その他のゲーム'];
+let category='',controllerFilter='all',expanded=false,limit=12;
+const cardCache=new Map();
+function fillList(list,games,section){
+ const nodes=games.map((g,i)=>{
+  const key=section+':'+g.id;
+  let node=cardCache.get(key);if(!node){node=card(g);cardCache.set(key,node);}
+  const b=node.querySelector('button'),have=ids.includes(g.id);
+  b.textContent=store?(have?'プレイ':'ゲット'):'削除';b.className=store?(have?'primary':'get-button'):'danger';
+  b.disabled=busy||!ready;b.setAttribute('aria-label',g.title+' '+b.textContent);
+  const img=node.querySelector('img');setCardIcon(img,g);if(section==='new'){img.loading='eager';img.fetchPriority='high';}
+  return node;
+ });
+ if(!nodes.length){const empty=document.createElement('p');empty.className='empty';empty.textContent=store?'ゲームが見つかりませんでした。':'まだゲームをゲットしていません。';nodes.push(empty);}
+ // Keep already rendered images and focus in place when only installation state changes.
+ if(list.children.length!==nodes.length||nodes.some((x,i)=>list.children[i]!==x))list.replaceChildren(...nodes);
+}
+function render(){
+ if(manual)return;
+ const list=$('catalog'),id=selected?.dataset?.id;
+ let games=library.catalog;
+ if(store){
+  const query=normalize($('search').value);
+  const filtered=!!(query||category||controllerFilter!=='all');
+  games=games.filter(g=>!Number.isFinite(g.releasedAt)||g.releasedAt<=Date.now());
+  const newest=[...games].sort((a,b)=>(b.releasedAt??-8640000000000000)-(a.releasedAt??-8640000000000000));
+  const newGames=newest.slice(0,2);
+  $('new-section').hidden=filtered;
+  if(!filtered)fillList($('new-catalog'),newGames,'new');
+  const matches=newest.filter(g=>(!category||(g.categories||['その他のゲーム']).includes(category))&&(controllerFilter==='all'||(controllerFilter==='yes')===!!g.controllerRecommended)&&normalize([g.title,g.keywords,g.description,...(g.categories||[])].join(' ')).includes(query));
+  const rest=games.filter(g=>!newGames.includes(g));
+  const recommended=rest.filter(g=>g.recommended!==false);
+  const all=filtered?matches:expanded?[...recommended,...rest.filter(g=>g.recommended===false)]:recommended.slice(0,6);
+  $('list-title').textContent=filtered?(query?'検索結果':category||'絞り込み結果'):expanded?'すべてのゲーム':'おすすめ';
+  const visible=all.slice(0,filtered||expanded?limit:6);
+  fillList(list,visible,'list');
+  $('more').hidden=filtered?all.length<=visible.length:expanded?all.length<=visible.length:false;
+  $('more').disabled=!filtered&&!expanded&&rest.length<=Math.min(recommended.length,6);
+  $('more').textContent='もっと見る';
+  if(!filtered&&!expanded&&rest.length<=Math.min(recommended.length,6))$('more').title='すべてのゲームを表示中';else $('more').removeAttribute('title');
+  for(const b of $('categories').querySelectorAll('button'))b.setAttribute('aria-pressed',String(b.dataset.category===category));
+  for(const b of document.querySelectorAll('[data-controller-filter]'))b.setAttribute('aria-pressed',String(b.dataset.controllerFilter===controllerFilter));
+ }else{
+  games=ids.map(id=>library.catalog.find(g=>g.id===id)).filter(Boolean);$('game-count').textContent=ids.length+'本のゲーム';$('reset').disabled=busy||!ready;$('clear-games').disabled=busy||!ready||!ids.length;
+  fillList(list,games,'settings');
+ }
+ if(id&&!busy&&!modal&&(!store||document.activeElement!==$('search'))&&!active()){const next=[...document.querySelectorAll('.catalog:not([hidden]) button')].find(b=>b.dataset.id===id&&!b.disabled&&!b.closest('[hidden]'));focus(next||list.querySelector('button:not(:disabled)')||$(store?'search':'data-tab'));}
+}
+function resetStorePage(){expanded=false;limit=12;}
+function setCategoryPanel(open,{focusToggle=false}={}){
+ if(!store)return;
+ $('category-panel').hidden=!open;$('category-toggle').setAttribute('aria-expanded',String(open));
+ if(focusToggle)focus($('category-toggle'));
+}
+async function mutate(action,id,title){
+ if(busy||!ready)return;
+ const focused=id||selected?.dataset?.id;busy=true;render();
+ let result=await exchange(action,id);
+ if(action==='reset'&&result.ok){if(!embedded){const reset=ShoodenSettings.change('reset'),saves=ShoodenSaves.change('clear');if(!reset.ok||!saves.ok)result={...result,ok:false};}await loadPrefs();await loadSaves();}
+ busy=false;ids=result.ids;ready=result.ok;render();
+ if(focused){const el=[...document.querySelectorAll('.catalog button:not(:disabled)')].find(b=>b.dataset.id===focused&&!b.closest('[hidden]'));focus(el||$('catalog').querySelector('button:not(:disabled)')||$(store?'search':manual?'manual-first':'data-tab'));}
+ if(!result.ok){say('データを保存できませんでした。ブラウザの保存設定を確認してください。',true);return;}
+ say(action==='install'?title+' をゲットしました。ホームから遊べます！':action==='remove'?title+' を削除しました。':action==='clearGames'?'ゲームデータを削除しました。セーブデータは残っています。':'初期化しました。');
+}
+async function load(){const state=await exchange('read');ids=state.ids;ready=state.ok;render();if(!state.ok)say('データを読み込めません。ブラウザの保存設定を確認してください。',true);}
+function tab(name){
+ currentTab=name;
+ for(const p of document.querySelectorAll('[data-settings-panel]'))p.hidden=p.id!==name;
+ for(const b of document.querySelectorAll('[data-settings-tab]'))b.setAttribute('aria-selected',String(b.dataset.settingsTab===name));
+ say('');focus(document.querySelector('[data-settings-tab="'+name+'"]'));
+ if(name==='devices')refreshDevices();if(name==='data'&&!$('save-data').hidden)loadSaves();
+}
+function back(){if(modal){closeModal();return;}if(manual){if(document.activeElement?.matches('input,textarea')){document.activeElement.blur();return;}home();return;}if(!store&&currentTab!=='general'){tab('general');return;}if(store&&!$('category-panel').hidden){setCategoryPanel(false,{focusToggle:true});return;}if(store&&document.activeElement===$('search')){$('search').blur();return;}if(store&&($('search').value||category||controllerFilter!=='all'||expanded)){ $('search').value='';category='';controllerFilter='all';resetStorePage();render();focus($('search'));return;}home();}
+let hostAppPaused=false;
+window.shoodenSetPaused=v=>{hostAppPaused=!!v;return true;};
+function quickMenu(){
+ if(embedded&&parent.shoodenRequestPause?.(window))return;
+ if(modal?.kind==='quick'){closeModal();return;}
+ if(modal)closeModal();
+ const panel=openModal('quick');panel.classList.add('app-quick-menu');
+ const h=document.createElement('h2');h.textContent='ポーズ';
+ const p=document.createElement('p');p.className='pause-hint';p.textContent='↑↓ / 左スティック　× / A (Switch B) 決定　○ / B (Switch A) 戻る';
+ const row=document.createElement('div');row.className='modal-actions';
+ const resume=button(store?'ストア再開':manual?'説明書再開':'設定再開',closeModal,'pause-choice'),exit=button('ホームに戻る',()=>home(),'pause-choice');
+ row.append(resume,exit);panel.append(h,row,p);focus(resume);
+}
+$('app-pause').onclick=quickMenu;
+function refreshDevices(){
+ if(store||manual)return;
+ const pads=ShoodenPad.readLocal();$('connected-count').textContent=pads.length?pads.length+'台 接続中':'未接続';
+ $('device-list').replaceChildren();
+ for(const p of pads){const el=document.createElement('p');el.textContent=p.id+' / '+(p.mapping==='standard'?'標準マッピング':'ブラウザ固有マッピング')+' / ボタン '+p.buttons.length+' / 軸 '+p.axes.length;$('device-list').append(el);}
+}
+let testOutput=null;
+function updateTest(pad){
+ if(modal?.kind!=='pad-test'||!testOutput)return;
+ const snapshot=pad&&ShoodenPad.snapshot(pad);
+ testOutput.textContent=snapshot?'接続: '+snapshot.id+'\n押しているボタン: '+(snapshot.buttons.map((b,i)=>b.pressed?(String(i)+(window.ShoodenPadMapping?.kind(snapshot)?(' ('+(['B','A','Y','X','L','R','ZL','ZR','－','＋','L押込','R押込','↑','↓','←','→','HOME'][i]||'追加')+')'):'')):'').filter(Boolean).join(' / ')||'なし')+'\n軸: '+snapshot.axes.map((v,i)=>i+': '+v.toFixed(2)).join(' / '):'コントローラーを接続してボタンを押してください。';
+}
+function padTest(){
+ const panel=openModal('pad-test',$('pad-test'));const h=document.createElement('h2');h.textContent='コントローラー入力テスト';
+ const p=document.createElement('p');p.textContent='ボタン・スティックを動かして確認できます。START / OPTIONS / Menu / ＋ で終了。';
+ testOutput=document.createElement('p');testOutput.style.whiteSpace='pre-wrap';testOutput.style.overflowWrap='anywhere';
+ const close=button('終了',closeModal,'primary');panel.append(h,p,testOutput,close);focus(close);updateTest(ShoodenPad.read()[0]);
+}
+function openSearch(){
+ if(!store||modal)return;
+ const input=$('search');focus(input,{scroll:true,dom:false});
+ // A trusted tap/click opens the device IME. Gamepad focus also permits a
+ // connected physical keyboard; Safari may require tapping the field.
+ input.focus({preventScroll:true});
+}
+if(store){
+ $('category-toggle').onclick=()=>setCategoryPanel($('category-panel').hidden);
+ for(const name of ['',...categoryNames]){const b=button(name||'すべてのカテゴリー',()=>{category=name;resetStorePage();render();setCategoryPanel(false,{focusToggle:true});});b.dataset.category=name;$('categories').append(b);}
+ for(const b of document.querySelectorAll('[data-controller-filter]'))b.onclick=()=>{controllerFilter=b.dataset.controllerFilter;resetStorePage();render();setCategoryPanel(false,{focusToggle:true});};
+ $('more').onclick=()=>{const previous=$('catalog').children.length;if(!expanded&&!category&&!normalize($('search').value)&&controllerFilter==='all'){expanded=true;limit=12;}else limit+=12;render();const next=$('catalog').children[previous]?.querySelector('button:not(:disabled)');if(next)focus(next);};
+ const input=$('search');let composing=false;
+ input.addEventListener('compositionstart',()=>{composing=true;});
+ input.addEventListener('compositionend',()=>{composing=false;resetStorePage();render();});
+ input.addEventListener('input',e=>{if(!composing&&!e.isComposing){resetStorePage();render();}});
+ input.addEventListener('focus',()=>{if(embedded)parent.postMessage({type:'shooden:search-focus',focused:true},targetOrigin);});
+ input.addEventListener('blur',()=>{if(embedded)parent.postMessage({type:'shooden:search-focus',focused:false},targetOrigin);});
+ window.addEventListener('resize',()=>{if(document.activeElement===input)input.scrollIntoView({block:'nearest',inline:'nearest'});});
+ $('search-form').addEventListener('submit',e=>{e.preventDefault();if(composing)return;input.blur();render();focus($('catalog').querySelector('button:not(:disabled)')||input);});
+
+ }else if(manual){
+ $('feedback-form')?.addEventListener('submit',e=>e.preventDefault());
+ if($('feedback-copy'))$('feedback-copy').onclick=async()=>{
+  const content=$('feedback-content').value.trim(),status=$('feedback-status'),out=$('feedback-output');
+  if(!content){status.textContent='報告内容を入力してください。';$('feedback-content').focus();return;}
+  const text='【しょーでんゲームズへのフィードバック】\nゲーム：'+($('feedback-game').value.trim()||'未記入')+'\n端末・ブラウザ：'+($('feedback-device').value.trim()||'未記入')+'\n内容：\n'+content+'\n再現手順：\n'+($('feedback-steps').value.trim()||'未記入');
+  out.value=text;out.hidden=false;
+  try{await navigator.clipboard.writeText(text);status.textContent='コピーしました。XのDMに貼り付けてください。';}
+  catch{out.focus();out.select();let copied=false;try{copied=document.execCommand('copy');}catch{}status.textContent=copied?'コピーしました。XのDMに貼り付けてください。':'報告文を手動で選択してコピーしてください。';}
+ };
+ for(const b of document.querySelectorAll('[data-manual-tab]'))b.onclick=()=>{
+  for(const el of document.querySelectorAll('[data-manual-tab]'))el.setAttribute('aria-selected',String(el===b));
+  for(const el of document.querySelectorAll('[data-manual-panel]'))el.hidden=el.id!==b.dataset.manualTab;
+  main.scrollTop=0;focus(b);
+ };
+}else{
+ for(const b of document.querySelectorAll('[data-settings-tab]'))b.onclick=()=>tab(b.dataset.settingsTab);
+ for(const b of document.querySelectorAll('[data-toggle]'))b.onclick=()=>updatePref(b.dataset.toggle,!prefs[b.dataset.toggle]);
+ for(const b of document.querySelectorAll('[data-adjust]'))b.onclick=()=>updatePref(b.dataset.adjust,prefs[b.dataset.adjust]+Number(b.dataset.delta));
+ $('device-refresh').onclick=refreshDevices;$('pad-test').onclick=padTest;
+ $('sound-preview').onclick=e=>ui('move',e);
+ const online=()=>{$('network-status').textContent=navigator.onLine?'オンライン':'オフライン';};
+ online();window.addEventListener('online',online);window.addEventListener('offline',online);
+ window.addEventListener('gamepadconnected',refreshDevices);window.addEventListener('gamepaddisconnected',refreshDevices);
+ for(const b of document.querySelectorAll('[data-data-tab]'))b.onclick=()=>dataTab(b.dataset.dataTab);
+ $('clear-games').onclick=()=>ask('ゲームデータの削除','ゲットしたゲームをすべてホームから削除しますか？ セーブデータは残ります。',()=>mutate('clearGames'),$('clear-games'));
+ $('clear-saves').onclick=()=>ask('セーブデータの削除','OSのセーブデータをすべて削除しますか？ 元に戻せません。ゲームデータは残ります。',()=>mutateSaves('clear'),$('clear-saves'));
+ $('reset').onclick=()=>ask('初期化の確認','ゲットしたゲーム・OSのセーブデータ・設定を初期状態に戻しますか？ セーブデータの削除は元に戻せません。',()=>mutate('reset'),$('reset'));
+}
+// Original home touch buttons send discrete navigation only to store/settings.
+// Native touch on the app remains available, and no gameplay input is synthesized.
+window.addEventListener('message',e=>{
+ if(!embedded||e.source!==parent||e.origin!==messageOrigin||e.data?.type!=='shooden:menu-touch')return;
+ const a=e.data.action;
+ if(a==='pause'){ui('confirm');quickMenu();}else if(a==='confirm')activate();else if(a==='back'){ui('confirm');back();}else if(['up','down','left','right'].includes(a))navigate(a);
+});
+function refreshCardIcons(){
+ for(const img of document.querySelectorAll('img[data-game-id]')){
+  const game=library.catalog.find(g=>g.id===img.dataset.gameId);if(game)setCardIcon(img,game);
+ }
+}
+window.addEventListener('focus',refreshCardIcons);
+window.addEventListener('online',()=>{window.ShoodenIcons?.retryFailed();refreshCardIcons();});
+window.addEventListener('storage',e=>{if(!manual&&!embedded&&e.key===library.key&&!busy)load();if(!embedded&&e.key===ShoodenSettings.key&&!prefsBusy)loadPrefs();if(!embedded&&!store&&!manual&&e.key===ShoodenSaves.key&&!savesBusy)loadSaves();});
+document.addEventListener('keydown',e=>{
+ if(e.isComposing||e.keyCode===229)return;
+ if(e.key==='F10'){e.preventDefault();if(!e.repeat){ui('confirm',e);quickMenu();}return;}
+ if(e.key==='Escape'){e.preventDefault();ui('confirm',e);back();return;}
+ if(e.key==='Home'&&!e.target.matches('input,textarea')){e.preventDefault();home();return;}
+ if(e.target.matches('input,textarea'))return;
+ const dir={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.key];if(dir){e.preventDefault();navigate(dir);}
+ if(e.key==='Enter'&&e.target===document.body){e.preventDefault();activate();}
+});
+let old='',nextRepeat=0,armed=false,padIdentity='';
+function processPad(t,pad){
+ if(embedded&&pad&&parent.shoodenCommonPausePad?.(window,pad))return; if(hostAppPaused)return;
+ updateTest(pad);
+ if(pad){
+  const identity=pad.id+':'+pad.index;
+  if(identity!==padIdentity){padIdentity=identity;armed=false;old='';}
+  if(!padMode){padMode=true;document.body.classList.add('pad-mode');if(!active())focus(store?$('search'):manual?$('manual-first'):$('general-tab'));}
+  const b=i=>ShoodenPad.pressed(pad,i),dir=ShoodenPad.direction(pad);
+  const action=b(9)?'quick':modal?.kind==='pad-test'?'':b(prefs.swapConfirm?0:1)?'back':b(prefs.swapConfirm?1:0)?'ok':b(2)&&store?'search':dir;
+  if(!action||['up','down','left','right'].includes(action))armed=true;
+  if(armed&&action&&(action!==old||(['up','down','left','right'].includes(action)&&t>=nextRepeat))){
+   nextRepeat=t+(action===old?prefs.menuRepeat:350);
+   if(action==='back'){ui('confirm');back();}else if(action==='ok')activate();else if(action==='search'){if(!modal){ui('confirm');openSearch();}}
+   else if(action==='quick'){ui('confirm');if(modal?.kind==='pad-test')closeModal();else quickMenu();}else navigate(action);
+  }old=action;
+ }else{old='';armed=false;padIdentity='';padMode=false;document.body.classList.remove('pad-mode');}
+}
+let lastHostedPad=-Infinity,lastHostSequence=-1;
+function hostedPad(pad){if(!pad)return;lastHostedPad=performance.now();processPad(lastHostedPad,pad);}
+function hostedState(pads,seq){
+ if(!Array.isArray(pads)||!pads.length)return;
+ if(Number.isFinite(seq)){if(seq<=lastHostSequence)return;lastHostSequence=seq;}
+ const p=pads.find(p=>p.id+':'+p.index===padIdentity)||pads[0];
+ if(p)hostedPad(p);
+}
+window.shoodenPauseHostPad=hostedPad;
+window.shoodenAppPadState=hostedState;
+window.addEventListener('message',e=>{
+ if(!embedded||e.source!==parent||e.origin!==messageOrigin||e.data?.type!=='shooden:pad-state')return;
+ hostedState(e.data.pads,e.data.seq);
+});
+function poll(t){
+ {const pads=ShoodenPad.read(),pad=pads.find(p=>p.id+':'+p.index===padIdentity)||pads[0];processPad(t,pad);}
+ requestAnimationFrame(poll);
+}
+applyPrefs({prefs});loadPrefs();if(manual){focus($('manual-first'));}else{if(store)render();load().then(()=>{if(!active())focus(store?$('search'):$('general-tab'));});}requestAnimationFrame(poll);
+if(store){let visibleCount=library.catalog.filter(g=>!Number.isFinite(g.releasedAt)||g.releasedAt<=Date.now()).length;setInterval(()=>{const count=library.catalog.filter(g=>!Number.isFinite(g.releasedAt)||g.releasedAt<=Date.now()).length;if(count!==visibleCount){visibleCount=count;render();}},1000);}
+window.shoodenAppReady=true;
+// Store and settings share THIS menu layout, explicitly requested by the apps.
+if(embedded&&window.Controller)Controller.bindScene(()=> 'app',(scene,c)=>{
+ c.setInputMode('gamepad');
+ const b={background:'#233d5ab8',border:'1.5px solid #bfd9f4c0',color:'#fff',fontWeight:750,borderRadius:12,fontSize:19,width:48,height:48};
+ const l='max(10px,env(safe-area-inset-left))',d='max(12px,env(safe-area-inset-bottom))';
+ c.createButton({id:'up',button:'UP',text:'▲',...b,left:'calc('+l+' + 52px)',bottom:'calc('+d+' + 104px)'});
+ c.createButton({id:'down',button:'DOWN',text:'▼',...b,left:'calc('+l+' + 52px)',bottom:d});
+ c.createButton({id:'left',button:'LEFT',text:'◀',...b,left:l,bottom:'calc('+d+' + 52px)'});
+ c.createButton({id:'right',button:'RIGHT',text:'▶',...b,left:'calc('+l+' + 104px)',bottom:'calc('+d+' + 52px)'});
+ c.createButton({id:'confirm',button:'CROSS',text:'決定',...b,shape:'circle',fontSize:15,width:65,height:65,right:'max(12px,env(safe-area-inset-right))',bottom:d});
+ c.createButton({id:'back',button:'CIRCLE',text:'戻る',...b,shape:'circle',fontSize:15,width:65,height:65,right:'calc(max(12px,env(safe-area-inset-right)) + 72px)',bottom:d});
+ c.createButton({id:'pause',button:'START',text:'Ⅱ ポーズ',...b,width:90,height:40,fontSize:14,top:'max(8px,env(safe-area-inset-top))',right:'max(12px,env(safe-area-inset-right))'});
+});
+})();
+
+</script><script data-sg-source="../../../os/Shared/device-battery.js">
+/* Device battery, not controller battery. Only show values supplied by the platform. */
+(function(g){
+ 'use strict';
+ let manager=null;
+ function render(){
+  const valid=!!manager&&Number.isFinite(manager.level)&&manager.level>=0&&manager.level<=1;
+  const level=valid?Math.round(manager.level*100):null;
+  const charging=valid&&manager.charging;
+  for(const el of g.document.querySelectorAll('[data-sg-battery]')){
+   el.dataset.charging=String(!!charging);
+   el.dataset.known=String(valid);
+   el.style.setProperty('--battery-level',(level??0)+'%');
+   el.textContent=level===null?'端末 --%':(charging?'充電中 ':'端末 ')+level+'%';
+   el.title=level===null?'端末の電池残量を取得できません（ブラウザ未対応または取得制限）':'端末のバッテリー残量 '+level+'%'+(charging?'（充電中）':'');
+   el.setAttribute('aria-label',el.title);
+  }
+ }
+ g.ShoodenDeviceBattery={render};
+ render();
+ if(typeof g.navigator.getBattery!=='function')return;
+ Promise.resolve().then(()=>g.navigator.getBattery()).then(b=>{
+  manager=b;
+  for(const type of ['levelchange','chargingchange'])b.addEventListener(type,render);
+  g.addEventListener('pageshow',render);
+  g.document.addEventListener('visibilitychange',render);
+  render();
+ }).catch(render);
+})(window);
+
+</script></body></html>

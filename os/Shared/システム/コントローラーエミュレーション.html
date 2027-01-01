@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>コントローラーエミュレーション</title><link rel="stylesheet" href="system.css"></head>
+<body style="margin:0;min-height:100dvh;position:relative">
+<!-- Initial state is empty. No button layout is defined here. -->
+<script src="../pad-normalization.js"></script><script src="../controller.js"></script><script src="controller-emulation.js"></script><script>
+window.Controller=ShoodenEmulator.activate(document,document.body);Controller.read=()=>ShoodenPad.combine(ShoodenPad.readLocal(),ShoodenPad.keyboardState(),ShoodenEmulator.panel().hidden?null:ShoodenEmulator.state());Controller.getState=()=>Controller.read()[0];
+ShoodenEmulator.setVisible(matchMedia('(pointer:coarse),(any-pointer:coarse)').matches&&!Array.from(navigator.getGamepads?.()||[]).some(p=>p?.connected));
+function checkPhysical(){ShoodenEmulator.setVisible(matchMedia('(pointer:coarse),(any-pointer:coarse)').matches&&!Array.from(navigator.getGamepads?.()||[]).some(p=>p?.connected));requestAnimationFrame(checkPhysical)}
+requestAnimationFrame(checkPhysical);
+</script></body></html>

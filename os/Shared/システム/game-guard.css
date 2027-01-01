@@ -1,0 +1,5 @@
+/* Prevent pinch/double-tap browser zoom, text-selection and drag handles across all games. */
+html.sg-game-guard,html.sg-game-guard body{touch-action:pan-x pan-y!important;overscroll-behavior:none}
+html.sg-game-guard body :where(*){touch-action:pan-x pan-y;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none;-webkit-user-drag:none}
+html.sg-game-guard :where(canvas,button,.touch,.touch *,[data-pad],[data-key],.sg-input-button,.sg-input-stick){touch-action:none!important}
+html.sg-game-guard :where(input,textarea,[contenteditable]:not([contenteditable="false"])){user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation}

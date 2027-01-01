@@ -1,0 +1,10 @@
+.sg-web-app{width:100%;height:100%;display:flex;flex-direction:column;background:#0b1328;color:#f4f8ff}
+.sg-web-bar{height:65px;flex:0 0 65px;display:flex;align-items:center;gap:12px;padding:9px 25px;background:#162943;border-bottom:1px solid #91b4dd55}
+.sg-web-bar strong{white-space:nowrap;font-size:20px}
+.sg-web-bar button,.sg-web-url input{min-height:40px;padding:7px 12px;border:1px solid #8cb5df70;border-radius:8px;background:#253e5a;color:#f4f8ff;font:700 15px system-ui,sans-serif}
+.sg-web-bar button{cursor:pointer;white-space:nowrap}
+.sg-web-bar button:focus-visible,.sg-web-url input:focus-visible{outline:3px solid #86e5fa;outline-offset:2px}
+.sg-web-url{display:flex;flex:1;min-width:0;gap:8px;margin:0}.sg-web-url input{background:#0d1c32;flex:1;min-width:0;user-select:text!important;-webkit-user-select:text!important;touch-action:manipulation}
+.sg-web-fixed{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;color:#a8bad1}
+#game-frame-slot .sg-web-app iframe{flex:1 1 auto;min-height:0;height:0!important;width:100%;background:#fff}
+.sg-web-note{flex:0 0 auto;min-height:31px;margin:0;padding:6px 25px;color:#bacce2;background:#162943;font-size:14px}

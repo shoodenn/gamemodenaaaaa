@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="ja">
+<head><script src="../../../os/Shared/システム/save-client.js?v=20270101-save2"></script>
+<!-- SHOODENN-SDK-BEGIN -->
+<script src="shooden-sdk-bridge.js"></script>
+<!-- SHOODENN-SDK-END -->
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>しょーでんNESエミュレータ</title>
+<style>
+*{box-sizing:border-box} [hidden]{display:none!important} :root{color-scheme:dark;--ink:#eee9e0;--red:#ae3e43;--muted:#a5a3a0;--panel:#25272b}body{margin:0;background:#15171a;color:var(--ink);font:16px system-ui,sans-serif;min-height:100dvh;overscroll-behavior:none}button,input{font:inherit}button{background:#30343b;color:inherit;border:1px solid #4c5056;border-radius:12px;padding:12px 18px;cursor:pointer;touch-action:manipulation}button:hover,button:focus-visible,button.padfocus,input:focus-visible,input.padfocus{outline:3px solid #f5bc78;outline-offset:3px;background:#45494f}button.primary{background:#a33c43;border-color:#d56a69;font-weight:700}button.danger{color:#ff9f9f}button:disabled{opacity:.45}body.pad-connected button:focus,body.pad-connected input:focus{outline:3px solid #f5bc78;outline-offset:3px}h1,h2,p{margin:0}h1{font-size:clamp(24px,4vw,45px);letter-spacing:.025em}h2{font-size:24px;margin-bottom:14px}p,li{line-height:1.65}small,.muted{color:var(--muted)}header{display:flex;align-items:center;justify-content:space-between;padding:16px max(20px,env(safe-area-inset-left));gap:12px}header strong{font-size:15px;letter-spacing:.04em}#status{font-size:12px;text-align:right;color:#b8c4bf}.home{max-width:780px;margin:auto;min-height:calc(100dvh - 70px);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 20px 55px;gap:22px}.home .actions{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}.console-art{width:min(390px,85vw);height:200px;position:relative;filter:drop-shadow(0 24px 20px #0008);margin-bottom:10px}.console-body{position:absolute;left:13%;top:12%;width:74%;height:70%;border-radius:22px 22px 16px 16px;background:linear-gradient(158deg,#e7dcc1,#b9a98b);box-shadow:inset 0 -14px #a6313f,inset 0 5px #f8efda,0 7px #61222c;transform:perspective(600px) rotateX(18deg)}.console-slot{position:absolute;top:18%;left:20%;right:20%;height:32%;background:#9b2636;border:7px solid #ba4a53;border-radius:7px;box-shadow:inset 0 5px 0 #601a25}.console-slot:after{content:"";position:absolute;top:28%;left:8%;right:8%;height:30%;background:#291f21;border-radius:3px}.console-switch{position:absolute;bottom:22%;left:13%;width:13%;height:13%;background:#812b36;border-radius:2px;box-shadow:130px 0 #812b36}.console-label{position:absolute;bottom:20%;left:38%;font-size:10px;font-weight:900;color:#8d303c;letter-spacing:1px}.art-pad{position:absolute;bottom:0;left:4%;height:53px;width:43%;border-radius:9px;background:#a42f3e;box-shadow:inset 0 -6px #69242e,0 5px 8px #0005;border:4px solid #e4d6b7;transform:rotate(-8deg)}.art-pad.second{left:53%;transform:rotate(7deg)}.art-cross{position:absolute;left:11%;top:16%;width:28px;height:28px;background:#292a2d;clip-path:polygon(35% 0,65% 0,65% 35%,100% 35%,100% 65%,65% 65%,65% 100%,35% 100%,35% 65%,0 65%,0 35%,35% 35%)}.art-buttons{position:absolute;right:10%;top:23%;width:20px;height:20px;border-radius:50%;background:#57222b;box-shadow:-26px 4px #57222b}.art-mini{position:absolute;left:44%;bottom:20%;width:10px;height:3px;border-radius:2px;background:#222;box-shadow:0 -7px #222}.modal{position:fixed;inset:0;background:#090a0cdc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20;backdrop-filter:blur(8px)}.panel{width:min(640px,100%);max-height:90dvh;overflow:auto;background:var(--panel);border:1px solid #47494e;border-radius:22px;padding:clamp(18px,4vw,30px);box-shadow:0 20px 80px #0008}.panel h3{font-size:17px;margin:20px 0 6px}.panel ul,.panel ol{padding-left:24px}.panel .actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}.menu-list{display:grid;gap:12px}.game{position:relative;display:flex;align-items:center;justify-content:center;height:calc(100dvh - 67px);padding:8px 12px 48px}.screen-wrap{width:min(calc((100dvh - 120px)*16/15),100%);aspect-ratio:16/15;background:#000;box-shadow:0 0 0 1px #3c3c3c,0 20px 70px #000a;overflow:hidden}.screen-wrap canvas{width:100%;height:100%;display:block;image-rendering:pixelated}#gameName{position:absolute;bottom:16px;left:12px;right:12px;text-align:center;color:#a4a4a4;font-size:12px}.game-tools{display:flex;gap:6px}.game-tools button{padding:7px 12px;font-size:13px}.cheat-form{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}input[type=text]{width:100%;min-width:140px;flex:1;border:1px solid #60646a;padding:12px;border-radius:10px;background:#15171a;color:white;text-transform:uppercase;letter-spacing:.1em}.cheat-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;border-top:1px solid #42444a;padding:12px 0}.cheat-row .code{flex:1;min-width:100px;font-weight:700}.cheat-row small{display:block;font-weight:400;letter-spacing:0}.cheat-row button{padding:8px 12px;font-size:14px}.switch.on{background:#235b43;color:#d6ffe6}.switch.off{background:#3b3d41;color:#ccc}.keyboard{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin-top:10px}.keyboard button{padding:8px 0;font:600 16px system-ui}.notice{color:#f4c47f;font-size:13px;margin:10px 0;min-height:1.2em}#touch{position:absolute;inset:auto 10px 45px;display:none;justify-content:space-between;pointer-events:none}.touch-group{display:grid;grid-template-columns:repeat(3,44px);gap:4px;pointer-events:auto}.touch-group button{padding:0;width:44px;height:44px;background:#2c3037c9;border-radius:10px;user-select:none;touch-action:none}.touch-extra{display:flex;justify-content:center;gap:8px;pointer-events:auto;align-items:end}.touch-extra button{font-size:12px;padding:7px}@media(pointer:coarse){#touch:not([hidden]){display:flex}.game{padding-bottom:160px}.screen-wrap{width:min(calc((100dvh - 230px)*16/15),100%)}#gameName{bottom:12px}}@media(max-height:500px) and (pointer:coarse){.game{padding-bottom:36px}.screen-wrap{width:min(calc((100dvh - 108px)*16/15),65vw)}#touch{inset:auto 8px 30px}.touch-group{grid-template-columns:repeat(3,37px)}.touch-group button{width:37px;height:37px}.home{padding:0 10px 20px;gap:8px}.console-art{height:125px;width:260px}.art-pad{height:40px}.art-cross{transform:scale(.7);transform-origin:top left}.art-buttons{transform:scale(.7)}} 
+/* Title background supplied by user, embedded for offline use. */
+:root{--title-photo:url("data:image/webp;base64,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")}
+#home{position:relative;max-width:none;min-height:calc(100dvh - 68px);background-image:linear-gradient(180deg,rgba(12,13,15,.02) 0%,rgba(12,13,15,.04) 44%,rgba(12,13,15,.84) 83%,#15171a 100%),var(--title-photo);background-position:center,center 43%;background-size:cover,cover;background-repeat:no-repeat;justify-content:flex-end;padding:26px 20px max(34px,env(safe-area-inset-bottom));gap:14px;text-shadow:0 2px 8px #000}
+#home .console-art{display:none}#home .actions button{box-shadow:0 5px 20px #0008}#home h1{font-size:clamp(24px,4vw,46px);text-wrap:balance}#home .notice:empty{display:none}#home .notice:not(:empty){background:#14171be8;padding:10px 14px;border-radius:8px}
+@media (orientation:portrait){#home{background-image:linear-gradient(180deg,transparent 0%,transparent 48%,#15171a 78%),var(--title-photo);background-size:100% 100%,100% auto;background-position:center,center 12%;background-color:#15171a;justify-content:center;padding-top:55vw;gap:18px}}
+@media (max-height:500px) and (orientation:landscape){#home{min-height:calc(100dvh - 56px);justify-content:flex-end;padding:8px 20px 16px;gap:6px}#home h1{font-size:26px}#home .actions button{padding:7px 14px}#home>.muted{font-size:12px}}
+/* Full-size NES presentation inside the 16:9 SDK logical viewport.
+   Keep the 256:240 native aspect and use every available vertical pixel. */
+body.nes-playing{
+ --hd-width:min(100vw,177.7777778dvh);
+ --hd-height:min(100dvh,56.25vw);
+ --nes-width:calc(var(--hd-height) * 16 / 15);
+ --side-width:calc((var(--hd-width) - var(--nes-width)) / 2);
+ background:#000;overflow:hidden;
+}
+body.nes-playing #game{
+ position:fixed;inset:0;margin:auto;
+ width:var(--hd-width);height:var(--hd-height);
+ padding:0;display:flex;align-items:center;justify-content:center;
+ background:#000;overflow:visible;
+}
+body.nes-playing #game .screen-wrap{
+ flex:0 0 auto;width:var(--nes-width);height:var(--hd-height);
+ aspect-ratio:16/15;max-width:100%;max-height:100%;
+ margin:0;padding:0;border:0;border-radius:0;box-shadow:none;
+}
+body.nes-playing #game .screen-wrap canvas{
+ display:block;width:100%;height:100%;object-fit:contain;image-rendering:pixelated;
+}
+body.nes-playing header{
+ position:fixed;inset:0;margin:auto;z-index:5;
+ width:var(--hd-width);height:var(--hd-height);
+ padding:0;display:block;pointer-events:none;background:transparent;
+}
+body.nes-playing header strong{
+ position:absolute;top:12px;left:8px;width:calc(var(--side-width) - 16px);
+ white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:clamp(10px,1.1vw,15px);
+}
+body.nes-playing #status{
+ position:absolute;top:34px;left:8px;width:calc(var(--side-width) - 16px);
+ text-align:left;font-size:clamp(9px,.9vw,12px);overflow-wrap:anywhere;
+}
+body.nes-playing #gameTools{
+ position:absolute;top:70px;left:8px;width:calc(var(--side-width) - 16px);
+ display:flex;flex-direction:column;align-items:flex-start;gap:7px;pointer-events:auto;
+}
+body.nes-playing #gameTools button{
+ max-width:100%;padding:7px 10px;white-space:nowrap;font-size:clamp(10px,1vw,13px);
+}
+body.nes-playing #gameName{
+ position:absolute;left:8px;right:auto;bottom:8px;
+ width:calc(var(--side-width) - 16px);text-align:left;
+ font-size:clamp(9px,.9vw,12px);overflow-wrap:anywhere;pointer-events:none;
+}
+/* Standalone phone: keep native touch controls outside the image. The SDK
+   independently places its own controls in the surrounding host area. */
+@media (pointer:coarse) and (orientation:landscape){
+ body.nes-playing #touch{position:absolute;inset:auto 4px 32px;justify-content:space-between}
+ body.nes-playing #touch .touch-group{grid-template-columns:repeat(3,min(37px,calc((var(--side-width) - 12px) / 3)));gap:3px}
+ body.nes-playing #touch .touch-group button{width:100%;height:37px}
+ body.nes-playing #touch .touch-extra{position:absolute;right:4px;bottom:124px;flex-wrap:wrap;max-width:calc(var(--side-width) - 8px)}
+ body.nes-playing #touch .touch-extra button{font-size:10px;padding:5px}
+ body.nes-playing #gameTools{top:58px}
+ body.nes-playing #gameTools button{padding:5px 8px}
+}
+@media (orientation:portrait){
+ body.nes-playing header{position:fixed;inset:0 0 auto;margin:0;width:100%;height:64px;background:#15171a;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px;pointer-events:none}
+ body.nes-playing header strong{position:static;width:auto;font-size:12px}
+ body.nes-playing #status{position:static;width:auto;max-width:25%;font-size:10px;text-align:right}
+ body.nes-playing #gameTools{position:static;width:auto;flex-direction:row;gap:5px}
+ body.nes-playing #gameTools button{padding:7px;font-size:11px}
+ body.nes-playing #gameName{position:absolute;bottom:auto;top:100%;left:0;width:100%;text-align:center;padding:6px}
+ body.nes-playing #touch{position:fixed;inset:auto 10px max(36px,env(safe-area-inset-bottom));align-items:end}
+}
+
+/* Multi-line Game Genie editor. */
+#cheatCode{display:block;flex:1 1 100%;width:100%;min-height:112px;max-height:40dvh;resize:vertical;font:600 16px/1.6 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;border:1px solid #60646a;padding:12px;border-radius:10px;background:#15171a;color:#fff;white-space:pre-wrap;overflow:auto}
+#cheatCode:focus-visible,body.pad-connected #cheatCode:focus{outline:3px solid #f5bc78;outline-offset:3px}
+#cheatMessage{white-space:pre-line}
+@media(max-height:500px){#cheatCode{min-height:72px}}
+
+.modal .panel[data-sdk-scroll]{overscroll-behavior:contain;scroll-behavior:auto;overflow-y:auto;-webkit-overflow-scrolling:touch}
+</style></head>
+<body>
+<header><strong>SHOODEN • NES</strong><div class="game-tools" id="gameTools" hidden><button id="menuButton">メニュー</button><button id="fullButton">全画面</button></div><span id="status">コントローラー未接続</span></header>
+<main id="home" class="home"><div class="console-art" role="img" aria-label="赤とクリーム色のレトロなファミコン風本体とコントローラー"><div class="console-body"><div class="console-slot"></div><div class="console-switch"></div><div class="console-label">FAMILY COMPUTER</div></div><div class="art-pad"><i class="art-cross"></i><i class="art-buttons"></i><i class="art-mini"></i></div><div class="art-pad second"><i class="art-cross"></i><i class="art-buttons"></i><i class="art-mini"></i></div></div><h1>しょーでんNESエミュレータ</h1><div class="actions"><button class="primary" id="loadButton">ROM読み込み</button><button id="helpButton">遊び方</button></div><p class="muted">ファミコン / NES · 自作エミュレーションコア</p><input id="romFile" type="file" accept=".nes" hidden><div id="homeError" class="notice" role="status"></div></main>
+<main id="game" class="game" hidden><div class="screen-wrap"><canvas id="screen" width="256" height="240" aria-label="NESゲーム画面"></canvas></div><div id="gameName"></div><div id="touch" hidden><div class="touch-group"><span></span><button data-bit="4">↑</button><span></span><button data-bit="6">←</button><span></span><button data-bit="7">→</button><span></span><button data-bit="5">↓</button><span></span></div><div class="touch-extra"><button data-bit="2">SELECT</button><button data-bit="3">START</button></div><div class="touch-group"><span></span><button data-turbo="0">A連</button><span></span><button data-bit="1">B</button><button data-bit="0">A</button><button data-turbo="1">B連</button></div></div></main>
+<div id="help" class="modal" hidden><section class="panel" data-sdk-scroll><h2>遊び方</h2><h3>必要なもの</h3><ul><li>自分で吸い出したROM、完全自作ROM、または完全著作権フリーのROM（.nes）</li><li>HTMLを開けるブラウザ</li><li>PS5コントローラー（任意。キーボード・タッチでも遊べます）</li></ul><h3>一般的なROMの吸い出し方</h3><ol><li>カセットの端子に合う市販のROMダンパー（ファミコンは60ピン、NESは72ピン）を用意し、メーカーの説明書を確認します。</li><li>電源を切った状態でカセットを接続し、USB等でパソコンにつなぎます。</li><li>専用ソフトで対応するカセット方式（マッパー）を選択し、.nes形式で読み出します。可能なら2回読み出して一致を確認します。</li><li>作成したファイルを「ROM読み込み」で選択します。</li></ol><p class="muted">ROMは必ず、自分で吸い出したもの（適法に利用できるもの）、完全自作のROM、または第三者が制作した完全著作権フリー（パブリックドメイン等）のROMを使用してください。吸い出しや利用は権利・地域のルールに従い、コピー保護の回避や第三者への配布は行わないでください。</p><h3>PS5コントローラー</h3><ul><li>○：A　×：B　□：B高速連打　△：A高速連打</li><li>十字キー／左スティック：移動</li><li>R1：START　L1：SELECT</li><li>クリエイト（SELECT相当）／L2：エミュレーターメニュー（開閉）</li><li>メニュー：十字キーで移動、×で決定、○で戻る</li></ul><h3>キーボード</h3><p>矢印 / WASD：移動、X：A、Z：B、C：B連打、V：A連打、Enter：START、Shift：SELECT、Esc：メニュー。メニューは矢印とEnterで操作できます。</p><h3>対応形式</h3><p>iNES / NES 2.0（一部） / NTSC、基本マッパー0・1・2・3・4。画面はHD（16:9）の領域内で、NESの内部解像度256×240ピクセル（16:15）の比率を維持して、上下いっぱいに最大表示します。開発版のため、特殊なカセット、拡張音源、特殊な映像効果は正常に動かない場合があります。ブラウザのROMファイル選択画面では、マウスやタッチが必要な場合があります。</p><div class="actions"><button id="helpBack" class="primary">戻る</button></div></section></div>
+<div id="menu" class="modal" hidden><section class="panel" data-sdk-scroll><h2>メニュー</h2><p id="runError" class="notice" hidden></p><div class="menu-list"><button class="primary" id="resume">ゲームに戻る</button><button id="reset">リセット</button><button id="openCheats">チートメニュー</button><button id="diagnostics">入力・動作確認</button><div id="diagDetails" hidden class="notice" style="white-space:pre-line"></div><button id="newROM">別のROMを読み込む</button><button id="toHome">タイトルへ</button></div></section></div>
+<div id="cheats" class="modal" hidden><section class="panel" data-sdk-scroll><h2>チートメニュー</h2><p class="muted">Game Genie（6文字 / 8文字）。1行に1コードずつ入力・貼り付けて一括追加できます。コードは現在のROMだけに適用されます。</p><div class="cheat-form"><textarea id="cheatCode" rows="5" placeholder="1行に1コードを入力・貼り付け" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Game Genieコード（1行に1つ）"></textarea><button id="applyCheat" class="primary">一括追加</button><button id="cancelEdit" hidden>取消</button></div><div class="keyboard" id="codeKeys"></div><p id="cheatMessage" class="notice" role="status"></p><h3>反映済みチート</h3><div id="cheatList"></div><div class="actions"><button id="cheatBack">戻る</button></div></section></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), mod=(n,m)=>((n%m)+m)%m, hex=(n,k=2)=>n.toString(16).toUpperCase().padStart(k,'0');
+const GG='APZLGITYEOXUKSVN';
+function decodeGG(code){code=code.trim().toUpperCase();if(!/^[APZLGITYEOXUKSVN]{6}([APZLGITYEOXUKSVN]{2})?$/.test(code))throw Error('Game Genieは指定の英字6文字または8文字です。');let n=[...code].map(c=>GG.indexOf(c));let address=0x8000|((n[3]&7)<<12)|((n[5]&7)<<8)|((n[4]&8)<<8)|((n[2]&7)<<4)|((n[1]&8)<<4)|(n[4]&7)|(n[3]&8);let value=((n[1]&7)<<4)|((n[0]&8)<<4)|(n[0]&7)|(n[n.length===6?5:7]&8);let compare=n.length===8?((n[7]&7)<<4)|((n[6]&8)<<4)|(n[6]&7)|(n[5]&8):null;return{code,address,value,compare,enabled:true}}
+class Cartridge{
+ constructor(buf){
+  let r=new Uint8Array(buf);
+  if(r.length<16||r[0]!==78||r[1]!==69||r[2]!==83||r[3]!==26)throw Error('iNES形式の.nesファイルを選んでください。');
+  // Old dumping tools sometimes placed text in bytes 7–15 (e.g. DiskDude).
+  const dirty=Array.from(r.slice(12,16)).some(v=>v!==0);
+  const nes2=(r[7]&12)===8 && !(dirty && (r[12]&252));
+  const archaic=!nes2&&dirty;
+  const flags7=archaic?0:r[7];
+  if(flags7&3)throw Error('VS System / PlayChoice等は未対応です。');
+  if(nes2?(r[12]&3)===1:!archaic&&(r[9]&1))throw Error('PAL ROMは未対応です。NTSC ROMを使用してください。');
+  this.mapper=(r[6]>>4)|(flags7&240)|(nes2?((r[8]&15)<<8):0);
+  this.submapper=nes2?r[8]>>4:0; this.format=nes2?'NES 2.0':archaic?'旧iNES':'iNES';
+  if(![0,1,2,3,4].includes(this.mapper))throw Error('未対応マッパー: '+this.mapper+' ('+this.format+')');
+  if(nes2&&((r[9]&15)===15||(r[9]>>4)===15))throw Error('特殊なNES 2.0 ROM容量形式は未対応です。');
+  let p=(r[4]+(nes2?(r[9]&15)*256:0))*16384,c=(r[5]+(nes2?(r[9]>>4)*256:0))*8192,o=16+(r[6]&4?512:0);
+  if(!p||r.length<o+p+c)throw Error('ROMデータが不足しています。必要: '+(o+p+c)+' bytes / 実際: '+r.length+' bytes');
+  if(this.mapper===0&&![16384,32768].includes(p))throw Error('Mapper 0のPRG容量が不正です。');
+  this.prg=r.slice(o,o+p);this.chr=c?r.slice(o+p,o+p+c):new Uint8Array(nes2?Math.max(8192,(r[11]&15)?64<<(r[11]&15):0):8192);
+  this.chrRAM=!c;this.ram=new Uint8Array(8192);this.battery=!!(r[6]&2);
+  if(r[6]&4)this.ram.set(r.slice(16,528),0x1000);
+  this.baseMirror=r[6]&8?'four':r[6]&1?'v':'h';this.reset();
+ }
+ reset(){this.mirror=this.baseMirror;this.bank=0;this.chrBank=0;this.shift=16;this.ctrl=12;this.ch0=0;this.ch1=0;this.pr=0;this.select=0;this.reg=new Uint8Array(8);this.irqLatch=0;this.irqCount=0;this.irqReload=false;this.irqEnable=false;this.irq=false;this.ramEnabled=true;this.ramProtect=false;if(this.mapper===1)this.mirror='one0';}
+ read(a){if(a<0x8000)return this.ramEnabled?this.ram[a&8191]:0;let p=this.prg.length,off=a-0x8000,k=Math.floor(off/16384),b=0;
+ switch(this.mapper){case 0:case 3:return this.prg[off%p];case 2:b=k?p/16384-1:this.bank;return this.prg[mod(b*16384+(off&16383),p)];case 1:{let m=(this.ctrl>>2)&3,pr=this.pr&15;if(m<2)b=(pr&14)+k;else if(m===2)b=k?pr:0;else b=k?p/16384-1:pr;return this.prg[mod(b*16384+(off&16383),p)];}case 4:{let s=off>>13,last=p/8192-1;let banks=this.select&64?[last-1,this.reg[7],this.reg[6],last]:[this.reg[6],this.reg[7],last-1,last];return this.prg[mod((banks[s]&63)*8192+(off&8191),p)];}}return 0;}
+ write(a,d){if(a<0x8000){if(this.ramEnabled&&!this.ramProtect)this.ram[a&8191]=d;return;}switch(this.mapper){case 2:this.bank=d;break;case 3:this.chrBank=d;break;case 1:if(d&128){this.shift=16;this.ctrl|=12;return;}let complete=this.shift&1;this.shift=(this.shift>>1)|((d&1)<<4);if(complete){let b=this.shift;switch((a>>13)&3){case 0:this.ctrl=b;if(this.baseMirror!=='four')this.mirror=['one0','one1','v','h'][b&3];break;case 1:this.ch0=b;break;case 2:this.ch1=b;break;case 3:this.pr=b;this.ramEnabled=!(b&16);break;}this.shift=16;}break;
+ case 4:switch(a&0xE001){case 0x8000:this.select=d;break;case 0x8001:this.reg[this.select&7]=d;break;case 0xA000:if(this.baseMirror!=='four')this.mirror=d&1?'h':'v';break;case 0xA001:this.ramEnabled=!!(d&128);this.ramProtect=!!(d&64);break;case 0xC000:this.irqLatch=d;break;case 0xC001:this.irqReload=true;break;case 0xE000:this.irqEnable=false;this.irq=false;break;case 0xE001:this.irqEnable=true;break;}break;}}
+ chrIndex(a){let v=a;if(this.mapper===3)v+=this.chrBank*8192;else if(this.mapper===1){if(this.ctrl&16)v=(a&4095)+(a<4096?this.ch0:this.ch1)*4096;else v=(this.ch0&30)*4096+a;}else if(this.mapper===4){let r=this.reg,b=this.select&128?[r[2],r[3],r[4],r[5],r[0]&254,r[0]|1,r[1]&254,r[1]|1]:[r[0]&254,r[0]|1,r[1]&254,r[1]|1,r[2],r[3],r[4],r[5]];v=b[a>>10]*1024+(a&1023);}return mod(v,this.chr.length);}
+ chrRead(a){return this.chr[this.chrIndex(a&8191)];}chrWrite(a,d){if(this.chrRAM)this.chr[this.chrIndex(a&8191)]=d;}
+ scanIRQ(){if(this.mapper!==4)return;if(this.irqCount===0||this.irqReload){this.irqCount=this.irqLatch;this.irqReload=false;}else this.irqCount--;if(this.irqCount===0&&this.irqEnable)this.irq=true;}
+}
+const OPS = [
+'BRK.i.7 ORA.x.6 KIL.i.2 SLO.x.8 NOP.z.3 ORA.z.3 ASL.z.5 SLO.z.5 PHP.i.3 ORA.m.2 ASL.a.2 ANC.m.2 NOP.w.4 ORA.w.4 ASL.w.6 SLO.w.6',
+'BPL.r.2 ORA.y.5p KIL.i.2 SLO.y.8 NOP.u.4 ORA.u.4 ASL.u.6 SLO.u.6 CLC.i.2 ORA.b.4p NOP.i.2 SLO.b.7 NOP.c.4p ORA.c.4p ASL.c.7 SLO.c.7',
+'JSR.w.6 AND.x.6 KIL.i.2 RLA.x.8 BIT.z.3 AND.z.3 ROL.z.5 RLA.z.5 PLP.i.4 AND.m.2 ROL.a.2 ANC.m.2 BIT.w.4 AND.w.4 ROL.w.6 RLA.w.6',
+'BMI.r.2 AND.y.5p KIL.i.2 RLA.y.8 NOP.u.4 AND.u.4 ROL.u.6 RLA.u.6 SEC.i.2 AND.b.4p NOP.i.2 RLA.b.7 NOP.c.4p AND.c.4p ROL.c.7 RLA.c.7',
+'RTI.i.6 EOR.x.6 KIL.i.2 SRE.x.8 NOP.z.3 EOR.z.3 LSR.z.5 SRE.z.5 PHA.i.3 EOR.m.2 LSR.a.2 ALR.m.2 JMP.w.3 EOR.w.4 LSR.w.6 SRE.w.6',
+'BVC.r.2 EOR.y.5p KIL.i.2 SRE.y.8 NOP.u.4 EOR.u.4 LSR.u.6 SRE.u.6 CLI.i.2 EOR.b.4p NOP.i.2 SRE.b.7 NOP.c.4p EOR.c.4p LSR.c.7 SRE.c.7',
+'RTS.i.6 ADC.x.6 KIL.i.2 RRA.x.8 NOP.z.3 ADC.z.3 ROR.z.5 RRA.z.5 PLA.i.4 ADC.m.2 ROR.a.2 ARR.m.2 JMP.n.5 ADC.w.4 ROR.w.6 RRA.w.6',
+'BVS.r.2 ADC.y.5p KIL.i.2 RRA.y.8 NOP.u.4 ADC.u.4 ROR.u.6 RRA.u.6 SEI.i.2 ADC.b.4p NOP.i.2 RRA.b.7 NOP.c.4p ADC.c.4p ROR.c.7 RRA.c.7',
+'NOP.m.2 STA.x.6 NOP.m.2 SAX.x.6 STY.z.3 STA.z.3 STX.z.3 SAX.z.3 DEY.i.2 NOP.m.2 TXA.i.2 XAA.m.2 STY.w.4 STA.w.4 STX.w.4 SAX.w.4',
+'BCC.r.2 STA.y.6 KIL.i.2 AHX.y.6 STY.u.4 STA.u.4 STX.v.4 SAX.v.4 TYA.i.2 STA.b.5 TXS.i.2 TAS.b.5 SHY.c.5 STA.c.5 SHX.b.5 AHX.b.5',
+'LDY.m.2 LDA.x.6 LDX.m.2 LAX.x.6 LDY.z.3 LDA.z.3 LDX.z.3 LAX.z.3 TAY.i.2 LDA.m.2 TAX.i.2 LAX.m.2 LDY.w.4 LDA.w.4 LDX.w.4 LAX.w.4',
+'BCS.r.2 LDA.y.5p KIL.i.2 LAX.y.5p LDY.u.4 LDA.u.4 LDX.v.4 LAX.v.4 CLV.i.2 LDA.b.4p TSX.i.2 LAS.b.4p LDY.c.4p LDA.c.4p LDX.b.4p LAX.b.4p',
+'CPY.m.2 CMP.x.6 NOP.m.2 DCP.x.8 CPY.z.3 CMP.z.3 DEC.z.5 DCP.z.5 INY.i.2 CMP.m.2 DEX.i.2 AXS.m.2 CPY.w.4 CMP.w.4 DEC.w.6 DCP.w.6',
+'BNE.r.2 CMP.y.5p KIL.i.2 DCP.y.8 NOP.u.4 CMP.u.4 DEC.u.6 DCP.u.6 CLD.i.2 CMP.b.4p NOP.i.2 DCP.b.7 NOP.c.4p CMP.c.4p DEC.c.7 DCP.c.7',
+'CPX.m.2 SBC.x.6 NOP.m.2 ISC.x.8 CPX.z.3 SBC.z.3 INC.z.5 ISC.z.5 INX.i.2 SBC.m.2 NOP.i.2 SBC.m.2 CPX.w.4 SBC.w.4 INC.w.6 ISC.w.6',
+'BEQ.r.2 SBC.y.5p KIL.i.2 ISC.y.8 NOP.u.4 SBC.u.4 INC.u.6 ISC.u.6 SED.i.2 SBC.b.4p NOP.i.2 ISC.b.7 NOP.c.4p SBC.c.4p INC.c.7 ISC.c.7'
+].join(' ').split(' ').map(t=>{let [op,mode,n]=t.split('.');return{op,mode,cycles:parseInt(n),page:n.endsWith('p')}});
+class CPU{
+ constructor(bus){this.bus=bus;this.reset();}
+ r(a){this.bus.cpuAccess();return this.bus.read(a&65535);}w(a,v){this.bus.cpuAccess();this.bus.write(a&65535,v&255);}
+ word(a){return this.r(a)|(this.r(a+1)<<8);}
+ reset(){this.a=this.x=this.y=0;this.s=253;this.p=36;this.pc=this.word(0xfffc);this.nmi=false;this.total=7;this.halt=false;}
+ f(){let v=this.r(this.pc);this.pc=(this.pc+1)&65535;return v;}
+ flag(b,v){this.p=v?this.p|b:this.p&~b;}zn(v){v&=255;this.flag(2,v===0);this.flag(128,v&128);return v;}
+ push(v){this.w(256+this.s,v);this.s=(this.s-1)&255;}pop(){this.s=(this.s+1)&255;return this.r(256+this.s);}
+ irq(vec,brk=false){this.push(this.pc>>8);this.push(this.pc);this.push((this.p&~16)|32|(brk?16:0));this.p|=4;this.pc=this.word(vec);}
+ adc(v){let a=this.a,sum=a+v+(this.p&1);this.flag(1,sum>255);this.flag(64,(~(a^v)&(a^sum)&128)!==0);this.a=this.zn(sum);}
+ cmp(a,v){this.flag(1,a>=v);this.zn(a-v);}
+ step(){if(this.halt)throw Error('CPUが停止命令に到達しました ($'+hex(this.pc,4)+')');if(this.nmi){this.nmi=false;this.irq(0xfffa);return 7;}if(!(this.p&4)&&(this.bus.cart.irq||this.bus.apu.irq||this.bus.apu.dmcIRQ)){this.irq(0xfffe);return 7;}
+ let op=OPS[this.f()],m=op.mode,a=0,base=0,extra=0,v=0;switch(m){case'm':a=this.pc;this.pc=(this.pc+1)&65535;break;case'z':a=this.f();break;case'u':a=(this.f()+this.x)&255;break;case'v':a=(this.f()+this.y)&255;break;case'w':a=this.f()|(this.f()<<8);break;case'c':case'b':base=this.f()|(this.f()<<8);a=(base+(m==='c'?this.x:this.y))&65535;extra=(base&65280)!==(a&65280)?1:0;break;case'x':base=(this.f()+this.x)&255;a=this.r(base)|(this.r((base+1)&255)<<8);break;case'y':base=this.f();base=this.r(base)|(this.r((base+1)&255)<<8);a=(base+this.y)&65535;extra=(base&65280)!==(a&65280)?1:0;break;case'n':base=this.f()|(this.f()<<8);a=this.r(base)|(this.r((base&65280)|((base+1)&255))<<8);break;case'r':v=this.f();a=(this.pc+(v<128?v:v-256))&65535;break;}
+ let cy=op.cycles+(op.page?extra:0),get=()=>m==='a'?this.a:this.r(a),put=n=>{n&=255;if(m==='a')this.a=n;else this.w(a,n);},branch=cond=>{if(cond){cy+=1+((this.pc&65280)!==(a&65280)?1:0);this.pc=a;}},shift=(kind)=>{let t=get(),carry=this.p&1;switch(kind){case'ASL':this.flag(1,t&128);t<<=1;break;case'LSR':this.flag(1,t&1);t>>=1;break;case'ROL':this.flag(1,t&128);t=(t<<1)|carry;break;case'ROR':this.flag(1,t&1);t=(t>>1)|(carry<<7);break;}t=this.zn(t);put(t);return t;};
+ switch(op.op){
+ case'ADC':this.adc(get());break;case'SBC':this.adc(get()^255);break;case'AND':this.a=this.zn(this.a&get());break;case'ORA':this.a=this.zn(this.a|get());break;case'EOR':this.a=this.zn(this.a^get());break;
+ case'LDA':this.a=this.zn(get());break;case'LDX':this.x=this.zn(get());break;case'LDY':this.y=this.zn(get());break;case'STA':put(this.a);break;case'STX':put(this.x);break;case'STY':put(this.y);break;
+ case'TAX':this.x=this.zn(this.a);break;case'TAY':this.y=this.zn(this.a);break;case'TXA':this.a=this.zn(this.x);break;case'TYA':this.a=this.zn(this.y);break;case'TSX':this.x=this.zn(this.s);break;case'TXS':this.s=this.x;break;
+ case'INX':this.x=this.zn(this.x+1);break;case'INY':this.y=this.zn(this.y+1);break;case'DEX':this.x=this.zn(this.x-1);break;case'DEY':this.y=this.zn(this.y-1);break;case'INC':put(this.zn(get()+1));break;case'DEC':put(this.zn(get()-1));break;
+ case'CMP':this.cmp(this.a,get());break;case'CPX':this.cmp(this.x,get());break;case'CPY':this.cmp(this.y,get());break;case'BIT':v=get();this.flag(2,!(this.a&v));this.p=(this.p&63)|(v&192);break;
+ case'ASL':case'LSR':case'ROL':case'ROR':shift(op.op);break;
+ case'BPL':branch(!(this.p&128));break;case'BMI':branch(this.p&128);break;case'BVC':branch(!(this.p&64));break;case'BVS':branch(this.p&64);break;case'BCC':branch(!(this.p&1));break;case'BCS':branch(this.p&1);break;case'BNE':branch(!(this.p&2));break;case'BEQ':branch(this.p&2);break;
+ case'CLC':this.p&=~1;break;case'SEC':this.p|=1;break;case'CLI':this.p&=~4;break;case'SEI':this.p|=4;break;case'CLV':this.p&=~64;break;case'CLD':this.p&=~8;break;case'SED':this.p|=8;break;
+ case'PHA':this.push(this.a);break;case'PLA':this.a=this.zn(this.pop());break;case'PHP':this.push(this.p|48);break;case'PLP':this.p=(this.pop()&~16)|32;break;
+ case'JMP':this.pc=a;break;case'JSR':v=(this.pc-1)&65535;this.push(v>>8);this.push(v);this.pc=a;break;case'RTS':this.pc=((this.pop()|(this.pop()<<8))+1)&65535;break;case'RTI':this.p=(this.pop()&~16)|32;this.pc=this.pop()|(this.pop()<<8);break;case'BRK':this.pc=(this.pc+1)&65535;this.irq(0xfffe,true);break;
+ case'LAX':this.a=this.x=this.zn(get());break;case'SAX':put(this.a&this.x);break;case'SLO':this.a=this.zn(this.a|shift('ASL'));break;case'RLA':this.a=this.zn(this.a&shift('ROL'));break;case'SRE':this.a=this.zn(this.a^shift('LSR'));break;case'RRA':this.adc(shift('ROR'));break;case'DCP':v=this.zn(get()-1);put(v);this.cmp(this.a,v);break;case'ISC':v=this.zn(get()+1);put(v);this.adc(v^255);break;case'ANC':this.a=this.zn(this.a&get());this.flag(1,this.a&128);break;case'ALR':this.a=this.a&get();this.flag(1,this.a&1);this.a=this.zn(this.a>>1);break;case'ARR':this.a=this.zn(((this.a&get())>>1)|((this.p&1)<<7));this.flag(1,this.a&64);this.flag(64,((this.a>>6)^(this.a>>5))&1);break;case'AXS':v=(this.a&this.x)-get();this.flag(1,v>=0);this.x=this.zn(v);break;case'XAA':this.a=this.zn(this.x&get());break;case'LAS':this.a=this.x=this.s=this.zn(get()&this.s);break;case'TAS':this.s=this.a&this.x;put(this.s&((base>>8)+1));break;case'AHX':put(this.a&this.x&((base>>8)+1));break;case'SHX':put(this.x&((base>>8)+1));break;case'SHY':put(this.y&((base>>8)+1));break;
+ case'KIL':this.halt=true;break;case'NOP':if(m!=='i')get();break;}return cy;}
+}
+const COLORS='626262 001fb2 2404c8 5200b2 730076 800024 730b00 522800 244400 005700 005c00 005324 003c76 000000 000000 000000 ababab 0d57ff 4b30ff 8a13ff bc08d6 d21269 c72e00 9d5400 607b00 209800 00a300 009942 007db4 000000 000000 000000 ffffff 53aeff 9085ff d365ff ff57ff ff5dcf ff7757 fa9e00 bdc700 7ae700 43f611 26ef7e 2cd5f6 4e4e4e 000000 000000 ffffff b6e1ff ced1ff e9c3ff ffbcff ffbdf4 ffc6c3 ffd5a3 e8e590 c9f0a0 b5f5b4 a5f6d3 a8efff b8b8b8 000000 000000'.split(' ').map(s=>parseInt(s,16));
+class PPU{
+ constructor(cart,notify){this.cart=cart;this.notify=notify;this.nt=new Uint8Array(4096);this.pal=new Uint8Array(32);this.oam=new Uint8Array(256);this.oam.fill(255);this.pixels=new Uint32Array(256*240);this.bg=new Uint8Array(256);this.reset();}
+ reset(){this.ctrl=this.mask=this.status=this.oamAddr=this.v=this.t=this.x=this.w=this.buffer=this.latch=0;this.line=261;this.dot=0;this.frame=0;this.hit=-1;this.nmiLine=false;this.odd=false;this.renderedLines=0;this.pixels.fill(0xff000000);}
+ index(a){let n=((a-8192)&4095)>>10,o=a&1023,m=this.cart.mirror;return (m==='four'?n:m==='v'?n&1:m==='h'?n>>1:m==='one1'?1:0)*1024+o;}
+ pindex(a){let i=a&31;if((i&19)===16)i-=16;return i;}
+ read(a){a&=16383;if(a<8192)return this.cart.chrRead(a);if(a<16128)return this.nt[this.index(a)];return this.pal[this.pindex(a)];}
+ write(a,d){a&=16383;if(a<8192)this.cart.chrWrite(a,d);else if(a<16128)this.nt[this.index(a)]=d;else this.pal[this.pindex(a)]=d&63;}
+ checkNMI(){let q=!!((this.status&128)&&(this.ctrl&128));if(q&&!this.nmiLine)this.notify();this.nmiLine=q;}
+ regRead(a){let d=this.latch;switch(a&7){case 2:d=(this.status&224)|(this.latch&31);this.status&=127;this.w=0;this.checkNMI();break;case 4:d=this.oam[this.oamAddr];break;case 7:let v=this.v&16383;if(v<16128){d=this.buffer;this.buffer=this.read(v);}else{d=this.read(v);this.buffer=this.read(v-4096);}this.v=(this.v+((this.ctrl&4)?32:1))&32767;break;}this.latch=d;return d;}
+ regWrite(a,d){this.latch=d;switch(a&7){case 0:this.ctrl=d;this.t=(this.t&0x73ff)|((d&3)<<10);this.checkNMI();break;case 1:this.mask=d;break;case 3:this.oamAddr=d;break;case 4:this.oam[this.oamAddr]=d;this.oamAddr=(this.oamAddr+1)&255;break;case 5:if(!this.w){this.t=(this.t&0x7fe0)|(d>>3);this.x=d&7;}else this.t=(this.t&0x0c1f)|((d&7)<<12)|((d&248)<<2);this.w^=1;break;case 6:if(!this.w)this.t=(this.t&255)|((d&63)<<8);else{this.t=(this.t&0x7f00)|d;this.v=this.t;}this.w^=1;break;case 7:this.write(this.v,d);this.v=(this.v+((this.ctrl&4)?32:1))&32767;break;}}
+ color(i){let n=this.pal[i]&63;if(this.mask&1)n&=48;let c=COLORS[n],r=c>>16,g=(c>>8)&255,b=c&255;return (0xff000000|(b<<16)|(g<<8)|r)>>>0;}
+ renderLine(y){let buf=this.pixels,base=y*256,bg=this.bg;bg.fill(0);let v=this.v,coarseX=v&31,cy=(v>>5)&31,sy=(v>>12)&7,nt=(v>>10)&3,pattern=(this.ctrl&16)?4096:0;let tile=-1,lo=0,hi=0,pa=0;
+ for(let x=0;x<256;x++){let index=0,p=0;if((this.mask&8)&&(x>=8||(this.mask&2))){let tx=coarseX+((x+this.x)>>3);let n=nt^((tx>>5)&1);tx&=31;if(tile!==((n<<5)|tx)){tile=(n<<5)|tx;let ad=0x2000|(n<<10);let t=this.read(ad+cy*32+tx);let attr=this.read(ad+0x3c0+((cy>>2)<<3)+(tx>>2));pa=(attr>>(((cy&2)<<1)|(tx&2)))&3;lo=this.cart.chrRead(pattern+t*16+sy);hi=this.cart.chrRead(pattern+t*16+sy+8);}let b=7-((x+this.x)&7);p=((lo>>b)&1)|(((hi>>b)&1)<<1);index=p?(pa*4+p):0;}bg[x]=p;buf[base+x]=this.color(index);}
+ this.hit=-1;if(!(this.mask&16))return;let sprites=[],h=(this.ctrl&32)?16:8;for(let i=0;i<64;i++){let oy=this.oam[i*4]+1;if(y>=oy&&y<oy+h){if(sprites.length===8){this.status|=32;break;}sprites.push(i);}}
+ let occupied=new Uint8Array(256);for(let i of sprites){let s=i*4,oy=this.oam[s]+1,t=this.oam[s+1],a=this.oam[s+2],sx=this.oam[s+3],row=y-oy;if(a&128)row=h-1-row;let ad=h===16?((t&1)*4096+(t&254)*16+(row>=8?16:0)+(row&7)):((this.ctrl&8?4096:0)+t*16+row);let l=this.cart.chrRead(ad),hh=this.cart.chrRead(ad+8);for(let j=0;j<8;j++){let x=sx+j;if(x>=256||(x<8&&!(this.mask&4)))continue;let bit=a&64?j:7-j,p=((l>>bit)&1)|(((hh>>bit)&1)<<1);if(!p)continue;if(i===0&&bg[x]&&x!==255&&this.hit<0)this.hit=x+1;if(occupied[x])continue;occupied[x]=1;if(!(a&32)||!bg[x])buf[base+x]=this.color(16+(a&3)*4+p);}}
+ }
+ incX(){if((this.v&31)===31){this.v&=~31;this.v^=0x400;}else this.v++;}
+ incY(){if((this.v&0x7000)!==0x7000)this.v+=0x1000;else{this.v&=~0x7000;let y=(this.v&0x3e0)>>5;if(y===29){y=0;this.v^=0x800;}else if(y===31)y=0;else y++;this.v=(this.v&~0x3e0)|(y<<5);}}
+ tick(cycles){for(let i=0;i<cycles;i++){this.dot++;if(this.line<240&&this.dot===1){this.renderLine(this.line);if(this.mask&24)this.renderedLines++;}if(this.line<240&&this.dot===this.hit)this.status|=64;if(this.line===241&&this.dot===1){this.status|=128;this.checkNMI();this.frame++;}if(this.line===261&&this.dot===1){this.status&=31;this.checkNMI();}if((this.mask&24)&&(this.line<240||this.line===261)){if(this.dot<=256&&this.dot%8===0)this.incX();if(this.dot===256)this.incY();if(this.dot===257)this.v=(this.v&~0x041f)|(this.t&0x041f);if(this.line===261&&this.dot===280)this.v=(this.v&~0x7be0)|(this.t&0x7be0);if(this.dot===260&&((this.ctrl&24)===8||(this.ctrl&24)===16||(this.ctrl&32)))this.cart.scanIRQ();}if(this.dot>=341||(this.line===261&&this.dot===340&&this.odd&&(this.mask&24))){this.dot=0;this.line=(this.line+1)%262;if(this.line===0)this.odd=!this.odd;}}}
+}
+const LENGTH=[10,254,20,2,40,4,80,6,160,8,60,10,14,12,26,14,12,16,24,18,48,20,96,22,192,24,72,26,16,28,32,30], NOISE=[4,8,16,32,64,96,128,160,202,254,380,508,762,1016,2034,4068], DMC=[428,380,340,320,286,254,226,214,190,160,142,128,106,85,72,54], DUTY=[1,2,4,6];
+class APU{
+ constructor(read,sink){this.read=read;this.sink=sink;this.reset();}
+ reset(){this.r=new Uint8Array(24);this.length=new Uint8Array(4);this.phase=[0,0,0];this.timer=[0,0,0,0];this.env=[0,0,0,0];this.envCount=[0,0,0,0];this.envStart=[false,false,false,false];this.sweep=[0,0];this.sweepReload=[false,false];this.noise=1;this.linear=0;this.linearReload=false;this.enable=0;this.frameCycles=0;this.seq=0;this.irq=false;this.dmcIRQ=false;this.dmcAddr=0;this.dmcLeft=0;this.dmcBits=0;this.dmcByte=0;this.dmcLevel=0;this.dmcTimer=0;this.sampleClock=0;this.hp=0;this.prev=0;}
+ status(){let v=this.length.reduce((n,l,i)=>n|(l?1<<i:0),0)|(this.dmcLeft?16:0)|(this.irq?64:0)|(this.dmcIRQ?128:0);this.irq=false;return v;}
+ period(i){let k=i*4;return this.r[k+2]|((this.r[k+3]&7)<<8);}
+ setPeriod(i,n){let k=i*4;this.r[k+2]=n&255;this.r[k+3]=(this.r[k+3]&248)|((n>>8)&7);}
+ restartDMC(){this.dmcAddr=0xc000+this.r[18]*64;this.dmcLeft=this.r[19]*16+1;}
+ write(a,d){let k=a-0x4000;if(k<0||k>=24)return;this.r[k]=d;if(k===1||k===5)this.sweepReload[k>>2]=true;if([3,7,11,15].includes(k)){let i=k>>2;if(this.enable&(1<<i))this.length[i]=LENGTH[d>>3];if(i<2)this.phase[i]=0;if(i===2)this.linearReload=true;else this.envStart[i]=true;}
+ if(k===16&&!(d&128)){this.dmcIRQ=false;}if(k===17)this.dmcLevel=d&127;if(k===21){this.enable=d&31;for(let i=0;i<4;i++)if(!(d&(1<<i)))this.length[i]=0;if(d&16){if(!this.dmcLeft)this.restartDMC();}else this.dmcLeft=0;this.dmcIRQ=false;}if(k===23){this.seq=0;this.frameCycles=0;if(d&64)this.irq=false;if(d&128){this.quarter();this.half();}}}
+ quarter(){for(let i of [0,1,3]){let r=this.r[i*4],p=r&15;if(this.envStart[i]){this.envStart[i]=false;this.env[i]=15;this.envCount[i]=p;}else if(this.envCount[i]===0){this.envCount[i]=p;if(this.env[i])this.env[i]--;else if(r&32)this.env[i]=15;}else this.envCount[i]--;}
+ if(this.linearReload)this.linear=this.r[8]&127;else if(this.linear)this.linear--;if(!(this.r[8]&128))this.linearReload=false;}
+ target(i){let p=this.period(i),r=this.r[i*4+1],delta=p>>(r&7);return r&8?p-delta-(i===0?1:0):p+delta;}
+ half(){for(let i=0;i<4;i++)if(this.length[i]&&!(this.r[i*4]&(i===2?128:32)))this.length[i]--;for(let i=0;i<2;i++){let r=this.r[i*4+1],t=this.target(i);if(!this.sweep[i]&&(r&128)&&(r&7)&&this.period(i)>=8&&t>=0&&t<2048)this.setPeriod(i,t);if(!this.sweep[i]||this.sweepReload[i]){this.sweep[i]=(r>>4)&7;this.sweepReload[i]=false;}else this.sweep[i]--;}}
+ vol(i){return this.r[i*4]&16?this.r[i*4]&15:this.env[i];}
+ tick(c){this.frameCycles+=c;while(this.frameCycles>=7457.5){this.frameCycles-=7457.5;this.seq++;let five=!!(this.r[23]&128);if(!five||this.seq!==4)this.quarter();if(this.seq===2||(!five&&this.seq===4)||(five&&this.seq===5))this.half();if(!five&&this.seq===4){if(!(this.r[23]&64))this.irq=true;this.seq=0;}if(five&&this.seq===5)this.seq=0;}
+ this.sampleClock+=c;for(let i=0;i<3;i++){this.timer[i]+=c;let p=(this.period(i)+1)*(i===2?1:2);if(this.timer[i]>=p){let steps=Math.floor(this.timer[i]/p);this.timer[i]%=p;if(i!==2||(this.length[2]&&this.linear&&p>2))this.phase[i]=(this.phase[i]+steps)%(i===2?32:8);}}
+ this.timer[3]+=c;let n=NOISE[this.r[14]&15];while(this.timer[3]>=n){this.timer[3]-=n;this.noise=(this.noise>>1)|(((this.noise^(this.noise>>(this.r[14]&128?6:1)))&1)<<14);}
+ this.dmcTimer+=c;let dp=DMC[this.r[16]&15];while(this.dmcTimer>=dp){this.dmcTimer-=dp;if(!this.dmcBits&&this.dmcLeft){this.dmcByte=this.read(this.dmcAddr);this.dmcBits=8;this.dmcAddr=this.dmcAddr===65535?32768:this.dmcAddr+1;if(!--this.dmcLeft){if(this.r[16]&64)this.restartDMC();else if(this.r[16]&128)this.dmcIRQ=true;}}if(this.dmcBits){if(this.dmcByte&1){if(this.dmcLevel<=125)this.dmcLevel+=2;}else if(this.dmcLevel>=2)this.dmcLevel-=2;this.dmcByte>>=1;this.dmcBits--;}}
+ while(this.sampleClock>=1789773/44100){this.sampleClock-=1789773/44100;let pp=0;for(let i=0;i<2;i++){let p=this.period(i),target=this.target(i);if(this.length[i]&&p>=8&&(!(this.r[i*4+1]&7)||target<2048)&&this.phase[i]<DUTY[this.r[i*4]>>6])pp+=this.vol(i);}let tri=this.length[2]&&this.linear? (this.phase[2]<16?15-this.phase[2]:this.phase[2]-16):0;let noise=this.length[3]&&!(this.noise&1)?this.vol(3):0;let pulse=pp?95.88/(8128/pp+100):0;let t=tri/8227+noise/12241+this.dmcLevel/22638;let mix=pulse+(t?159.79/(1/t+100):0);this.hp=.995*(this.hp+mix-this.prev);this.prev=mix;this.sink(this.hp*.75);}}
+}
+class NES{
+ constructor(buf,sink=()=>{},cheats=[]){
+  this.cart=new Cartridge(buf);this.cheats=cheats;this.ram=new Uint8Array(2048);
+  this.buttons=0;this.buttons2=0;this.shift=0;this.shift2=0;this.strobe=0;this.dma=0;
+  this.busValue=0;this.padReads=0;this.padLatches=0;this.lastLatched=0;this.servicedButtons=0;
+  this.inInstruction=false;this.usedCycles=0;
+  this.ppu=new PPU(this.cart,()=>{if(this.cpu)this.cpu.nmi=true;});
+  this.apu=new APU(a=>this.read(a),sink);this.cpu=new CPU(this);
+ }
+ cpuAccess(){if(this.inInstruction){this.clock(1);this.usedCycles++;}}
+ clock(c){if(c<=0)return;this.cpu.total+=c;this.ppu.tick(c*3);this.apu.tick(c);}
+ read(a){a&=65535;let v;
+  if(a<8192)v=this.ram[a&2047];
+  else if(a<16384)v=this.ppu.regRead(a);
+  else if(a===0x4015)v=this.apu.status();
+  else if(a===0x4016||a===0x4017){
+   let second=a===0x4017;
+   if(this.strobe)v=(second?this.buttons2:this.buttons)&1;
+   else if(second){v=this.shift2&1;this.shift2=(this.shift2>>1)|128;}
+   else{v=this.shift&1;this.shift=(this.shift>>1)|128;}
+   if(!second)this.padReads++;
+   return this.busValue=(v|0x40);
+  }else if(a>=0x6000){v=this.cart.read(a);
+   if(a>=0x8000)for(let c of this.cheats)if(c.enabled&&c.address===a&&(c.compare===null||c.compare===v)){v=c.value;break;}
+  }else v=this.busValue;
+  return this.busValue=v&255;
+ }
+ write(a,d){a&=65535;d&=255;this.busValue=d;
+  if(a<8192)this.ram[a&2047]=d;
+  else if(a<16384)this.ppu.regWrite(a,d);
+  else if(a===0x4014){for(let i=0;i<256;i++)this.ppu.oam[(this.ppu.oamAddr+i)&255]=this.read((d<<8)|i);this.dma+=513+(this.cpu.total&1);}
+  else if(a===0x4016){
+   if((d&1)||this.strobe){this.shift=this.buttons&255;this.shift2=this.buttons2&255;}
+   if(this.strobe&&!(d&1)){this.lastLatched=this.shift;this.servicedButtons|=this.shift;this.padLatches++;}
+   this.strobe=d&1;
+  }else if(a>=0x4000&&a<=0x4017)this.apu.write(a,d);
+  else if(a>=0x6000)this.cart.write(a,d);
+ }
+ step(){
+  this.usedCycles=0;this.inInstruction=true;let c;
+  try{c=this.cpu.step();}finally{this.inInstruction=false;}
+  this.clock(Math.max(0,c-this.usedCycles));
+  let stall=this.dma;this.dma=0;this.clock(stall);
+  return Math.max(c,this.usedCycles)+stall;
+ }
+ frame(){let f=this.ppu.frame,guard=0;while(this.ppu.frame===f){this.step();if(++guard>60000)throw Error('エミュレーションが進みません。');}}
+ reset(){this.cart.reset();this.ppu.reset();this.apu.reset();this.cpu.reset();this.dma=0;this.shift=this.shift2=this.strobe=0;this.buttons=this.buttons2=0;this.padReads=this.padLatches=this.lastLatched=this.servicedButtons=0;}
+}
+const canvas=$('screen'),ctx=canvas.getContext('2d',{alpha:false}),image=ctx.createImageData(256,240),pixels=new Uint32Array(image.data.buffer);
+let nes=null,romBuffer=null,romName='',romKey='',activeCheats=[],editing=-1,view='home',menuView='',error='',audioContext=null,audioNext=0,samples=[],frameTime=0,lastTime=0,keys=new Set(),touch=new Set(),touchTurbo=new Set(),oldPad=[],padNavAt=0,padNavDir='',padIndex=-1;
+const memoryCheats=new Map();
+function storageGet(k){try{return localStorage.getItem(k);}catch{return null;}}
+function storageSet(k,v){try{localStorage.setItem(k,v);}catch{}}
+function hash(buf){let a=new Uint8Array(buf),h=2166136261;for(let n of a){h^=n;h=Math.imul(h,16777619);}return (h>>>0).toString(16)+'-'+a.length;}
+function saveCheats(){if(!romKey)return;memoryCheats.set(romKey,activeCheats);storageSet('shooden-gg-'+romKey,JSON.stringify(activeCheats.map(c=>({code:c.code,enabled:c.enabled}))));}
+function loadCheats(){if(memoryCheats.has(romKey))return memoryCheats.get(romKey);try{return(JSON.parse(storageGet('shooden-gg-'+romKey)||'[]')).map(c=>({...decodeGG(c.code),enabled:!!c.enabled}));}catch{return[];}}
+function saveBattery(){if(nes&&nes.cart.battery&&romKey)storageSet('shooden-save-'+romKey,Array.from(nes.cart.ram).join(','));}
+function restoreBattery(){if(nes.cart.battery){let s=storageGet('shooden-save-'+romKey);if(s){let a=s.split(',').map(Number);if(a.length===8192)nes.cart.ram.set(a);}}}
+function audioUnlock(){try{if(!audioContext){let C=window.AudioContext||window.webkitAudioContext;if(C)audioContext=new C();}if(audioContext&&audioContext.state==='suspended')audioContext.resume().catch(()=>{});}catch{}}
+function clearAudio(){samples=[];audioNext=0;if(audioContext&&audioContext.state==='running')audioContext.suspend().catch(()=>{});}
+function outputAudio(){if(!samples.length)return;if(!audioContext||audioContext.state!=='running'){samples=[];return;}let now=audioContext.currentTime;if(audioNext<now+.008||audioNext>now+.22)audioNext=now+.035;let b=audioContext.createBuffer(1,samples.length,44100);b.getChannelData(0).set(samples);samples=[];let s=audioContext.createBufferSource();s.buffer=b;s.connect(audioContext.destination);s.start(audioNext);audioNext+=b.duration;}
+function paint(){if(!nes)return;pixels.set(nes.ppu.pixels);ctx.putImageData(image,0,0);}
+function focusFirst(){requestAnimationFrame(()=>{let root=menuView?$(menuView):view==='home'?$('home'):null;if(!root)return;let el=root.querySelector('button:not([hidden]):not([disabled])');if(el)el.focus({preventScroll:true});});}
+function setMenu(id){for(let x of ['help','menu','cheats'])$(x).hidden=x!==id;menuView=id;if(id==='menu'){$('diagDetails').hidden=true;$('runError').hidden=!error;$('runError').textContent=error;$('resume').disabled=!!error;}keys.clear();touch.clear();touchTurbo.clear();clearInputs();if(id)clearAudio();else if(view==='game'){audioUnlock();lastTime=performance.now();frameTime=0;}focusFirst();}
+function setView(v){view=v;document.body.classList.toggle('nes-playing',v==='game');$('home').hidden=v!=='home';$('game').hidden=v!=='game';$('gameTools').hidden=v!=='game';setMenu('');if(v==='home'){clearAudio();focusFirst();}}
+function openFile(){audioUnlock();$('romFile').value='';$('romFile').click();}
+function begin(buf,name){let nextKey=hash(buf);let next=new NES(buf,s=>samples.push(s),[]);saveBattery();romBuffer=buf;romName=name;romKey=nextKey;activeCheats=loadCheats();next.cheats=activeCheats;nes=next;restoreBattery();$('gameName').textContent=name+'  •  '+nes.cart.format+' / Mapper '+nes.cart.mapper;$('homeError').textContent='';error='';setView('game');paint();audioUnlock();}
+$('loadButton').onclick=openFile;$('newROM').onclick=openFile;$('helpButton').onclick=()=>setMenu('help');$('helpBack').onclick=()=>setMenu('');$('romFile').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{begin(await f.arrayBuffer(),f.name);}catch(err){if(view==='game'){setView('home');nes=null;}$('homeError').textContent=err.message;focusFirst();}};
+$('menuButton').onclick=()=>setMenu('menu');$('resume').onclick=()=>{if(error){$('gameName').textContent=error;return;}setMenu('');};$('reset').onclick=()=>{if(nes){nes.reset();error='';$('gameName').textContent=romName+'  •  Mapper '+nes.cart.mapper;setMenu('');}};$('toHome').onclick=()=>{saveBattery();setView('home');nes=null;romBuffer=null;};$('openCheats').onclick=()=>{editing=-1;$('cheatCode').value='';$('cheatMessage').textContent='';showCheats();setMenu('cheats');};$('cheatBack').onclick=()=>{editing=-1;setMenu('menu');};
+$('fullButton').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen();}catch(e){$('gameName').textContent='このブラウザは全画面表示に対応していません。';}};
+function showCheats(){let list=$('cheatList');list.replaceChildren();$('applyCheat').textContent=editing<0?'一括追加':'更新';$('cancelEdit').hidden=editing<0;$('cheatCode').placeholder=editing<0?'1行に1コードを入力・貼り付け':'編集するコード（1つ）';$('cheatCode').rows=editing<0?5:2;if(!activeCheats.length){let p=document.createElement('p');p.className='muted';p.textContent='登録されたチートはありません。';list.append(p);}activeCheats.forEach((c,i)=>{let row=document.createElement('div');row.className='cheat-row';let label=document.createElement('div');label.className='code';label.textContent=c.code;let small=document.createElement('small');small.textContent='$'+hex(c.address,4)+' → $'+hex(c.value)+(c.compare===null?'':' / 比較 $'+hex(c.compare));label.append(small);row.append(label);let toggle=document.createElement('button');toggle.className='switch '+(c.enabled?'on':'off');toggle.textContent=c.enabled?'ON':'OFF';toggle.setAttribute('role','switch');toggle.setAttribute('aria-checked',String(c.enabled));toggle.onclick=()=>{c.enabled=!c.enabled;saveCheats();showCheats();list.children[i]?.querySelector('.switch')?.focus();};let ed=document.createElement('button');ed.textContent='編集';ed.onclick=()=>{editing=i;$('cheatCode').value=c.code;showCheats();$('cheatCode').focus();$('cheatCode').select();};let del=document.createElement('button');del.className='danger';del.textContent='削除';del.onclick=()=>{activeCheats.splice(i,1);editing=-1;$('cheatCode').value='';saveCheats();showCheats();$('cheatMessage').textContent='チートを削除し、無効にしました。';$('applyCheat').focus();};row.append(toggle,ed,del);list.append(row);});}
+// Parse all non-empty lines while preserving line numbers and detecting duplicates.
+function parseCheatBatch(text,existing){
+ const seen=new Set(existing.map(c=>c.code)),accepted=[],invalid=[],duplicates=[];
+ String(text).split(/\r\n|\n|\r/).forEach((line,i)=>{
+  const clean=line.trim().toUpperCase();if(!clean)return;
+  let c;try{c=decodeGG(clean);}catch{invalid.push({line:i+1,text:line.trim()});return;}
+  if(seen.has(c.code)){duplicates.push({line:i+1,code:c.code});return;}
+  seen.add(c.code);accepted.push(c);
+ });
+ return {accepted,invalid,duplicates};
+}
+function applyCheat(){
+ const field=$('cheatCode'), message=$('cheatMessage');
+ if(editing>=0){
+  try{
+   const lines=field.value.split(/\r\n|\n|\r/).map(x=>x.trim()).filter(Boolean);
+   if(lines.length!==1)throw Error('編集時は1つのコードのみ入力してください。複数追加は「取消」から行えます。');
+   const c=decodeGG(lines[0]);
+   if(activeCheats.some((v,i)=>i!==editing&&v.code===c.code))throw Error('同じコードが登録されています。');
+   c.enabled=activeCheats[editing].enabled;activeCheats[editing]=c;editing=-1;
+   field.value='';saveCheats();showCheats();message.textContent='チートを更新しました。';$('applyCheat').focus();
+  }catch(e){message.textContent=e.message;}
+  return;
+ }
+ const result=parseCheatBatch(field.value,activeCheats);
+ const {accepted,invalid,duplicates}=result;
+ if(!accepted.length&&!invalid.length&&!duplicates.length){message.textContent='1行に1つずつコードを入力してください。';return;}
+ if(accepted.length){activeCheats.push(...accepted);saveCheats();}
+ field.value=invalid.map(e=>e.text).join('\n'); // leave bad lines for correction
+ showCheats();
+ const notes=[accepted.length+'件のチートを追加しました。'];
+ if(duplicates.length)notes.push('重複 '+duplicates.length+'件は追加しませんでした。');
+ if(invalid.length)notes.push('入力エラー '+invalid.length+'件（'+invalid.map(x=>x.line+'行目').join('、')+'）。入力欄に残しているので修正できます。');
+ message.textContent=notes.join('\n');
+ $('applyCheat').focus();
+}
+$('applyCheat').onclick=applyCheat;
+$('cancelEdit').onclick=()=>{editing=-1;$('cheatCode').value='';$('cheatMessage').textContent='';showCheats();$('applyCheat').focus();};
+$('cheatCode').addEventListener('keydown',e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();applyCheat();}});
+// Use the retained caret/selection when entering text with the virtual keyboard.
+function virtualCheatKey(key){
+ const field=$('cheatCode');let a=field.selectionStart??field.value.length,b=field.selectionEnd??a;
+ if(key==='clear'){field.value='';field.setSelectionRange(0,0);return;}
+ if(key==='backspace'){if(a===b)a=Math.max(0,a-1);field.setRangeText('',a,b,'end');return;}
+ if(key==='\n'&&editing>=0){$('cheatMessage').textContent='編集時は1つのコードのみです。';return;}
+ field.setRangeText(key,a,b,'end');
+}
+for(let c of GG){let b=document.createElement('button');b.textContent=c;b.onclick=()=>virtualCheatKey(c);$('codeKeys').append(b);}
+for(const [caption,key,span] of [['改行','\n',3],['⌫','backspace',2],['クリア','clear',3]]){
+ let b=document.createElement('button');b.textContent=caption;b.style.gridColumn='span '+span;b.onclick=()=>virtualCheatKey(key);$('codeKeys').append(b);
+}
+function back(){if(menuView==='cheats'){setMenu('menu');return;}if(menuView){setMenu('');return;}if(view==='game')setMenu('menu');}
+function focusMove(dir){let root=menuView?$(menuView):view==='home'?$('home'):null;if(!root)return;let items=[...root.querySelectorAll('button,input[type=text],textarea')].filter(b=>!b.disabled&&b.getClientRects().length);if(!items.length)return;let a=document.activeElement;if(!items.includes(a)){items[0].focus();return;}let ar=a.getBoundingClientRect(),ax=ar.x+ar.width/2,ay=ar.y+ar.height/2;let best=null,score=Infinity;for(let b of items){if(b===a)continue;let r=b.getBoundingClientRect(),dx=r.x+r.width/2-ax,dy=r.y+r.height/2-ay;let primary=dir==='left'?-dx:dir==='right'?dx:dir==='up'?-dy:dy,secondary=dir==='left'||dir==='right'?Math.abs(dy):Math.abs(dx);if(primary>4){let s=primary+secondary*2.8;if(s<score){score=s;best=b;}}}if(!best){let i=items.indexOf(a);best=items[mod(i+((dir==='left'||dir==='up')?-1:1),items.length)];}best.focus({preventScroll:true});best.scrollIntoView({block:'nearest',inline:'nearest'});}
+function activate(){let a=document.activeElement;if(a&&a.tagName==='BUTTON')a.click();else if(a===$('cheatCode')){let first=$('codeKeys').querySelector('button');first.focus();}else focusFirst();}
+const KEYBITS={KeyX:0,KeyZ:1,ShiftLeft:2,ShiftRight:2,Enter:3,ArrowUp:4,KeyW:4,ArrowDown:5,KeyS:5,ArrowLeft:6,KeyA:6,ArrowRight:7,KeyD:7};
+window.addEventListener('keydown',e=>{audioUnlock();if(e.code==='Escape'){e.preventDefault();if(!e.repeat)back();return;}if(menuView||view==='home'){if(['INPUT','TEXTAREA'].includes(e.target.tagName))return;let dir={ArrowLeft:'left',ArrowRight:'right',ArrowUp:'up',ArrowDown:'down'}[e.code];if(dir){e.preventDefault();focusMove(dir);}return;}if(e.code in KEYBITS||['KeyC','KeyV','Space'].includes(e.code)){e.preventDefault();keys.add(e.code);}});
+window.addEventListener('keyup',e=>keys.delete(e.code));// SDK touch buttons live outside the game iframe. A focus change during a
+// touch release is not a pause request; only clear local held inputs here.
+window.addEventListener('blur',()=>{keys.clear();touch.clear();touchTurbo.clear();});document.addEventListener('visibilitychange',()=>{if(document.hidden){saveBattery();if(view==='game'&&!menuView)setMenu('menu');}});
+for(let b of document.querySelectorAll('[data-bit],[data-turbo]')){let set=b.dataset.bit!==undefined?touch:touchTurbo,bit=Number(b.dataset.bit??b.dataset.turbo);b.addEventListener('pointerdown',e=>{e.preventDefault();b.setPointerCapture(e.pointerId);set.add(bit);audioUnlock();});for(let ev of ['pointerup','pointercancel','lostpointercapture'])b.addEventListener(ev,()=>set.delete(bit));}
+function connectedPad(){let p=[];try{p=[...(navigator.getGamepads?.()||[])].filter(Boolean);}catch{}let q=p.find(p=>p.index===padIndex)||p[0];if(q&&q.index!==padIndex){padIndex=q.index;oldPad=[];}if(!q)padIndex=-1;return q;}
+let heldBits=0,turboBits=0,pendingBits=0,previousBits=0;
+const pulseFrames=new Uint8Array(8);
+function buttonPressed(b){return typeof b==='number'?b>.5:!!(b&&(b.pressed||b.value>.5));}
+function padControls(p){
+ const raw=!!p&&p.mapping!=='standard'&&/dualsense|wireless controller|054c/i.test(p.id||'');
+ const b=i=>buttonPressed(p?.buttons?.[i]);
+ // Standard Gamepad mapping first; raw Sony HID uses square/cross/circle/triangle.
+ const axis=(i)=>Number(p?.axes?.[i]||0);
+ let hat=p&&raw&&(p.axes?.length||0)>=10?Number(p.axes[9]):2;
+ let dir=(n)=>Math.abs(hat-n)<.17;
+ let up=b(12)||axis(1)<-.55||dir(-1)||dir(-.7143)||dir(1),
+ down=b(13)||axis(1)>.55||dir(-.1429)||dir(.1429)||dir(.4286),
+ left=b(14)||axis(0)<-.55||dir(.4286)||dir(.7143)||dir(1),
+ right=b(15)||axis(0)>.55||dir(-.7143)||dir(-.4286)||dir(-.1429);
+ return {cross:b(raw?1:0),circle:b(raw?2:1),square:b(raw?0:2),triangle:b(3),l1:b(4),r1:b(5),l2:b(6),create:b(8),up,down,left,right};
+}
+function gamepadBits(c){return (c.circle?1:0)|(c.cross?2:0)|(c.l1?4:0)|(c.r1?8:0)|(c.up?16:0)|(c.down?32:0)|(c.left?64:0)|(c.right?128:0);}
+function clearInputs(){heldBits=turboBits=pendingBits=previousBits=0;pulseFrames.fill(0);}
+function input(now){
+ let p=connectedPad(), c=padControls(p);document.body.classList.toggle('pad-connected',!!p);
+ $('status').textContent=p?'コントローラー接続中'+(p.mapping==='standard'?'':'（非標準配列）'):'コントローラー未接続';
+ $('touch').hidden=!!p||view!=='game';
+ const edge=k=>c[k]&&!oldPad[k];
+ if(p){
+  if(view==='game'&&(edge('create')||edge('l2'))){if(menuView==='cheats')setMenu('menu');else if(menuView)setMenu('');else setMenu('menu');}
+  else if(menuView||view==='home'){
+   let dir=c.up?'up':c.down?'down':c.left?'left':c.right?'right':'';
+   if(dir&&(dir!==padNavDir||now>=padNavAt)){focusMove(dir);padNavAt=now+(dir===padNavDir?110:300);}padNavDir=dir;
+   if(edge('cross'))activate();else if(edge('circle')&&menuView)back();
+  }
+ }else padNavDir='';
+ oldPad=c;
+ if(!nes||menuView||view!=='game'){clearInputs();if(nes)nes.buttons=0;return;}
+ let bits=gamepadBits(c);
+ for(let k of keys)if(k in KEYBITS)bits|=1<<KEYBITS[k];for(let b of touch)bits|=1<<b;
+ if((bits&48)===48)bits&=~48;if((bits&192)===192)bits&=~192;
+ pendingBits|=bits&~previousBits;previousBits=bits;heldBits=bits;
+ turboBits=(c.triangle||keys.has('KeyV')||touchTurbo.has(0)?1:0)|(c.square||keys.has('KeyC')||touchTurbo.has(1)?2:0);
+ nes.buttons=bits;
+ if(p){let labels=['A','B','SELECT','START','↑','↓','←','→'].filter((n,i)=>bits&(1<<i));if(labels.length)$('status').textContent='入力：'+labels.join(' / ');}
+}
+function frameInput(){
+ for(let i=0;i<8;i++)if(pendingBits&(1<<i))pulseFrames[i]=2;
+ pendingBits=0;let bits=heldBits;
+ for(let i=0;i<8;i++)if(pulseFrames[i]){bits|=1<<i;pulseFrames[i]--;}
+ if(nes.ppu.frame%4<2)bits|=turboBits;
+ if((bits&48)===48)bits&=~48;if((bits&192)===192)bits&=~192;
+ nes.buttons=bits;
+}
+$('diagnostics').onclick=()=>{
+ let p=connectedPad(),c=padControls(p),d=$('diagDetails');d.hidden=!d.hidden;if(!d.hidden&&nes){
+ let labels=['A','B','SELECT','START','↑','↓','←','→'];
+ let fmt=n=>labels.filter((x,i)=>n&(1<<i)).join(' / ')||'なし';
+ d.textContent=[
+ 'コントローラー: '+(p?p.id:'未接続'),
+ '形式: '+nes.cart.format+' / Mapper '+nes.cart.mapper+' / PRG '+nes.cart.prg.length/1024+'KB / CHR '+(nes.cart.chrRAM?'RAM':'ROM')+' '+nes.cart.chr.length/1024+'KB',
+ 'CPU: $'+hex(nes.cpu.pc,4)+' / フレーム: '+nes.ppu.frame,
+ 'PPU描画: '+(nes.ppu.mask&24?'有効':'無効')+' / 描画ライン数: '+nes.ppu.renderedLines,
+ 'NES入力読み取り: '+nes.padReads+' 回 / ラッチ: '+nes.padLatches+' 回',
+ '最後に読み込んだ入力: '+fmt(nes.lastLatched),
+ '起動後に受け取った入力: '+fmt(nes.servicedButtons)
+ ].join('\n');
+ }
+};
+
+function loop(now){requestAnimationFrame(loop);input(now);let dt=Math.min(80,now-(lastTime||now));lastTime=now;if(view!=='game'||menuView||!nes||error){frameTime=0;return;}frameTime+=dt;try{let n=0;while(frameTime>=1000/60.0988&&n<5){frameTime-=1000/60.0988;frameInput();nes.frame();n++;if(nes.ppu.frame%300===0)saveBattery();}if(n){paint();outputAudio();}}catch(e){error=e.message;$('gameName').textContent=error;setMenu('menu');}}
+window.addEventListener('pagehide',saveBattery);window.addEventListener('pointerdown',audioUnlock,{passive:true});focusFirst();requestAnimationFrame(loop);
+</script>
+</body></html>

@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="ja">
+<head><script src="../../../os/Shared/システム/save-client.js?v=20270101-save2"></script>
+<!-- SHOODENN-SDK-BEGIN -->
+<script src="shooden-sdk-bridge.js"></script>
+<!-- SHOODENN-SDK-END -->
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>オーロラ回路 — AURORA CIRCUIT</title>
+<style>
+:root{color-scheme:dark;--bg:#07131e;--panel:#102230;--ink:#ecf8f9;--muted:#9db6c6;--mint:#70f5cc;--gold:#ffcf77;--line:#2c4a59}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}body{min-height:100dvh;display:grid;place-items:center;padding:clamp(10px,2.5vw,30px);background:radial-gradient(ellipse at 12% 2%,#183d43 0,transparent 45%),radial-gradient(ellipse at 90% 95%,#20274c 0,transparent 46%),#07131e;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+.shell{width:min(1100px,100%);border:1px solid #34505b;border-radius:24px;background:#091925e8;box-shadow:0 24px 80px #0006;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:15px 24px;border-bottom:1px solid #233b49}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.1em;font-size:13px}.mark{width:34px;height:34px;display:grid;place-items:center;background:#183e42;border:1px solid #72f5cc70;border-radius:10px;color:var(--mint);font-size:23px}
+#connection{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:7px}.dot{height:8px;width:8px;border-radius:50%;background:#8694a1}.connected .dot{background:var(--mint);box-shadow:0 0 12px var(--mint)}
+.screen{display:none}.screen.active{display:block}
+#titleScreen{padding:clamp(24px,5vw,60px)}
+.intro{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}.eyebrow{font-size:12px;letter-spacing:.18em;color:var(--mint);font-weight:700}
+h1{font-size:clamp(36px,6.5vw,80px);line-height:1.04;margin:14px 0 18px;letter-spacing:-.06em}h1 span{display:block;font-size:.43em;letter-spacing:.03em;color:var(--mint);margin-top:12px}
+p{line-height:1.8;color:var(--muted);margin:0 0 20px}
+.cta{background:var(--mint);color:#042820;border:0;border-radius:13px;padding:14px 24px;font-weight:900;display:inline-flex;align-items:center;gap:12px;box-shadow:0 8px 25px #70f5cc25}
+.demo{aspect-ratio:1;max-width:400px;width:100%;justify-self:center;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:16px;background:#0b1f2c;border:1px solid #375563;border-radius:22px;transform:rotate(-3deg);box-shadow:0 22px 60px #0005}
+.demo .tile{pointer-events:none}
+#gameScreen{padding:clamp(12px,3vw,28px)}
+.game-layout{display:grid;grid-template-columns:minmax(220px,1fr) minmax(0,1.55fr);gap:clamp(16px,4vw,42px);align-items:center}
+.info h2{font-size:clamp(24px,3.7vw,38px);margin:6px 0 12px;letter-spacing:-.04em}.info p{font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:20px 0 12px}.stat{border:1px solid #304855;border-radius:12px;background:var(--panel);padding:12px}.stat small{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}.stat b{font-size:24px;font-variant-numeric:tabular-nums}
+.meter{height:7px;border-radius:20px;background:#223b48;overflow:hidden;margin:12px 0 20px}.meter span{display:block;height:100%;background:linear-gradient(90deg,#40c5b8,var(--mint));transition:width .2s}
+.hint{min-height:45px;color:var(--gold);font-size:13px;line-height:1.65}
+.board-wrap{width:min(100%, min(63dvh, 600px));margin:auto;aspect-ratio:1;padding:clamp(5px,1vw,10px);border-radius:18px;border:1px solid #3d5c67;background:#08151d;box-shadow:0 12px 45px #0005}
+#board{display:grid;gap:clamp(3px,.65vw,7px);width:100%;height:100%;outline:none}
+.tile{position:relative;display:grid;place-items:center;min-width:0;min-height:0;width:100%;height:100%;padding:0;border-radius:12%;border:1px solid #284352;background:#132836;overflow:hidden}
+.tile svg{width:100%;height:100%;display:block;overflow:hidden}
+.tile.lit{background:#173a3b;border-color:#3b786e}
+.tile.selected{outline:3px solid var(--gold);outline-offset:-3px;z-index:1;box-shadow:0 0 12px #ffcf7744}
+.tile.selected::after{content:"";position:absolute;top:4px;right:4px;width:7px;height:7px;background:var(--gold);border-radius:50%}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}.control{display:inline-flex;gap:7px;align-items:center;border:1px solid #32505d;background:#142a36;padding:7px 10px;border-radius:8px;font-size:12px;color:#d7e6eb}.key{font-size:16px;line-height:1;font-weight:800;color:var(--mint)}.control .circle{color:#ffa6a8}.control .square{color:#e9adee}
+footer{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:12px 24px;border-top:1px solid #233b49;font-size:11px;color:var(--muted)}
+#clearScreen{text-align:center;padding:clamp(25px,7vw,80px) 20px}.success-icon{display:grid;place-items:center;margin:0 auto 16px;width:84px;height:84px;border:1px solid #70f5cc;border-radius:50%;background:#164338;color:var(--mint);font-size:48px;box-shadow:0 0 45px #70f5cc30}#clearScreen h2{font-size:clamp(30px,6vw,56px);margin:10px 0 12px}.result{display:flex;justify-content:center;gap:12px;margin:28px auto;max-width:370px}.result .stat{flex:1}.clear-buttons{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.secondary{background:#142a36;border:1px solid #365463;border-radius:13px;padding:14px 18px;font-weight:700}
+@media(max-width:680px){header{padding:10px 14px}.brand{font-size:11px}.intro{grid-template-columns:1fr;gap:20px}.demo{max-width:min(260px,42dvh)}.game-layout{grid-template-columns:1fr;gap:12px}.info{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px;align-items:center}.info .eyebrow{grid-column:1/-1}.info h2{font-size:23px;margin:0}.info p{display:none}.stats{margin:0;grid-row:2/4;grid-column:2}.stat{padding:8px}.stat b{font-size:20px}.meter{margin:5px 0}.hint{grid-column:1/-1;min-height:18px;margin:0}.board-wrap{width:min(100%,55dvh)}.controls{justify-content:center;margin-top:12px}.control{padding:6px 8px}footer{padding:10px 14px}}
+@media(max-height:510px) and (orientation:landscape){body{padding:5px}.shell{border-radius:12px}header{padding:5px 12px}.mark{width:25px;height:25px}footer{padding:5px 12px}#gameScreen{padding:8px 15px}.game-layout{grid-template-columns:1fr 1fr;gap:12px}.info h2{font-size:20px;margin:4px 0}.info p{display:none}.stats{margin:8px 0}.hint{min-height:0}.board-wrap{width:min(100%,66dvh)}.controls{margin-top:6px}.control{padding:4px 7px}.intro{grid-template-columns:1fr 1fr}.demo{max-width:48dvh}#titleScreen,#clearScreen{padding:14px 24px}h1{font-size:40px}.success-icon{width:50px;height:50px;font-size:28px;margin-bottom:6px}.result{margin:10px auto}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header><div class="brand"><span class="mark">✧</span>AURORA CIRCUIT</div><div id="connection"><span class="dot"></span><span id="connectionText">コントローラー未検出</span></div></header>
+<section id="titleScreen" class="screen active">
+<div class="intro"><div><div class="eyebrow">回路パズル</div><h1>オーロラ回路<span>AURORA CIRCUIT</span></h1><p>回路を回転させ、すべてのパネルに光を届けよう。光の道をひとつにつなげれば、夜の発電所が目を覚ます。</p><button class="cta" id="startBtn"><span>×</span> ゲームスタート</button><div class="controls"><span class="control">十字キー / 左スティック：移動</span><span class="control"><span class="key">×</span>右回転</span><span class="control"><span class="key circle">○</span>左回転</span></div></div><div class="demo" id="demo" aria-hidden="true"></div></div>
+</section>
+<section id="gameScreen" class="screen">
+<div class="game-layout"><div class="info"><div class="eyebrow" id="stageLabel">回路 01</div><h2>光をつなげよう</h2><p>発電源からすべての回路を接続し、途切れた端子をなくそう。</p><div class="stats"><div class="stat"><small>点灯</small><b id="powerCount">0/25</b></div><div class="stat"><small>回転数</small><b id="moveCount">0</b></div></div><div class="meter"><span id="meterFill"></span></div><div class="hint" id="hintText" aria-live="polite">黄色の印が発電源。</div></div><div class="board-wrap"><div id="board" aria-label="回路盤"></div></div></div>
+<div class="controls"><span class="control">十字キー / 左スティック：移動</span><button class="control" id="cw"><span class="key">×</span> 右回転</button><button class="control" id="ccw"><span class="key circle">○</span> 左回転</button><button class="control" id="hint"><span class="key square">□</span> ヒント</button></div>
+</section>
+<section id="clearScreen" class="screen">
+<div class="success-icon">✓</div><div class="eyebrow" id="clearStage">回路 01</div><h2>全回路、点灯！</h2><p>すべての光がひとつにつながった。</p><div class="result"><div class="stat"><small>回転数</small><b id="resultMoves">0</b></div><div class="stat"><small>ヒント使用</small><b id="resultHints">0</b></div></div><div class="clear-buttons"><button class="cta" id="nextBtn">×　次の回路</button><button class="secondary" id="titleBtn">○　タイトルへ</button></div>
+</section>
+<footer><span>PS5コントローラー対応 / タッチ・マウス対応</span><span>キーボード：矢印・Enter・Z・H</span></footer>
+</main>
+<script>
+'use strict';
+(()=>{
+const $=id=>document.getElementById(id), bits=[1,2,4,8], dx=[0,1,0,-1], dy=[-1,0,1,0], centers=[[50,0],[100,50],[50,100],[0,50]];
+let screen='title',stage=1,n=5,tiles=[],source=0,selected=0,moves=0,hints=0,live=new Set(),leaks=0,clearPending=0;
+const rot=(m,k=1)=>{for(let i=0;i<((k%4+4)%4);i++)m=((m<<1)&15)|(m>>3);return m;};
+const fmt=x=>String(x).padStart(2,'0');
+function show(name){screen=name;for(const s of ['title','game','clear'])$(s+'Screen').classList.toggle('active',s===name);}
+function neighbor(i,d){let x=i%n+dx[d],y=Math.floor(i/n)+dy[d];return x>=0&&x<n&&y>=0&&y<n?y*n+x:-1;}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function generate(){
+ n=stage<=2?5:stage<=5?6:7;source=Math.floor(n/2)*n+Math.floor(n/2);
+ let solution=Array(n*n).fill(0),seen=new Set([source]),stack=[source];
+ while(stack.length){let i=stack[stack.length-1], opts=shuffle([0,1,2,3]).filter(d=>{let j=neighbor(i,d);return j>=0&&!seen.has(j);});
+ if(!opts.length){stack.pop();continue;}let d=opts[0],j=neighbor(i,d);solution[i]|=bits[d];solution[j]|=bits[(d+2)%4];seen.add(j);stack.push(j);}
+ tiles=solution.map(m=>({solution:m,mask:rot(m,Math.floor(Math.random()*4))}));
+ evaluate();if(live.size===n*n&&leaks===0){let i=tiles.findIndex(t=>rot(t.mask)!==t.mask);tiles[i].mask=rot(tiles[i].mask);evaluate();}
+}
+function evaluate(){live=new Set([source]);let q=[source];leaks=0;
+ for(let i=0;i<tiles.length;i++)for(let d=0;d<4;d++)if(tiles[i].mask&bits[d]){let j=neighbor(i,d);if(j<0||!(tiles[j].mask&bits[(d+2)%4]))leaks++;}
+ while(q.length){let i=q.shift();for(let d=0;d<4;d++)if(tiles[i].mask&bits[d]){let j=neighbor(i,d);if(j>=0&&!live.has(j)&&(tiles[j].mask&bits[(d+2)%4])){live.add(j);q.push(j);}}}
+}
+function tileArt(mask,lit,isSource,broken=[]){
+ const color=lit?'#79f5ce':'#547181',line=lit?'#b0ffe6':'#6a8998';
+ let parts='';
+ for(let d=0;d<4;d++)if(mask&bits[d]){let [x,y]=centers[d];parts+='<path d="M 50 50 L '+x+' '+y+'" stroke="#07191f" stroke-width="23"/><path d="M 50 50 L '+x+' '+y+'" stroke="'+color+'" stroke-width="14"/><path d="M 50 50 L '+x+' '+y+'" stroke="'+line+'" stroke-width="3" opacity=".65"/>';if(broken.includes(d)){let ex=50+(x-50)*.82,ey=50+(y-50)*.82;parts+='<circle cx="'+ex+'" cy="'+ey+'" r="3.8" fill="#ffb971"/>';}}
+ return '<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="11" y="11" width="78" height="78" rx="12" fill="none" stroke="#aac6cd" opacity=".055"/><g fill="none" stroke-linecap="round">'+parts+'</g><circle cx="50" cy="50" r="13" fill="'+color+'" stroke="#102a32" stroke-width="4"/>'+(isSource?'<circle cx="50" cy="50" r="19" fill="#ffcf77" stroke="#533d28" stroke-width="3"/><path d="M52 36L41 52H49L47 64L59 47H51Z" fill="#42301d"/>':'')+'</svg>';
+}
+function buildDemo(){let masks=[6,10,12,4,3,12,3,13,6,9,6,9,3,10,9,1];$('demo').innerHTML=masks.map((m,i)=>'<div class="tile '+(i<12?'lit':'')+'">'+tileArt(m,i<12,i===5)+'</div>').join('');}
+function buildBoard(){let b=$('board');b.innerHTML='';b.style.gridTemplateColumns='repeat('+n+',minmax(0,1fr))';b.style.gridTemplateRows='repeat('+n+',minmax(0,1fr))';for(let i=0;i<tiles.length;i++){let el=document.createElement('button');el.className='tile';el.type='button';el.tabIndex=-1;el.addEventListener('click',()=>{if(screen!=='game'||clearPending)return;selected=i;turn(1);});el.addEventListener('contextmenu',e=>{e.preventDefault();if(screen!=='game'||clearPending)return;selected=i;turn(-1);});b.append(el);}}
+function render(){const b=$('board');for(let i=0;i<tiles.length;i++){let el=b.children[i],m=tiles[i].mask,isLive=live.has(i),broken=[];for(let d=0;d<4;d++)if(m&bits[d]){let j=neighbor(i,d);if(j<0||!(tiles[j].mask&bits[(d+2)%4]))broken.push(d);}el.className='tile'+(isLive?' lit':'')+(i===selected?' selected':'');el.innerHTML=tileArt(m,isLive,i===source,broken);el.setAttribute('aria-label',(Math.floor(i/n)+1)+'行 '+(i%n+1)+'列 '+(isLive?'点灯':'消灯')+(i===source?' 発電源':''));}
+ $('powerCount').textContent=live.size+'/'+tiles.length;$('moveCount').textContent=moves;$('meterFill').style.width=(live.size/tiles.length*100)+'%';}
+function start(level){if(clearPending){clearTimeout(clearPending);clearPending=0;}stage=level;selected=0;moves=0;hints=0;generate();selected=source;show('game');$('stageLabel').textContent='回路 '+fmt(stage)+' / '+n+'×'+n;$('hintText').textContent='黄色の印が発電源。';buildBoard();render();}
+function check(){evaluate();render();if(live.size===tiles.length&&leaks===0){$('hintText').textContent='全接続完了！';clearPending=setTimeout(()=>{clearPending=0;$('clearStage').textContent='回路 '+fmt(stage);$('resultMoves').textContent=moves;$('resultHints').textContent=hints;show('clear');},450);}}
+function turn(k){if(screen!=='game'||clearPending)return;let t=tiles[selected],m=rot(t.mask,k);if(m!==t.mask){t.mask=m;moves++;}$('hintText').textContent='橙色の点はつながっていない端子。';check();}
+function hint(){if(screen!=='game'||clearPending)return;let t=tiles[selected];if(t.mask===t.solution){$('hintText').textContent='選択中のパネルは正しい向き。';return;}t.mask=t.solution;hints++;moves++;$('hintText').textContent='選択中のパネルを正しい向きにした。';check();}
+function move(x,y){if(screen!=='game'||clearPending)return;let a=selected%n,b=Math.floor(selected/n);a=(a+x+n)%n;b=(b+y+n)%n;selected=b*n+a;for(let i=0;i<tiles.length;i++)$('board').children[i].classList.toggle('selected',i===selected);}
+function action(a){if(screen==='title'){if(a==='x')start(1);return;}if(screen==='clear'){if(a==='x')start(stage+1);else if(a==='o')show('title');return;}if(a==='x')turn(1);else if(a==='o')turn(-1);else if(a==='s')hint();else if(a==='u')move(0,-1);else if(a==='d')move(0,1);else if(a==='l')move(-1,0);else if(a==='r')move(1,0);}
+$('startBtn').onclick=()=>action('x');$('cw').onclick=()=>action('x');$('ccw').onclick=()=>action('o');$('hint').onclick=()=>action('s');$('nextBtn').onclick=()=>action('x');$('titleBtn').onclick=()=>action('o');
+const keys={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'l',ArrowRight:'r',w:'u',a:'l',s:'d',d:'r',Enter:'x', ' ':'x',z:'o',h:'s'};
+addEventListener('keydown',e=>{let k=keys[e.key]||keys[e.key.toLowerCase()];if(k){e.preventDefault();if(!e.repeat||'udlr'.includes(k))action(k);}});
+let padIndex=null,lastButtons=[],dir='',nextRepeat=0,armed=false,connected=false;
+function readPads(){try{return Array.from(navigator.getGamepads?navigator.getGamepads():[]).filter(Boolean);}catch{return [];}}
+function frame(now){let pads=readPads();let pad=pads.find(p=>p.index===padIndex)||pads.find(p=>p.mapping==='standard')||pads[0]||null;
+ if(!!pad!==connected){connected=!!pad;$('connection').classList.toggle('connected',connected);$('connectionText').textContent=connected?'コントローラー接続中':'コントローラー未検出';}
+ if(!pad){padIndex=null;lastButtons=[];dir='';armed=false;}
+ else{let b=pad.buttons.map(v=>v.pressed||v.value>.6);if(padIndex!==pad.index){padIndex=pad.index;lastButtons=[];dir='';armed=true;}
+ if(armed){for(let [i,a] of [[0,'x'],[1,'o'],[2,'s']])if(b[i]&&!lastButtons[i]){action(a);break;}}
+ let x=(b[15]?1:0)-(b[14]?1:0),y=(b[13]?1:0)-(b[12]?1:0);if(!x&&!y){let ax=pad.axes[0]||0,ay=pad.axes[1]||0,threshold=dir?.43:.60;if(Math.max(Math.abs(ax),Math.abs(ay))>threshold){if(Math.abs(ax)>Math.abs(ay))x=Math.sign(ax);else y=Math.sign(ay);}}
+ let current=x>0?'r':x<0?'l':y>0?'d':y<0?'u':'';if(current!==dir){dir=current;if(dir){action(dir);nextRepeat=now+300;}}else if(dir&&now>=nextRepeat){action(dir);nextRepeat=now+115;}lastButtons=b;
+ }requestAnimationFrame(frame);}
+ buildDemo();requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

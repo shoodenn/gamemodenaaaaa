@@ -1,0 +1,26 @@
+/* Only interaction behaviour. All visual/size/position properties come from callers. */
+.sg-virtual{position:absolute;inset:0;z-index:27;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.sg-virtual[hidden],.sg-virtual [hidden]{display:none!important}
+.sg-input-button,.sg-input-stick{position:absolute;box-sizing:border-box;display:grid;place-items:center;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:pointer;overflow:hidden}
+.sg-input-button{margin:0;padding:0;appearance:none;-webkit-appearance:none;font:inherit}
+.sg-input-button.pressed{filter:brightness(1.33)}
+.sg-input-stick i{display:block;pointer-events:none;width:48%;height:48%;border-radius:50%;background:currentColor}
+#game-session #common-pause{position:absolute;inset:0;z-index:50;padding:12px}
+#game-session #common-pause-card{width:min(380px,100%);padding:clamp(14px,4vw,24px)}
+#game-session #common-pause-card button{font-size:16px;min-height:44px}
+#game-session #common-pause-card h2{font-size:22px}
+#game-session #common-pause-card p{font-size:12px}
+#game-session{touch-action:none}
+
+html.sg-lock-game-zoom,html.sg-lock-game-zoom body{touch-action:pan-x pan-y!important;overscroll-behavior:none}
+html.sg-lock-game-zoom #game-session,html.sg-lock-game-zoom #game-session iframe,html.sg-lock-game-zoom #game-session .sg-virtual{touch-action:none!important}
+html.sg-lock-game-zoom #game-session,html.sg-lock-game-zoom #game-session *{user-select:none!important;-webkit-user-select:none!important;-webkit-touch-callout:none;-webkit-user-drag:none}
+/* Keep all save choices accessible on short landscape phone screens. */
+html.sg-lock-game-zoom #game-session.os-paused{touch-action:pan-y!important}
+#game-session.os-paused #common-pause-card{touch-action:pan-y;overscroll-behavior:contain}
+@media(max-height:460px){
+ #game-session:not([data-native-touch=true]) #common-pause-card{width:min(420px,100%);padding:12px 16px}
+ #game-session:not([data-native-touch=true]) #common-pause-card h2{font-size:19px;line-height:1.25;margin:0 0 8px}
+ #game-session:not([data-native-touch=true]) #common-pause-card button{min-height:40px;font-size:15px;margin:0 0 6px;padding:6px 8px}
+ #game-session:not([data-native-touch=true]) #common-pause-card p{font-size:12px;line-height:1.35;margin:6px 0}
+}
