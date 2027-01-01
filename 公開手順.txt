@@ -1,0 +1,22 @@
+しょーでんゲームズ GitHub Pages専用版
+Cloudflare Workers、認証キー、サーバーAPIなしで公開できます。
+1. ZIPを解凍し、index.html、os、BrowserAssets、.nojekyll、その他ファイルを
+   GitHubリポジトリの公開対象フォルダーの直下へアップロードしてください。
+   ZIPファイル自体をアップロードするのではありません。
+2. Settings → Pages → Source: Deploy from a branch
+   branch: main（実際の公開ブランチに合わせる）, folder: /(root) → Save。
+3. Pagesの公開処理が完了してから公開URLを開きます。
+   既存リポジトリ gamemodenaaaaa なら https://shoodenn.github.io/gamemodenaaaaa/
+   別のリポジトリ名でも内部リンクは相対パスで動くようにしています。
+4. GitHub Pagesで動くことを確認するまで既存Cloudflare Workerを削除しないでください。
+
+ホーム、ストア、13本のゲーム、設定、取り扱い説明書、ブラウザ・X・YouTubeの
+ショートカットを収録しました。ストア内のゲット→プレイとセーブAPIは元の実装を使用。
+外部サイトはインターネット接続が必要です。
+ホームからストアを直接開くには公開URLの末尾に ?app=store を追加できます。
+公開されたゲームは直接URLでアクセス可能です。コピー制限はありません。
+旧Cloudflare URLとGitHub Pages URLは別オリジンのため、旧セーブデータは自動移行されません。
+すでに同じGitHub Pagesオリジンで保存済みのデータには従来の保存キーを使用しています。
+旧オフラインHTMLのストアURLは今回のZIPには含まれていないため別途更新が必要です。
+今回は登録済み13本のビルド済みカタログを使用しています。新規ゲーム追加時はカタログ再生成が必要です。
+外部SNS用シェア画像URLは既存のgamemodenaaaaaを基準にしています。
