@@ -1,7 +1,7 @@
 /* Shared game catalog and persistent, project-scoped library. */
 (function(){
 'use strict';
-const catalog=Object.freeze(/* AUTO_CATALOG_START */
+const catalog=(/* AUTO_CATALOG_START */
 [
   {
     "id": "super-brothers",
@@ -238,11 +238,12 @@ function change(action,id){
  const state=read();
  if(!state.ok)return state;
  let ids=state.ids;
+ let unknown=[];try{const all=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(all))unknown=all.filter(x=>typeof x==='string'&&!catalog.some(g=>g.id===x));}catch{}
  if(action==='install'&&catalog.some(g=>g.id===id))ids=normalize([...ids,id]);
  else if(action==='remove')ids=ids.filter(x=>x!==id);
  else if(action==='reset'||action==='clearGames')ids=[];
  try{
-  localStorage.setItem(key,JSON.stringify(ids));
+  localStorage.setItem(key,JSON.stringify(['reset','clearGames'].includes(action)?ids:[...new Set([...ids,...unknown])]));
   if(action==='reset'){
    // Only clear known project data; never clear unrelated websites' data.
    for(const k of ['shoden-high','shucream-menu-top'])localStorage.removeItem(k);

@@ -335,7 +335,7 @@ g.ShoodenPad={read,readLocal,snapshot,combine,keyboardState,clearKeyboard,isPhys
 /* Shared game catalog and persistent, project-scoped library. */
 (function(){
 'use strict';
-const catalog=Object.freeze(/* AUTO_CATALOG_START */
+const catalog=(/* AUTO_CATALOG_START */
 [
   {
     "id": "super-brothers",
@@ -572,11 +572,12 @@ function change(action,id){
  const state=read();
  if(!state.ok)return state;
  let ids=state.ids;
+ let unknown=[];try{const all=JSON.parse(localStorage.getItem(key)||'[]');if(Array.isArray(all))unknown=all.filter(x=>typeof x==='string'&&!catalog.some(g=>g.id===x));}catch{}
  if(action==='install'&&catalog.some(g=>g.id===id))ids=normalize([...ids,id]);
  else if(action==='remove')ids=ids.filter(x=>x!==id);
  else if(action==='reset'||action==='clearGames')ids=[];
  try{
-  localStorage.setItem(key,JSON.stringify(ids));
+  localStorage.setItem(key,JSON.stringify(['reset','clearGames'].includes(action)?ids:[...new Set([...ids,...unknown])]));
   if(action==='reset'){
    // Only clear known project data; never clear unrelated websites' data.
    for(const k of ['shoden-high','shucream-menu-top'])localStorage.removeItem(k);
@@ -588,7 +589,7 @@ function change(action,id){
 window.ShoodenLibrary={catalog,key,read,change};
 })();
 
-</script><script data-sg-source="../../../os/Shared/system-settings.js">
+</script><script src="../../Shared/catalog-sync.js?v=20270102-live1"></script><script data-sg-source="../../../os/Shared/system-settings.js">
 /* Browser OS preferences. Defaults preserve the existing layout and controls. */
 (function(g){
 'use strict';
@@ -1158,6 +1159,12 @@ function poll(t){
 }
 applyPrefs({prefs});loadPrefs();if(manual){focus($('manual-first'));}else{if(store)render();load().then(()=>{if(!active())focus(store?$('search'):$('general-tab'));});}requestAnimationFrame(poll);
 if(store){let visibleCount=library.catalog.filter(g=>!Number.isFinite(g.releasedAt)||g.releasedAt<=Date.now()).length;setInterval(()=>{const count=library.catalog.filter(g=>!Number.isFinite(g.releasedAt)||g.releasedAt<=Date.now()).length;if(count!==visibleCount){visibleCount=count;render();}},1000);}
+if(!manual){
+ const updateCatalog=()=>{if(busy)return;cardCache.clear();render();load();};
+ if(embedded&&library===parent.ShoodenLibrary){parent.addEventListener('shooden:catalog-updated',updateCatalog);window.addEventListener('pagehide',()=>parent.removeEventListener('shooden:catalog-updated',updateCatalog),{once:true});}
+ else window.addEventListener('shooden:catalog-updated',updateCatalog);
+ if(store&&library.refreshCatalog){library.refreshCatalog().then(()=>{if(!busy){render();load();}if(library.catalogStatus?.()==='stale')say('新作の確認ができませんでした。登録済みの一覧を表示しています。',true);});}
+}
 window.shoodenAppReady=true;
 // Store and settings share THIS menu layout, explicitly requested by the apps.
 if(embedded&&window.Controller)Controller.bindScene(()=> 'app',(scene,c)=>{
