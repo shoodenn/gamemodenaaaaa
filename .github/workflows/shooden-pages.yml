@@ -1,0 +1,244 @@
+name: しょーでんゲームズ 自動登録・公開
+on:
+  push: {}
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: shooden-games-pages
+  cancel-in-progress: false
+jobs:
+  build:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: read
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/configure-pages@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '22'
+      - name: ストアのゲーム一覧を自動更新
+        run: |
+          cat > "$RUNNER_TEMP/shooden-catalog.mjs" <<'SHOODEN_CATALOG_JS'
+          // GitHub Pages build: regenerate all home/store/settings catalogs from os/Games.
+          import { readdirSync, readFileSync, writeFileSync, mkdirSync, statSync, existsSync, cpSync, rmSync } from 'node:fs';
+          import { join, extname, basename, resolve, relative } from 'node:path';
+          import { createHash } from 'node:crypto';
+          import { execFileSync } from 'node:child_process';
+          export const categories=['アクション・シューティング','パズル・ボード・カードゲーム','脳トレゲーム','真面目な学習ゲーム','RPG','謎解き・脱出ゲーム','AI生成されたゲーム','恋愛系ゲーム','レースゲーム','その他のゲーム'];
+          const norm=s=>String(s||'').normalize('NFKC').trim().toLowerCase();
+          const yes=v=>/^(true|yes|1|on|あり|有|推奨|はい|する|コントローラー推奨)$/i.test(norm(v));
+          const no=v=>/^(false|no|0|off|なし|無|非推奨|いいえ|しない|推奨しない|推奨なし)$/i.test(norm(v));
+          // Dates use Japan time. Month-only = first day, day-only = midnight.
+          export function parseGameDate(value){
+           const raw=String(value||'').trim();if(!raw)return null;
+           const normalized=raw.replace(/年/g,'-').replace(/月/g,'-').replace(/日/g,'').replace(/-$/,'').replace(/\//g,'-').trim();
+           const m=normalized.match(/^(\d{4})-(\d{1,2})(?:-(\d{1,2})(?:[ T]+(\d{1,2}):(\d{2})(?::(\d{2}))?)?)?$/);
+           if(!m)throw Error('日付は YYYY-MM、YYYY-MM-DD、YYYY-MM-DD HH:mm[:ss] または日本語の年月日で指定してください: '+raw);
+           const [year,month,day,hour,minute,second]=[+m[1],+m[2],+(m[3]||1),+(m[4]||0),+(m[5]||0),+(m[6]||0)];
+           const t=Date.UTC(year,month-1,day,hour,minute,second),d=new Date(t);
+           if(year<1000||d.getUTCFullYear()!==year||d.getUTCMonth()!==month-1||d.getUTCDate()!==day||hour>23||minute>59||second>59)throw Error('無効な日付: '+raw);
+           return {label:raw,time:t-9*3600000};
+          }
+          export function storeMetadata(info,title,mtime){
+           const source=[title,info.description,info.keywords].join(' ');
+           let tags=String(info.categories||'').split(/[,、;；|\n]/).map(s=>s.trim()).filter(Boolean);
+           tags=tags.map(s=>categories.find(c=>norm(c)===norm(s))).filter(Boolean);
+           if(!tags.length){
+            if(/アクション|シューティング|射撃|action|shooting|ブラザーズ/i.test(source))tags.push(categories[0]);
+            if(/パズル|将棋|オセロ|リバーシ|数独|ナンプレ|なんぷす|すごろ|ボード|カードゲーム|puzzle|chess|sudoku|othello/i.test(source))tags.push(categories[1]);
+            if(/脳トレ|脳力|brain training/i.test(source))tags.push(categories[2]);
+            if(/学習|勉強|教材|算数|英単語|教育/i.test(source))tags.push(categories[3]);
+            if(/RPG|ロールプレイング/i.test(source))tags.push(categories[4]);
+            if(/謎解き|脱出ゲーム|escape room/i.test(source))tags.push(categories[5]);
+            if(/AI[ がにでによる]*生成|AI[ がにでによる]*制作|ChatGPT.{0,80}(?:作|生成|制作)|Gemini.{0,80}(?:作|生成|制作)/i.test(source))tags.push(categories[6]);
+            if(/恋愛|恋する|恋人|dating sim/i.test(source))tags.push(categories[7]);
+            if(/レースゲーム|レース|レーシング|デラックスカート|カートレース|racing|race game|kart/i.test(source))tags.push(categories[8]);
+           }
+           if(!tags.length)tags.push(categories[9]);
+           const release=parseGameDate(info.release);
+           return {categories:[...new Set(tags)],controllerRecommended:yes(info.controllerRecommended)?true:no(info.controllerRecommended)?false:tags.includes(categories[0])||tags.includes(categories[8])||/レース|カート|racing/i.test(source),releasedAt:release?.time??null,releaseDate:release?.label??'',recommended:!no(info.recommended)};
+          }
+          const imageExt=/\.(png|webp|jpe?g|gif|svg|ico)$/i;
+          const htmlExt=/\.html?$/i;
+          const textExt=/\.txt$/i;
+          const defaultGameIcon='Shared/default-game-icon.png';
+          const defaultDescription='このゲームの説明はありません';
+          const aliases=new Map([
+           ['タイトル','title'],['ゲームタイトル','title'],['ゲーム名','title'],['title','title'],
+           ['説明','description'],['ゲーム説明','description'],['ゲームの説明','description'],['ゲーム内容','description'],['description','description'],
+           ['検索キーワード','keywords'],['キーワード','keywords'],['keywords','keywords'],
+           ['id','id'],['ゲームid','id'],['表示順','order'],['order','order'],
+           ['html','html'],['ゲーム本体','html'],['htmlファイル','html'],['ゲームhtml','html'],['ゲーム本体のhtml','html'],['file','html'],
+           ['カテゴリー','categories'],['カテゴリ','categories'],['ジャンル','categories'],['category','categories'],['categories','categories'],
+           ['コントローラー推奨','controllerRecommended'],['controllerrecommended','controllerRecommended'],['controller-recommended','controllerRecommended'],
+           ['リリース日','release'],['リリース日時','release'],['発売日','release'],['公開日時','release'],['公開日','release'],['開発日','development'],['開発日時','development'],['開発年月','development'],['development','development'],['developmentdate','development'],['配信日','release'],['releasedat','release'],['release','release'],['release-date','release'],
+           ['おすすめ','recommended'],['recommended','recommended'],
+           ['アイコン','icon'],['アイコン画像','icon'],['アイコンファイル','icon'],['icon','icon']
+          ]);
+          function parseInfo(text){
+           const result={},plain=[];let last=null;
+           for(const raw of text.replace(/^\uFEFF/,'').split(/\r?\n/)){
+            const line=raw.trim();
+            if(!line){if(last==='description'&&result.description&&!result.description.endsWith('\n'))result.description+='\n';continue;}
+            if(line.startsWith('#')||line.startsWith('//'))continue;
+            const m=line.match(/^([^=:：＝]+)\s*[=:：＝]\s*(.*)$/);
+            const key=m&&aliases.get(m[1].trim().normalize('NFKC').toLowerCase());
+            if(key){result[key]=m[2].trim();last=key;}
+            else if(last==='description')result.description+='\n'+line;
+            else {plain.push(line);last=null;}
+           }
+           if(!result.description&&plain.length)result.description=plain.join('\n');
+           if(result.description){
+            result.description=result.description.trim().replace(/\n{3,}/g,'\n\n');
+           }
+           return result;
+          }
+          function filesAt(path){return readdirSync(path,{withFileTypes:true}).filter(e=>e.isFile()&&!e.name.startsWith('.')).map(e=>e.name);}
+          const eq=(a,b)=>a.normalize('NFC').toLowerCase()===b.normalize('NFC').toLowerCase();
+          function findNamed(files,names){for(const name of names){const f=files.find(v=>eq(v,name));if(f)return f;}return null;}
+          function chooseFile(files,pattern,preferred,explicit){
+           const matches=files.filter(f=>pattern.test(f));
+           if(explicit){const match=findNamed(matches,[explicit]);if(!match)throw new Error('指定ファイルがありません: '+explicit);return match;}
+           for(const p of preferred){const match=matches.find(f=>eq(basename(f,extname(f)),p));if(match)return match;}
+           if(matches.length===1)return matches[0];
+           if(matches.length===0)throw new Error('必要なファイルがありません ('+pattern+')');
+           throw new Error('候補が複数あります。ゲーム情報.txtでファイル名を指定してください: '+matches.join(', '));
+          }
+          // Only use identifiable icon files; other gameplay assets are not thumbnails.
+          function chooseIcon(files,folder,html,explicit){
+           const matches=files.filter(f=>imageExt.test(f));
+           if(explicit){
+            const match=findNamed(matches,[explicit]);
+            if(match)return match;
+            console.warn('[アイコン指定ファイルなし] '+folder+': '+explicit+'（自動判定または共通アイコンを使用）');
+           }
+           const gameStem=basename(html,extname(html));
+           const preferred=[folder+'アイコン',folder+'_アイコン',folder+'-icon',folder+'_icon',
+            gameStem+'アイコン',gameStem+'_アイコン',gameStem+'-icon',gameStem+'_icon',
+            'ゲームアイコン','アイコン','icon',folder,gameStem];
+           for(const name of preferred){
+            const match=matches.find(f=>eq(basename(f,extname(f)),name));
+            if(match)return match;
+           }
+           return null;
+          }
+          function assetPath(folder,file){return ['Games',folder,file].map(encodeURIComponent).join('/');}
+          const marker=/\/\* AUTO_CATALOG_START \*\/\s*([\s\S]*?)\s*\/\* AUTO_CATALOG_END \*\//;
+          const root=resolve(process.argv[2]||'.');
+          const out=resolve(process.argv[3]||'_site');
+          if(out!==join(root,'_site'))throw Error('安全のため出力先はリポジトリ直下の _site に限定します');
+          if(!existsSync(join(root,'os','Games'))||!existsSync(join(root,'index.html')))throw Error('index.html と os/Games があるリポジトリで実行してください');
+          const baselineFile=join(root,'os','Shared','game-library.js');
+          const oldSource=readFileSync(baselineFile,'utf8');
+          const existing=JSON.parse(oldSource.match(marker)?.[1]||'[]');
+          const byFolder=new Map(existing.map((game,index)=>[decodeURIComponent(game.file.split('/')[1]),{game,index}]));
+          const fallbackIcon='Shared/default-game-icon.webp';
+          const assetExists=path=>{
+           if(typeof path!=='string')return false;
+           try{return /^(Games|Shared)\//.test(path)&&existsSync(join(root,'os',...path.split('/').map(decodeURIComponent)));}catch{return false;}
+          };
+          function firstRelease(file){
+           // A first-commit timestamp remains stable across deployments.
+           let stamp;
+           try{
+            const rows=execFileSync('git',['-C',root,'log','--follow','--diff-filter=A','--format=%aI','--',relative(root,file)],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim().split('\n').filter(Boolean);
+            stamp=Date.parse(rows.at(-1));
+           }catch{}
+           if(!Number.isFinite(stamp))stamp=statSync(file).mtimeMs;
+           const d=new Date(stamp+9*3600000);
+           return d.toISOString().slice(0,16).replace('T',' ');
+          }
+          const entries=[],ids=new Map();
+          for(const item of readdirSync(join(root,'os','Games'),{withFileTypes:true}).filter(e=>e.isDirectory()&&!e.name.startsWith('.')).sort((a,b)=>a.name.localeCompare(b.name,'ja'))){
+           const folder=item.name,dir=join(root,'os','Games',folder),files=filesAt(dir);
+           const old=byFolder.get(folder);
+           const infoFile=findNamed(files,['ゲーム情報.txt','game-info.txt','info.txt']);
+           const info=infoFile?parseInfo(readFileSync(join(dir,infoFile),'utf8')):{};
+           // Preserve existing registered filenames when a static catalog already knows them.
+           const known=old?.game.file?.split('/').at(-1);
+           const knownHtml=known?decodeURIComponent(known):null;
+           let html;
+           try{html=chooseFile(files,htmlExt,[folder,'index','game','main'],info.html||((knownHtml&&findNamed(files,[knownHtml]))?knownHtml:null));}
+           catch(e){if(!files.some(f=>htmlExt.test(f))){console.warn('HTMLなしのフォルダーをスキップ: '+folder);continue;}throw Error(folder+': '+e.message);}
+           const title=info.title||old?.game.title||folder;
+           const id=info.id||old?.game.id||'game-'+createHash('sha256').update(folder.normalize('NFC')).digest('hex').slice(0,24);
+           if(!/^[A-Za-z0-9_-]{1,100}$/.test(id))throw Error(folder+': ゲームIDが無効です');
+           if(ids.has(id))throw Error('ゲームIDが重複: '+folder+' / '+ids.get(id));
+           ids.set(id,folder);
+           const description=info.description||old?.game.description||defaultDescription;
+           const keywords=info.keywords||old?.game.keywords||title;
+           const iconFile=chooseIcon(files,folder,html,info.icon||null);
+           const icon=info.icon&&iconFile?assetPath(folder,iconFile):assetExists(old?.game.icon)?old.game.icon:iconFile?assetPath(folder,iconFile):fallbackIcon;
+           // Existing lightweight thumbnails remain valid; a newly uploaded icon immediately appears.
+           // Use the original icon for new games rather than requiring npm or an image library.
+           const iconThumb=icon===old?.game.icon&&assetExists(old?.game.iconThumb)?old.game.iconThumb:icon;
+           const previous=old?.game;
+           const metadataInput={...info,description,keywords};
+           if(!info.release&&!previous)metadataInput.release=firstRelease(join(dir,html));
+           const meta=storeMetadata(metadataInput,title,0);
+           if(previous){
+            if(!info.categories)meta.categories=previous.categories||meta.categories;
+            if(!info.controllerRecommended)meta.controllerRecommended=previous.controllerRecommended??meta.controllerRecommended;
+            if(!info.release){meta.releasedAt=previous.releasedAt??null;meta.releaseDate=previous.releaseDate||'';}
+            if(!info.recommended)meta.recommended=previous.recommended??meta.recommended;
+           }
+           const order=info.order!==undefined&&info.order!==''?Number(info.order):old?old.index:10000;
+           if(!Number.isSafeInteger(order)||order<0)throw Error(folder+': 表示順が不正');
+           entries.push({folder,html,order,game:{id,title,description,file:assetPath(folder,html),icon,iconThumb,defaultThumbnail:fallbackIcon,keywords,...meta}});
+          }
+          if(!entries.length)throw Error('登録できるゲームがありません');
+          entries.sort((a,b)=>a.order-b.order||a.folder.localeCompare(b.folder,'ja'));
+          const catalog=entries.map(e=>e.game);
+          // Stage only the public site rather than publishing .github, tokens, and repository metadata.
+          rmSync(out,{recursive:true,force:true});mkdirSync(out,{recursive:true});
+          for(const item of readdirSync(root,{withFileTypes:true})){
+           if(item.isDirectory()&&['os','BrowserAssets'].includes(item.name))cpSync(join(root,item.name),join(out,item.name),{recursive:true,filter:src=>!src.split(/[\\/]/).at(-1).startsWith('.')});
+           else if(item.isFile()&&(/\.(html?|css|js|mjs|png|webp|jpe?g|gif|svg|ico|xml|woff2?|txt)$/i.test(item.name)||['.nojekyll','CNAME'].includes(item.name)))cpSync(join(root,item.name),join(out,item.name));
+          }
+          const json=JSON.stringify(catalog,null,2).replaceAll('<','\\u003c').replaceAll('\u2028','\\u2028').replaceAll('\u2029','\\u2029');
+          for(const path of ['index.html','os/Shared/game-library.js','os/Apps/Store/しょーでんストア.html','os/Apps/Settings/設定.html']){
+           const file=join(out,path),s=readFileSync(file,'utf8');
+           if(!marker.test(s))throw Error(path+': カタログ位置が見つかりません');
+           writeFileSync(file,s.replace(marker,()=> '/* AUTO_CATALOG_START */\n'+json+'\n/* AUTO_CATALOG_END */'));
+          }
+          for(const {folder,html} of entries){
+           const file=join(out,'os','Games',folder,html);
+           let s=readFileSync(file,'utf8');
+           // Newly built SDK games may still reference Cloudflare-era root paths.
+           s=s.replace(/(?<![\w./-])\/os\//g,'../../../os/').replace(/(?<![\w./-])\/index\.html/g,'../../../index.html');
+           if(!/<script\b[^>]*src=["'][^"']*save-client\.js(?:[?#][^"']*)?["']/i.test(s)){
+            const tag='<script src="../../Shared/システム/save-client.js?v=20270101-save2"></script>';
+            if(/<head(?:\s[^>]*)?>/i.test(s))s=s.replace(/<head(?:\s[^>]*)?>/i,m=>m+tag);
+            else if(/<!doctype[^>]*>/i.test(s))s=s.replace(/<!doctype[^>]*>/i,m=>m+tag);
+            else s=tag+s;
+           }
+           writeFileSync(file,s);
+          }
+          for(const game of catalog)for(const key of ['file','icon','iconThumb','defaultThumbnail'])if(!existsSync(join(out,'os',...game[key].split('/').map(decodeURIComponent))))throw Error(game.title+': '+key+' が見つかりません');
+          console.log('ゲーム自動登録: '+catalog.length+'本');
+          for(const g of catalog)console.log('  '+g.title);
+          SHOODEN_CATALOG_JS
+          node "$RUNNER_TEMP/shooden-catalog.mjs" . _site
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: GitHub Pagesに公開
+        id: deployment
+        uses: actions/deploy-pages@v4
